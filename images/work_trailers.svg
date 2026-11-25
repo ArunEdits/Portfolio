@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="25%" r="70%">
+      <stop offset="0%" stop-color="#1951fc" stop-opacity="0.35"/>
+      <stop offset="55%" stop-color="#03195b" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#02030a"/>
+    </radialGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1951fc"/>
+      <stop offset="50%" stop-color="#3781fc"/>
+      <stop offset="100%" stop-color="#cbe9fd"/>
+    </linearGradient>
+    <linearGradient id="screenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c1d54" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#04091e" stop-opacity="0.95"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1280" height="720" fill="#02030a"/>
+  <rect width="1280" height="720" fill="url(#bgGlow)"/>
+  <g opacity="0.14" stroke="#3781fc" stroke-width="1">
+    <path d="M0 144H1280M0 288H1280M0 432H1280M0 576H1280"/>
+    <path d="M256 0V720M512 0V720M768 0V720M1024 0V720"/>
+  </g>
+  <!-- NLE Preview Monitor Frame -->
+  <rect x="140" y="72" width="1000" height="360" rx="20" fill="url(#screenGrad)" stroke="#6cb8ff" stroke-opacity="0.35" stroke-width="2"/>
+  <rect x="168" y="100" width="944" height="304" rx="12" fill="#02030a"/>
+  <!-- Cinematic Frame & Horizon Glow -->
+  <ellipse cx="640" cy="245" rx="310" ry="110" fill="#1951fc" fill-opacity="0.22"/>
+  <path d="M260 320 C420 210, 860 210, 1020 320" stroke="url(#accentGrad)" stroke-width="2.5" filter="url(#glow)"/>
+  <circle cx="640" cy="252" r="46" fill="#0b2cb1" fill-opacity="0.45" stroke="#cbe9fd" stroke-opacity="0.7" stroke-width="2"/>
+  <polygon points="628,234 628,270 662,252" fill="#cbe9fd"/>
+  <!-- Timeline Tracks -->
+  <rect x="140" y="458" width="1000" height="190" rx="18" fill="#04091e" fill-opacity="0.9" stroke="#6cb8ff" stroke-opacity="0.25" stroke-width="1.5"/>
+  <!-- Video Track V2 -->
+  <rect x="180" y="492" width="210" height="32" rx="8" fill="#0b2cb1" stroke="#6cb8ff" stroke-opacity="0.5"/>
+  <rect x="406" y="492" width="320" height="32" rx="8" fill="#1951fc" fill-opacity="0.75" stroke="#cbe9fd" stroke-opacity="0.6"/>
+  <rect x="742" y="492" width="160" height="32" rx="8" fill="#0b2cb1" stroke="#6cb8ff" stroke-opacity="0.5"/>
+  <rect x="918" y="492" width="182" height="32" rx="8" fill="#3781fc" fill-opacity="0.6" stroke="#cbe9fd" stroke-opacity="0.5"/>
+  <!-- Video Track V1 -->
+  <rect x="180" y="538" width="440" height="32" rx="8" fill="#071236" stroke="#3781fc" stroke-opacity="0.45"/>
+  <rect x="636" y="538" width="464" height="32" rx="8" fill="#0c1d54" stroke="#6cb8ff" stroke-opacity="0.4"/>
+  <!-- Audio Waveform Track -->
+  <rect x="180" y="584" width="920" height="40" rx="8" fill="#03195b" fill-opacity="0.55" stroke="#3781fc" stroke-opacity="0.35"/>
+  <g stroke="#6cb8ff" stroke-width="3" stroke-linecap="round" opacity="0.85">
+    <path d="M210 604v-10m14 14v-18m14 12v-6m14 15v-24m14 20v-14m14 10v-8m14 16v-22m14 18v-12m14 14v-16m14 12v-10m14 18v-24m14 14v-8m14 16v-20m14 10v-6m14 15v-22m14 12v-10m14 18v-24m14 14v-12m14 16v-20m14 10v-6m14 15v-24m14 18v-12m14 14v-16m14 12v-10m14 18v-24m14 14v-8m14 16v-20m14 10v-6m14 15v-22m14 12v-10m14 18v-24m14 14v-12m14 16v-20m14 10v-6m14 15v-22m14 12v-10m14 18v-24m14 14v-8m14 16v-20m14 10v-6m14 15v-22m14 12v-10m14 18v-24m14 14v-12m14 16v-20m14 10v-6m14 15v-22m14 12v-10m14 18v-24m14 14v-8m14 16v-20m14 10v-6m14 15v-22m14 12v-10m14 18v-24m14 14v-12"/>
+  </g>
+  <!-- Playhead -->
+  <line x1="600" y1="448" x2="600" y2="648" stroke="#cbe9fd" stroke-width="2.5" filter="url(#glow)"/>
+  <polygon points="590,448 610,448 600,462" fill="#cbe9fd"/>
+</svg>

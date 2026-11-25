@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <radialGradient id="bg4" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#3781fc" stop-opacity="0.35"/>
+      <stop offset="55%" stop-color="#03195b" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#02030a"/>
+    </radialGradient>
+    <radialGradient id="lensGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#cbe9fd" stop-opacity="0.85"/>
+      <stop offset="45%" stop-color="#1951fc" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#02030a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="#02030a"/>
+  <rect width="1280" height="720" fill="url(#bg4)"/>
+  <g opacity="0.14" stroke="#3781fc" stroke-width="1">
+    <path d="M0 144H1280M0 288H1280M0 432H1280M0 576H1280"/>
+    <path d="M256 0V720M512 0V720M768 0V720M1024 0V720"/>
+  </g>
+  <!-- Atmospheric Bokeh Circles -->
+  <circle cx="290" cy="220" r="54" fill="#6cb8ff" fill-opacity="0.14"/>
+  <circle cx="990" cy="190" r="72" fill="#3781fc" fill-opacity="0.18"/>
+  <circle cx="940" cy="520" r="46" fill="#cbe9fd" fill-opacity="0.12"/>
+  <circle cx="330" cy="510" r="64" fill="#1951fc" fill-opacity="0.18"/>
+  <!-- Cinema Camera Viewfinder Frame -->
+  <rect x="200" y="110" width="880" height="500" rx="24" fill="#04091e" fill-opacity="0.55" stroke="#6cb8ff" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- Corner Viewfinder Brackets -->
+  <g stroke="#cbe9fd" stroke-width="3.5" stroke-linecap="round">
+    <path d="M245 195V155H285"/>
+    <path d="M995 155H1035V195"/>
+    <path d="M245 525V565H285"/>
+    <path d="M995 565H1035V525"/>
+  </g>
+  <!-- Cinema Lens & Aperture Ring -->
+  <circle cx="640" cy="360" r="185" fill="url(#lensGlow)" stroke="#6cb8ff" stroke-opacity="0.45" stroke-width="2"/>
+  <circle cx="640" cy="360" r="132" fill="#04091e" fill-opacity="0.7" stroke="#3781fc" stroke-opacity="0.75" stroke-width="2.5"/>
+  <circle cx="640" cy="360" r="74" fill="#0b2cb1" fill-opacity="0.6" stroke="#cbe9fd" stroke-opacity="0.85" stroke-width="2"/>
+  <circle cx="662" cy="336" r="18" fill="#cbe9fd" fill-opacity="0.75"/>
+  <!-- REC Indicator -->
+  <circle cx="272" cy="184" r="7" fill="#e8472b"/>
+  <rect x="292" y="178" width="54" height="12" rx="6" fill="#cbe9fd" fill-opacity="0.75"/>
+</svg>

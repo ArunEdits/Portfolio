@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 680" fill="none">
+  <defs>
+    <!-- Moody dark backdrop -->
+    <radialGradient id="bgRadial" cx="50%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#0b183d" stop-opacity="0.7"/>
+      <stop offset="55%" stop-color="#040814" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#02030a" stop-opacity="1"/>
+    </radialGradient>
+
+    <!-- Vertical top spotlight beam -->
+    <linearGradient id="topBeam" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#6cb8ff" stop-opacity="0"/>
+      <stop offset="35%" stop-color="#3781fc" stop-opacity="0.22"/>
+      <stop offset="70%" stop-color="#6cb8ff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#02030a" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Matte dark keycap gradients -->
+    <linearGradient id="darkTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1b2234"/>
+      <stop offset="100%" stop-color="#0c101b"/>
+    </linearGradient>
+    <linearGradient id="darkLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#222b40"/>
+      <stop offset="100%" stop-color="#090c14"/>
+    </linearGradient>
+    <linearGradient id="darkRight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#121724"/>
+      <stop offset="100%" stop-color="#05070d"/>
+    </linearGradient>
+
+    <!-- Frost white keycap gradients -->
+    <linearGradient id="whiteTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5f8ff"/>
+      <stop offset="100%" stop-color="#cfdcf2"/>
+    </linearGradient>
+    <linearGradient id="whiteLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dce7f9"/>
+      <stop offset="100%" stop-color="#8da2c7"/>
+    </linearGradient>
+    <linearGradient id="whiteRight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#a6b9da"/>
+      <stop offset="100%" stop-color="#536687"/>
+    </linearGradient>
+
+    <!-- Hero Center "Edit" Keycap gradients (Electric Ice-Blue / Frost Cyan) -->
+    <linearGradient id="heroTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dff3ff"/>
+      <stop offset="48%" stop-color="#7ec4ff"/>
+      <stop offset="100%" stop-color="#3781fc"/>
+    </linearGradient>
+    <linearGradient id="heroLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6cb8ff"/>
+      <stop offset="55%" stop-color="#2664f5"/>
+      <stop offset="100%" stop-color="#0b2cb1"/>
+    </linearGradient>
+    <linearGradient id="heroRight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1951fc"/>
+      <stop offset="100%" stop-color="#051347"/>
+    </linearGradient>
+
+    <!-- Soft ambient occlusion + hero glow -->
+    <radialGradient id="heroAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3781fc" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#1951fc" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#02030a" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Edge vignette mask -->
+    <radialGradient id="vignette" cx="50%" cy="48%" r="56%">
+      <stop offset="58%" stop-color="#02030a" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#02030a" stop-opacity="0.96"/>
+    </radialGradient>
+
+    <!-- Subtle analog grain -->
+    <filter id="filmGrain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix type="saturate" values="0" in="noise" result="mono"/>
+      <feComponentTransfer in="mono" result="alphaNoise">
+        <feFuncA type="table" tableValues="0 0.045"/>
+      </feComponentTransfer>
+      <feComposite in="alphaNoise" in2="SourceGraphic" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Background & Spotlight -->
+  <rect width="640" height="680" fill="url(#bgRadial)"/>
+  <rect x="170" y="0" width="300" height="520" fill="url(#topBeam)"/>
+  <ellipse cx="320" cy="360" rx="230" ry="185" fill="url(#heroAura)"/>
+
+  <!-- KEY 1 (Back Top): "create" -->
+  <g transform="translate(335, 198)">
+    <!-- shadow -->
+    <path d="M0 44 L102 -12 L0 -66 L-102 -12 Z" fill="#010206" opacity="0.85"/>
+    <!-- left sloped face -->
+    <path d="M-98 18 L-68 -36 L0 0 L0 68 Z" fill="url(#darkLeft)" stroke="#3781fc" stroke-opacity="0.2" stroke-width="0.8"/>
+    <!-- right sloped face -->
+    <path d="M98 18 L68 -36 L0 0 L0 68 Z" fill="url(#darkRight)"/>
+    <!-- top face -->
+    <path d="M0 -72 L72 -34 L0 4 L-72 -34 Z" fill="url(#darkTop)" stroke="#6cb8ff" stroke-opacity="0.28" stroke-width="1"/>
+    <!-- isometric label -->
+    <g transform="translate(0, -34) rotate(28) skewX(-34)">
+      <text x="0" y="5" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="19" font-weight="600" fill="#6cb8ff" letter-spacing="1.5" opacity="0.92">create</text>
+    </g>
+  </g>
+
+  <!-- KEY 2 (Mid Left): "story" -->
+  <g transform="translate(154, 304)">
+    <path d="M0 78 L104 22 L0 -32 L-104 22 Z" fill="#010206" opacity="0.85"/>
+    <path d="M-98 18 L-68 -36 L0 0 L0 68 Z" fill="url(#darkLeft)" stroke="#6cb8ff" stroke-opacity="0.22" stroke-width="0.9"/>
+    <path d="M98 18 L68 -36 L0 0 L0 68 Z" fill="url(#darkRight)"/>
+    <path d="M0 -72 L72 -34 L0 4 L-72 -34 Z" fill="url(#darkTop)" stroke="#cbe9fd" stroke-opacity="0.3" stroke-width="1"/>
+    <g transform="translate(0, -34) rotate(28) skewX(-34)">
+      <text x="0" y="5" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="20" font-weight="600" fill="#e6f0ff" letter-spacing="1.5">story</text>
+    </g>
+  </g>
+
+  <!-- KEY 3 (Mid Right - Frost White): "design" -->
+  <g transform="translate(506, 296)">
+    <path d="M0 78 L104 22 L0 -32 L-104 22 Z" fill="#010206" opacity="0.85"/>
+    <path d="M-98 18 L-68 -36 L0 0 L0 68 Z" fill="url(#whiteLeft)" stroke="#ffffff" stroke-opacity="0.5" stroke-width="0.9"/>
+    <path d="M98 18 L68 -36 L0 0 L0 68 Z" fill="url(#whiteRight)"/>
+    <path d="M0 -72 L72 -34 L0 4 L-72 -34 Z" fill="url(#whiteTop)" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1"/>
+    <g transform="translate(0, -34) rotate(28) skewX(-34)">
+      <text x="0" y="5" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="18" font-weight="700" fill="#0a1226" letter-spacing="1">design</text>
+    </g>
+  </g>
+
+  <!-- HERO CENTER KEYCAP (Elevated): "Edit" -->
+  <g transform="translate(324, 372)">
+    <!-- Deep ambient occlusion + electric blue contact glow -->
+    <path d="M0 98 L122 32 L0 -32 L-122 32 Z" fill="#010207" opacity="0.95"/>
+    <path d="M0 90 L114 28 L0 -30 L-114 28 Z" fill="#1951fc" opacity="0.28"/>
+
+    <!-- Left sloped face (elevated taller keycap) -->
+    <path d="M-108 20 L-76 -66 L0 -24 L0 80 Z" fill="url(#heroLeft)" stroke="#cbe9fd" stroke-opacity="0.6" stroke-width="1.1"/>
+    <!-- Right sloped face -->
+    <path d="M108 20 L76 -66 L0 -24 L0 80 Z" fill="url(#heroRight)" stroke="#3781fc" stroke-opacity="0.45" stroke-width="1"/>
+    <!-- Top sculpted face -->
+    <path d="M0 -106 L76 -66 L0 -24 L-76 -66 Z" fill="url(#heroTop)" stroke="#f4f7ff" stroke-opacity="0.85" stroke-width="1.3"/>
+    <!-- Subtle inner top bevel highlight -->
+    <path d="M0 -98 L64 -64 L0 -30 L-64 -64 Z" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="0.9"/>
+
+    <!-- Center TOP label: Bold "EDIT" + creative cut mark -->
+    <g transform="translate(0, -64) rotate(28) skewX(-34)">
+      <text x="0" y="9" text-anchor="middle" font-family="Manrope, Inter, sans-serif" font-size="34" font-weight="800" fill="#03081a" letter-spacing="-0.5">Edit</text>
+    </g>
+
+    <!-- Front-left face secondary label (matching reference "Coming Soon" placement) -->
+    <g transform="translate(-44, 14) skewY(28)">
+      <text x="0" y="0" text-anchor="middle" font-family="Manrope, Inter, sans-serif" font-size="16" font-weight="700" fill="#f4f7ff" opacity="0.95">Cut &amp;</text>
+      <text x="0" y="18" text-anchor="middle" font-family="Manrope, Inter, sans-serif" font-size="16" font-weight="700" fill="#cbe9fd" opacity="0.9">Craft</text>
+    </g>
+  </g>
+
+  <!-- KEY 5 (Front Left - Frost White): "frame" -->
+  <g transform="translate(132, 486)">
+    <path d="M-98 18 L-68 -36 L0 0 L0 68 Z" fill="url(#whiteLeft)" opacity="0.9"/>
+    <path d="M98 18 L68 -36 L0 0 L0 68 Z" fill="url(#whiteRight)" opacity="0.9"/>
+    <path d="M0 -72 L72 -34 L0 4 L-72 -34 Z" fill="url(#whiteTop)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="0.9"/>
+    <g transform="translate(0, -34) rotate(28) skewX(-34)">
+      <text x="0" y="5" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="18" font-weight="600" fill="#334155" letter-spacing="1.2" opacity="0.85">frame</text>
+    </g>
+  </g>
+
+  <!-- KEY 6 (Front Right - Obsidian with blue/ember sheen): "impact" -->
+  <g transform="translate(496, 488)">
+    <path d="M-98 18 L-68 -36 L0 0 L0 68 Z" fill="url(#darkLeft)" stroke="#3781fc" stroke-opacity="0.28" stroke-width="0.9"/>
+    <path d="M98 18 L68 -36 L0 0 L0 68 Z" fill="url(#darkRight)" stroke="#e8472b" stroke-opacity="0.22" stroke-width="0.9"/>
+    <path d="M0 -72 L72 -34 L0 4 L-72 -34 Z" fill="url(#darkTop)" stroke="#6cb8ff" stroke-opacity="0.25" stroke-width="1"/>
+    <g transform="translate(0, -34) rotate(28) skewX(-34)">
+      <text x="0" y="5" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="18" font-weight="600" fill="#9fb3d9" letter-spacing="1" opacity="0.85">impact</text>
+    </g>
+  </g>
+
+  <!-- KEY 7 (Bottom Edge Shadow Key): "cut" -->
+  <g transform="translate(314, 594)" opacity="0.72">
+    <path d="M-98 18 L-68 -36 L0 0 L0 68 Z" fill="url(#darkLeft)"/>
+    <path d="M98 18 L68 -36 L0 0 L0 68 Z" fill="url(#darkRight)"/>
+    <path d="M0 -72 L72 -34 L0 4 L-72 -34 Z" fill="url(#darkTop)" stroke="#3781fc" stroke-opacity="0.22" stroke-width="0.9"/>
+    <g transform="translate(0, -34) rotate(28) skewX(-34)">
+      <text x="0" y="5" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="17" font-weight="600" fill="#6cb8ff" opacity="0.65">cut</text>
+    </g>
+  </g>
+
+  <!-- Vignette & Subtle Film Grain Overlay -->
+  <rect width="640" height="680" fill="url(#vignette)"/>
+  <rect width="640" height="680" filter="url(#filmGrain)" opacity="0.55"/>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <radialGradient id="bg2" cx="65%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#3781fc" stop-opacity="0.32"/>
+      <stop offset="55%" stop-color="#03195b" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#02030a"/>
+    </radialGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c1d54"/>
+      <stop offset="100%" stop-color="#04091e"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1951fc"/>
+      <stop offset="100%" stop-color="#cbe9fd"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="#02030a"/>
+  <rect width="1280" height="720" fill="url(#bg2)"/>
+  <g opacity="0.14" stroke="#3781fc" stroke-width="1">
+    <path d="M0 144H1280M0 288H1280M0 432H1280M0 576H1280"/>
+    <path d="M256 0V720M512 0V720M768 0V720M1024 0V720"/>
+  </g>
+  <!-- Background Poster Layer -->
+  <g transform="rotate(-6 410 360)">
+    <rect x="200" y="130" width="330" height="460" rx="20" fill="url(#cardGrad)" stroke="#6cb8ff" stroke-opacity="0.3" stroke-width="2"/>
+    <circle cx="365" cy="295" r="78" fill="#1951fc" fill-opacity="0.3" stroke="#6cb8ff" stroke-opacity="0.6"/>
+    <rect x="245" y="425" width="240" height="18" rx="9" fill="#cbe9fd" fill-opacity="0.85"/>
+    <rect x="275" y="460" width="180" height="12" rx="6" fill="#6cb8ff" fill-opacity="0.45"/>
+  </g>
+  <!-- Center Hero Thumbnail Frame -->
+  <rect x="440" y="160" width="660" height="372" rx="22" fill="#04091e" stroke="#cbe9fd" stroke-opacity="0.55" stroke-width="2.5"/>
+  <rect x="466" y="186" width="608" height="320" rx="14" fill="#071236"/>
+  <circle cx="770" cy="346" r="120" fill="#1951fc" fill-opacity="0.32"/>
+  <path d="M466 446 L650 310 L790 390 L930 270 L1074 370 L1074 506 L466 506 Z" fill="#0b2cb1" fill-opacity="0.5"/>
+  <rect x="506" y="232" width="230" height="24" rx="12" fill="url(#beam)"/>
+  <rect x="506" y="272" width="150" height="14" rx="7" fill="#9fb3d9" fill-opacity="0.6"/>
+  <!-- Badge pill on Thumbnail -->
+  <rect x="920" y="446" width="124" height="36" rx="18" fill="#1951fc" stroke="#cbe9fd" stroke-opacity="0.7"/>
+  <!-- Bounding Box Selection Handles -->
+  <g fill="#cbe9fd" stroke="#02030a" stroke-width="2">
+    <rect x="433" y="153" width="14" height="14" rx="3"/>
+    <rect x="1093" y="153" width="14" height="14" rx="3"/>
+    <rect x="433" y="525" width="14" height="14" rx="3"/>
+    <rect x="1093" y="525" width="14" height="14" rx="3"/>
+  </g>
+</svg>

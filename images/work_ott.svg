@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <radialGradient id="bg3" cx="50%" cy="40%" r="75%">
+      <stop offset="0%" stop-color="#1951fc" stop-opacity="0.3"/>
+      <stop offset="60%" stop-color="#03195b" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#02030a"/>
+    </radialGradient>
+    <linearGradient id="wheel1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cbe9fd"/>
+      <stop offset="50%" stop-color="#3781fc"/>
+      <stop offset="100%" stop-color="#0b2cb1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="#02030a"/>
+  <rect width="1280" height="720" fill="url(#bg3)"/>
+  <g opacity="0.14" stroke="#3781fc" stroke-width="1">
+    <path d="M0 144H1280M0 288H1280M0 432H1280M0 576H1280"/>
+    <path d="M256 0V720M512 0V720M768 0V720M1024 0V720"/>
+  </g>
+  <!-- HDR Reference Monitor -->
+  <rect x="150" y="84" width="620" height="360" rx="20" fill="#04091e" stroke="#6cb8ff" stroke-opacity="0.4" stroke-width="2"/>
+  <rect x="176" y="110" width="568" height="308" rx="12" fill="#071236"/>
+  <ellipse cx="460" cy="264" rx="190" ry="96" fill="#1951fc" fill-opacity="0.3"/>
+  <rect x="210" y="146" width="500" height="236" rx="8" fill="none" stroke="#cbe9fd" stroke-opacity="0.22" stroke-dasharray="8 8"/>
+  <!-- RGB Parade Scope Panel -->
+  <rect x="802" y="84" width="328" height="360" rx="20" fill="#04091e" stroke="#6cb8ff" stroke-opacity="0.3" stroke-width="2"/>
+  <g stroke-width="2.5" stroke-linecap="round">
+    <path d="M840 380 C860 240, 890 290, 910 190 C930 270, 960 220, 980 340 C1000 280, 1030 210, 1090 360" stroke="#6cb8ff" fill="none"/>
+    <path d="M840 390 C870 280, 900 320, 925 230 C950 310, 980 250, 1015 350 C1040 310, 1065 250, 1090 380" stroke="#3781fc" fill="none" opacity="0.8"/>
+    <path d="M840 398 C875 320, 910 340, 945 270 C975 330, 1010 290, 1090 395" stroke="#cbe9fd" fill="none" opacity="0.65"/>
+  </g>
+  <!-- 3 Color Grading Wheels -->
+  <rect x="150" y="472" width="980" height="176" rx="20" fill="#04091e" fill-opacity="0.9" stroke="#6cb8ff" stroke-opacity="0.25" stroke-width="1.5"/>
+  <g transform="translate(330,560)">
+    <circle r="58" fill="#071236" stroke="url(#wheel1)" stroke-width="5"/>
+    <circle cx="14" cy="-10" r="10" fill="#cbe9fd"/>
+  </g>
+  <g transform="translate(640,560)">
+    <circle r="58" fill="#071236" stroke="url(#wheel1)" stroke-width="5"/>
+    <circle cx="-8" cy="12" r="10" fill="#6cb8ff"/>
+  </g>
+  <g transform="translate(950,560)">
+    <circle r="58" fill="#071236" stroke="url(#wheel1)" stroke-width="5"/>
+    <circle cx="6" cy="-14" r="10" fill="#3781fc"/>
+  </g>
+</svg>
