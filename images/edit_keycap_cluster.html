@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Keycap Cluster</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'abyss-black': '#02030a',
+        'deep-navy': '#03195b',
+        'cobalt-blue': '#0b2cb1',
+        'electric-blue': '#1951fc',
+        'sky-blue': '#3781fc',
+        'ice-glow': '#6cb8ff',
+        'frost-blue': '#cbe9fd',
+        'ember-arrow': '#e8472b',
+        'primary': '#1951fc',
+        'on-primary': '#ffffff',
+        'primary-container': '#0b2cb1',
+        'on-primary-container': '#cbe9fd',
+        'secondary': '#3781fc',
+        'on-secondary': '#02030a',
+        'surface': '#02030a',
+        'surface-container-low': '#04091e',
+        'surface-container': '#071236',
+        'surface-container-high': '#0c1d54',
+        'on-surface': '#f4f7ff',
+        'on-surface-variant': '#9fb3d9',
+        'outline': '#3781fc',
+        'outline-variant': '#162d6e',
+        'error': '#e8472b',
+        'on-error': '#181818',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '70px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '300' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '200ms',
+        'surface-enter': '600ms',
+        'halo-breathe': '6000ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'halo-breathe': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'halo-breathe': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Manrope:wght@700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #02030a;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scene {
+      position: relative;
+      width: 520px;
+      height: 620px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #02030a;
+      perspective: 820px;
+      overflow: hidden;
+      transform-origin: center center;
+    }
+
+    @keyframes haloPulse {
+      0%, 100% { opacity: 0.85; scale: 1; }
+      50% { opacity: 1; scale: 1.07; }
+    }
+    @keyframes shaftSweep {
+      0%, 100% { opacity: 0.72; }
+      50% { opacity: 1; }
+    }
+
+    /* Centered electric-blue core glow radiating behind the EDIT keycap */
+    .blue-halo {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 540px;
+      height: 540px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(55, 129, 252, 0.65) 0%,
+        rgba(25, 81, 252, 0.38) 28%,
+        rgba(11, 44, 177, 0.2) 52%,
+        rgba(2, 3, 10, 0) 74%
+      );
+      filter: blur(24px);
+      pointer-events: none;
+      z-index: 1;
+      transition: transform 280ms ease-out;
+      animation: haloPulse 4.5s ease-in-out infinite;
+    }
+
+    /* Centered cinematic overhead spotlight */
+    .spotlight {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -62%);
+      width: 380px;
+      height: 480px;
+      background: radial-gradient(
+        ellipse at 50% 35%,
+        rgba(203, 233, 253, 0.34) 0%,
+        rgba(108, 184, 255, 0.22) 38%,
+        rgba(25, 81, 252, 0.08) 66%,
+        transparent 86%
+      );
+      filter: blur(26px);
+      pointer-events: none;
+      z-index: 2;
+      transition: transform 320ms ease-out;
+      animation: haloPulse 5.8s ease-in-out infinite reverse;
+    }
+
+    /* Secondary sharp specular light shaft */
+    .light-shaft {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -70%);
+      width: 200px;
+      height: 320px;
+      background: linear-gradient(
+        180deg,
+        rgba(203, 233, 253, 0.26) 0%,
+        rgba(55, 129, 252, 0.12) 60%,
+        transparent 100%
+      );
+      filter: blur(18px);
+      pointer-events: none;
+      z-index: 4;
+      mix-blend-mode: screen;
+      animation: shaftSweep 3.8s ease-in-out infinite;
+    }
+
+    /* Dynamic 3D isometric cluster */
+    .iso-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 114px);
+      grid-template-rows: repeat(3, 114px);
+      gap: 24px;
+      transform: rotateX(49deg) rotateZ(-36deg) translateZ(24px) scale3d(1.18, 1.18, 1.18);
+      transform-style: preserve-3d;
+      will-change: transform;
+      z-index: 3;
+    }
+
+    /* Individual 3D extruded keycap (stationary hit wrapper so Z-press never causes hover flicker) */
+    .key3d {
+      position: relative;
+      width: 114px;
+      height: 114px;
+      transform-style: preserve-3d;
+    }
+
+    /* Moving 3D keycap mesh driven at 60fps by JS spring physics (no CSS transform transition fighting rAF) */
+    .key3d-mesh {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    /* Deep ambient occlusion contact shadow (gradient avoids filter:blur flattening preserve-3d) */
+    .key3d::after {
+      content: "";
+      position: absolute;
+      inset: -24px;
+      border-radius: 32px;
+      background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.45) 48%, transparent 74%);
+      transform: translateZ(-58px);
+      opacity: 0.82;
+      pointer-events: none;
+      transition: opacity 180ms ease-out;
+    }
+
+    /* Tighter shadow density when pressed without re-baking gradients */
+    .key3d.is-pressed::after {
+      opacity: 1;
+    }
+
+    /* Electric-blue illumination on pressed keycap (avoid filter re-rasterization stutter on DOF labels) */
+    .key3d .face-top {
+      transition: box-shadow 180ms ease-out, border-color 180ms ease-out;
+    }
+    .key3d.is-pressed .face-top {
+      border-color: rgba(108, 184, 255, 0.78) !important;
+      box-shadow:
+        0 0 28px rgba(55, 129, 252, 0.56),
+        0 0 56px rgba(25, 81, 252, 0.32),
+        inset 0 0 20px rgba(203, 233, 253, 0.38),
+        inset 0 -6px 14px rgba(3, 25, 91, 0.7) !important;
+    }
+    .key3d.is-pressed .face-top span {
+      text-shadow: 0 0 12px rgba(108, 184, 255, 0.7);
+    }
+
+    /* Staggered 3D heights for dynamic multi-level depth without breaking preserve-3d sorting */
+    .wave-a { transform: translateZ(0px); }
+    .wave-b { transform: translateZ(6px); }
+
+    /* Depth of field on outer corner labels without breaking preserve-3d */
+    .dof-far .face-top span {
+      filter: blur(1.1px);
+      opacity: 0.65;
+    }
+    .dof-near .face-top span {
+      filter: blur(0.7px);
+      opacity: 0.85;
+    }
+
+    .key3d-center {
+      grid-column: 2;
+      grid-row: 2;
+      cursor: pointer;
+      transform: translateZ(86px);
+      border: none;
+      background: transparent;
+      padding: 0;
+    }
+
+    .key3d-center .face-front {
+      bottom: -76px;
+      height: 76px;
+    }
+    .key3d-center .face-left {
+      left: -76px;
+      width: 76px;
+    }
+
+    /* 3D faces */
+    .face {
+      position: absolute;
+      backface-visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Top face with subtle recessed spherical keycap dish */
+    .face-top {
+      inset: 0;
+      border-radius: 14px;
+      transform: translateZ(1px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      overflow: hidden;
+    }
+    .face-top::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 42% 38%, rgba(255, 255, 255, 0.09) 0%, rgba(0, 0, 0, 0.08) 68%, rgba(0, 0, 0, 0.18) 100%);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.28), inset 0 -1px 2px rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+
+    /* Studio sub-legends & glowing status LED pip */
+    .key-idx {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      letter-spacing: 0.14em;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .key-sub {
+      position: absolute;
+      bottom: 9px;
+      right: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      letter-spacing: 0.12em;
+      opacity: 0.48;
+      pointer-events: none;
+    }
+    .key-led {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #cbe9fd;
+      box-shadow: 0 0 8px #cbe9fd, 0 0 16px #3781fc;
+      pointer-events: none;
+    }
+
+    /* Dark anodized switch housing & blue cross-stem under the raised EDIT key */
+    .center-switch-well {
+      grid-column: 2;
+      grid-row: 2;
+      position: relative;
+      width: 114px;
+      height: 114px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 50%, #0a1433 0%, #030612 68%, #010207 100%);
+      border: 1px solid rgba(55, 129, 252, 0.25);
+      box-shadow: inset 0 0 24px rgba(25, 81, 252, 0.45), 0 0 36px rgba(25, 81, 252, 0.35);
+      transform: translateZ(-26px);
+      transform-style: preserve-3d;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .center-switch-stem {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      background: linear-gradient(145deg, #6cb8ff 0%, #1951fc 55%, #071952 100%);
+      box-shadow: 0 0 18px rgba(55, 129, 252, 0.8);
+      transform: translateZ(16px);
+    }
+
+    /* Visible extruded 3D side walls (height = 56px) */
+    .face-front {
+      left: 0;
+      right: 0;
+      bottom: -56px;
+      height: 56px;
+      transform-origin: top center;
+      transform: rotateX(-90deg);
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 10px 14px;
+    }
+
+    .face-left {
+      top: 0;
+      bottom: 0;
+      left: -56px;
+      width: 56px;
+      transform-origin: right center;
+      transform: rotateY(-90deg);
+      border-top-left-radius: 12px;
+      border-bottom-left-radius: 12px;
+    }
+
+    /* 1. MATTE BLACK KEYCAP WITH SUBTLE MICRO-GRAIN & SOFT MATTE EDGES */
+    .theme-matte-black .face-top {
+      background-color: #0b0d12;
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E"),
+        linear-gradient(145deg, #1b1e26 0%, #0d0f14 55%, #06070a 100%);
+      border: 1px solid rgba(108, 184, 255, 0.14);
+      box-shadow:
+        inset 0 2px 6px rgba(203, 233, 253, 0.08),
+        inset 0 -10px 16px rgba(0, 0, 0, 0.95);
+    }
+    .theme-matte-black .face-front {
+      background: linear-gradient(180deg, #11131a 0%, #06070b 75%, #02030a 100%);
+    }
+    .theme-matte-black .face-left {
+      background: linear-gradient(-90deg, #161922 0%, #05060a 100%);
+    }
+
+    /* 2. SATIN-WHITE KEYCAP WITH SPECULAR RIM & BLUE SPILL */
+    .theme-glossy-white .face-top {
+      background: linear-gradient(145deg, #ffffff 0%, #e7f0fa 50%, #bdd1e8 100%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        0 0 24px rgba(55, 129, 252, 0.24),
+        inset 0 3px 10px rgba(255, 255, 255, 0.92),
+        inset 0 -8px 14px rgba(55, 129, 252, 0.2);
+    }
+    .theme-glossy-white .face-front {
+      background: linear-gradient(180deg, #dce8f5 0%, #8aa4c4 75%, #516887 100%);
+    }
+    .theme-glossy-white .face-left {
+      background: linear-gradient(-90deg, #eff6fe 0%, #9ab3d2 100%);
+    }
+
+    /* Blue light spill from center EDIT onto adjacent key edges */
+    .spill-bottom .face-top { box-shadow: 0 0 24px rgba(55,129,252,0.24), inset 0 3px 10px rgba(255,255,255,0.92), inset 0 -12px 18px rgba(25,81,252,0.34); }
+    .spill-right .face-top  { box-shadow: 0 0 24px rgba(55,129,252,0.24), inset 0 3px 10px rgba(255,255,255,0.92), inset -12px 0 18px rgba(25,81,252,0.34); }
+    .spill-left .face-top   { box-shadow: 0 0 24px rgba(55,129,252,0.24), inset 0 3px 10px rgba(255,255,255,0.92), inset 12px 0 18px rgba(25,81,252,0.34); }
+    .spill-top .face-top    { box-shadow: 0 0 24px rgba(55,129,252,0.24), inset 0 3px 10px rgba(255,255,255,0.92), inset 0 12px 18px rgba(25,81,252,0.34); }
+
+    /* 3. ELECTRIC-BLUE CENTER "EDIT" KEYCAP — MATTE EDGES + INTENSE GLOW */
+    .theme-electric-blue .face-top {
+      background: linear-gradient(145deg, #9dd3ff 0%, #4b94ff 28%, #2664fc 62%, #1443d6 100%);
+      border: 1px solid rgba(203, 233, 253, 0.45);
+      box-shadow:
+        0 0 36px rgba(25, 81, 252, 0.9),
+        inset 0 2px 10px rgba(203, 233, 253, 0.48),
+        inset 0 -12px 18px rgba(3, 25, 91, 0.72);
+    }
+    .theme-electric-blue .face-front {
+      background: linear-gradient(180deg, #1951fc 0%, #0b2cb1 60%, #03195b 100%);
+      box-shadow: 0 24px 60px rgba(25, 81, 252, 0.75);
+    }
+    .theme-electric-blue .face-left {
+      background: linear-gradient(-90deg, #2d6ffc 0%, #0a2699 100%);
+    }
+
+    .key3d-center::after {
+      content: none;
+    }
+
+    /* Seamless edge dissolve into #02030a with zero visible border */
+    .seamless-fade {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse at 50% 50%,
+        transparent 48%,
+        rgba(2, 3, 10, 0.58) 74%,
+        #02030a 95%
+      );
+      pointer-events: none;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <div class="scene" id="scene">
+    <div class="blue-halo" id="blueHalo" aria-hidden="true"></div>
+    <div class="spotlight" id="spotlight" aria-hidden="true"></div>
+    <div class="light-shaft" aria-hidden="true"></div>
+
+    <div class="iso-grid" id="isoGrid" role="group" aria-label="3D Electric Blue Edit Keycap Cluster">
+
+      <!-- 1. Top-Left: Matte Black (GRADE) -->
+      <div class="key3d theme-matte-black dof-far wave-a" data-dist="2" style="grid-column: 1; grid-row: 1;">
+        <div class="face face-left"></div>
+        <div class="face face-front"></div>
+        <div class="face face-top">
+          <span class="key-idx text-frost-blue/60">01</span>
+          <span class="font-mono text-label-sm tracking-widest text-frost-blue/60">GRADE</span>
+          <span class="key-sub text-frost-blue/50">LUT</span>
+        </div>
+      </div>
+
+      <!-- 2. Top-Center: Glossy White (CREATE) -->
+      <div class="key3d theme-glossy-white spill-bottom wave-b" data-dist="1" style="grid-column: 2; grid-row: 1;">
+        <div class="face face-left"></div>
+        <div class="face face-front"></div>
+        <div class="face face-top">
+          <span class="key-idx text-abyss-black/60">02</span>
+          <span class="font-mono text-label-lg font-bold tracking-wider text-abyss-black">CREATE</span>
+          <span class="key-sub text-abyss-black/50">⌘N</span>
+        </div>
+      </div>
+
+      <!-- 3. Top-Right: Matte Black (YOUR) -->
+      <div class="key3d theme-matte-black wave-a" data-dist="2" style="grid-column: 3; grid-row: 1;">
+        <div class="face face-left"></div>
+        <div class="face face-front"></div>
+        <div class="face face-top">
+          <span class="key-idx text-frost-blue/60">03</span>
+          <span class="font-mono text-label-lg font-bold tracking-wider text-frost-blue">YOUR</span>
+        </div>
+      </div>
+
+      <!-- 4. Middle-Left: Glossy White (DESIGN) -->
+      <div class="key3d theme-glossy-white spill-right wave-b" data-dist="1" style="grid-column: 1; grid-row: 2;">
+        <div class="face face-left"></div>
+        <div class="face face-front"></div>
+        <div class="face face-top">
+          <span class="key-idx text-abyss-black/60">04</span>
+          <span class="font-mono text-label-lg font-bold tracking-wider text-abyss-black">DESIGN</span>
+          <span class="key-sub text-abyss-black/50">GRID</span>
+        </div>
+      </div>
+
+      <!-- Center Switch Well underneath the raised EDIT key -->
+      <div class="center-switch-well" aria-hidden="true">
+        <div class="center-switch-stem"></div>
+      </div>
+
+      <!-- 6. Middle-Right: Glossy White (IMPACT) -->
+      <div class="key3d theme-glossy-white spill-left wave-b" data-dist="1" style="grid-column: 3; grid-row: 2;">
+        <div class="face face-left"></div>
+        <div class="face face-front"></div>
+        <div class="face face-top">
+          <span class="key-idx text-abyss-black/60">05</span>
+          <span class="font-mono text-label-lg font-bold tracking-wider text-abyss-black">IMPACT</span>
+          <span class="key-sub text-abyss-black/50">FX</span>
+        </div>
+      </div>
+
+      <!-- 7. Bottom-Left: Matte Black (STORY) -->
+      <div class="key3d theme-matte-black dof-near wave-a" data-dist="2" style="grid-column: 1; grid-row: 3;">
+        <div class="face face-left"></div>
+        <div class="face face-front"></div>
+        <div class="face face-top">
+          <span class="key-idx text-frost-blue/60">06</span>
+          <span class="font-mono text-label-lg font-bold tracking-wider text-frost-blue/85">STORY</span>
+          <span class="key-sub text-frost-blue/50">ARC</span>
+        </div>
+      </div>
+
+      <!-- 8. Bottom-Center: Glossy White (CUT) -->
+      <div class="key3d theme-glossy-white spill-top dof-near wave-b" data-dist="1" style="grid-column: 2; grid-row: 3;">
+        <div class="face face-left"></div>
+        <div class="face face-front"></div>
+        <div class="face face-top">
+          <span class="key-idx text-abyss-black/60">07</span>
+          <span class="font-mono text-label-sm font-bold tracking-wider text-abyss-black/80">CUT</span>
+          <span class="key-sub text-abyss-black/50">⌘B</span>
+        </div>
+      </div>
+
+      <!-- 9. Bottom-Right: Matte Black (EXPLORE) -->
+      <div class="key3d theme-matte-black dof-far wave-a" data-dist="2" style="grid-column: 3; grid-row: 3;">
+        <div class="face face-left"></div>
+        <div class="face face-front"></div>
+        <div class="face face-top">
+          <span class="key-idx text-frost-blue/60">08</span>
+          <span class="font-mono text-label-sm tracking-widest text-frost-blue/55">EXPLORE</span>
+        </div>
+      </div>
+
+      <!-- 5. CENTER KEYCAP (painted last): ELECTRIC BLUE — EDIT -->
+      <div role="button" tabindex="0" id="editKeyBtn" class="key3d key3d-center theme-electric-blue focus-visible:outline-none" data-dist="0" aria-label="EDIT">
+        <div class="face face-left"></div>
+        <div class="face face-front"></div>
+        <div class="face face-top">
+          <span class="key-idx text-abyss-black/75">24FPS</span>
+          <span class="key-led" aria-hidden="true"></span>
+          <span class="font-mono text-headline-lg font-bold tracking-wider leading-none text-abyss-black">EDIT</span>
+          <span class="key-sub text-abyss-black/70">STUDIO</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="seamless-fade" aria-hidden="true"></div>
+  </div>
+
+  <script>
+    const scene = document.getElementById('scene');
+    const grid = document.getElementById('isoGrid');
+    const halo = document.getElementById('blueHalo');
+    const spotlight = document.getElementById('spotlight');
+    const allKeys = Array.from(document.querySelectorAll('.key3d'));
+
+    const fitScene = () => {
+      const s = Math.min(1, window.innerWidth / 520, window.innerHeight / 620);
+      scene.style.transform = `scale(${s.toFixed(4)})`;
+    };
+    fitScene();
+    window.addEventListener('resize', fitScene);
+
+    let isHovering = false;
+    let mouseNx = 0, mouseNy = 0;
+    let currentRx = 49, currentRz = -36;
+    let audioCtx = null;
+
+    // Subtle synthesized mechanical switch click (zero external audio files)
+    function playSwitchClick(isCenter) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isCenter ? 210 : 320, now);
+        osc.frequency.exponentialRampToValueAtTime(65, now + 0.045);
+
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      } catch (_) {}
+    }
+
+    // Per-key damped spring physics state for cinematic hover-press response
+    const keyStates = allKeys.map((el, index) => {
+      const isCenter = el.classList.contains('key3d-center');
+      const baseZ = isCenter ? 86 : (el.classList.contains('wave-b') ? 6 : 0);
+      const dist = Number(el.dataset.dist || 1);
+      el.style.cursor = 'pointer';
+
+      // Wrap 3D faces in an inner mesh so Z animation never shifts the hit-test area under the cursor
+      const mesh = document.createElement('div');
+      mesh.className = 'key3d-mesh';
+      while (el.firstChild) mesh.appendChild(el.firstChild);
+      el.appendChild(mesh);
+
+      const state = {
+        el,
+        mesh,
+        index,
+        isCenter,
+        dist,
+        baseZ,
+        z: 0,           // current Z displacement relative to rest
+        v: 0,           // Z velocity
+        targetZ: 0,     // target Z displacement (0 = rest, negative = pressed)
+        hovered: false,
+        pressedUntil: 0,
+        // Weighted, silky spring stiffness & damping for slow cinematic motion
+        stiffness: isCenter ? 210 : 230 + (index % 4) * 18,
+        damping: isCenter ? 22 : 23 + (index % 3) * 2,
+        pressDepth: isCenter ? -28 : -20 - (index % 3) * 2,
+        floatPhase: index * 0.72
+      };
+
+      el.addEventListener('mouseenter', () => {
+        state.hovered = true;
+        state.v -= 85; // smooth weighted downward press on hover
+        state.el.classList.add('is-pressed');
+      });
+      el.addEventListener('mouseleave', () => {
+        state.hovered = false;
+        state.el.classList.remove('is-pressed');
+      });
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playSwitchClick(isCenter);
+        const now = performance.now();
+        state.pressedUntil = now + 260;
+        state.v -= 105;
+        state.el.classList.add('is-pressed');
+
+        // Clicking EDIT sends a slow blue shockwave ripple outward across surrounding keys
+        if (isCenter) {
+          keyStates.forEach((other) => {
+            if (other.isCenter) return;
+            const delay = other.dist * 130;
+            setTimeout(() => {
+              other.pressedUntil = performance.now() + 260;
+              other.v -= 75;
+              other.el.classList.add('is-pressed');
+            }, delay);
+          });
+        }
+      });
+
+      return state;
+    });
+
+    let lastFrameTime = performance.now();
+
+    function animateScene(now) {
+      const dt = Math.min((now - lastFrameTime) * 0.001, 0.033);
+      lastFrameTime = now;
+      const t = now * 0.001;
+
+      // Ambient 3D camera drift blended smoothly with cursor tracking
+      const driftRx = Math.sin(t * 0.75) * 3.0;
+      const driftRz = Math.cos(t * 0.55) * 4.0;
+      const targetRx = isHovering ? 49 - mouseNy * 12 + driftRx * 0.35 : 49 + driftRx;
+      const targetRz = isHovering ? -36 + mouseNx * 12 + driftRz * 0.35 : -36 + driftRz;
+
+      currentRx += (targetRx - currentRx) * 0.08;
+      currentRz += (targetRz - currentRz) * 0.08;
+      grid.style.transform = `rotateX(${currentRx.toFixed(2)}deg) rotateZ(${currentRz.toFixed(2)}deg) translateZ(24px) scale3d(1.18, 1.18, 1.18)`;
+
+      // Update per-key spring physics and 3D transforms at 60 FPS
+      for (let i = 0; i < keyStates.length; i++) {
+        const s = keyStates[i];
+        const isPressed = s.hovered || now < s.pressedUntil;
+
+        if (isPressed && !s.el.classList.contains('is-pressed')) {
+          s.el.classList.add('is-pressed');
+        } else if (!isPressed && s.el.classList.contains('is-pressed')) {
+          s.el.classList.remove('is-pressed');
+        }
+
+        s.targetZ = isPressed ? s.pressDepth : 0;
+
+        // Damped spring integration: F = -k(x - target) - c*v
+        const force = -s.stiffness * (s.z - s.targetZ) - s.damping * s.v;
+        s.v += force * dt;
+        s.z += s.v * dt;
+
+        // Subtle ambient float blended with hover-press displacement
+        const ambientFloat = s.isCenter
+          ? Math.sin(t * 1.65) * 6.5
+          : Math.sin(t * 1.35 + s.floatPhase) * 2.5;
+
+        const dz = ambientFloat + s.z;
+        s.mesh.style.transform = `translateZ(${dz.toFixed(2)}px)`;
+      }
+
+      requestAnimationFrame(animateScene);
+    }
+    requestAnimationFrame(animateScene);
+
+    scene.addEventListener('mousemove', (e) => {
+      isHovering = true;
+      const rect = scene.getBoundingClientRect();
+      mouseNx = (e.clientX - rect.left) / rect.width - 0.5;
+      mouseNy = (e.clientY - rect.top) / rect.height - 0.5;
+      halo.style.transform = `translate(calc(-50% + ${mouseNx * 26}px), calc(-50% + ${mouseNy * 26}px))`;
+      spotlight.style.transform = `translate(calc(-50% + ${mouseNx * 18}px), calc(-62% + ${mouseNy * 14}px))`;
+    });
+
+    scene.addEventListener('mouseleave', () => {
+      isHovering = false;
+      mouseNx = 0;
+      mouseNy = 0;
+      halo.style.transform = 'translate(-50%, -50%)';
+      spotlight.style.transform = 'translate(-50%, -62%)';
+    });
+  </script>
+
+</body>
+</html>

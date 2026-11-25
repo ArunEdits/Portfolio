@@ -61,6 +61,7 @@
           fontFamily: {
             'display': ['"Manrope"', 'sans-serif'],
             'headline': ['"Manrope"', 'sans-serif'],
+            'accent': ['"Instrument Serif"', 'serif'],
             'title': ['"Inter"', 'sans-serif'],
             'body': ['"Inter"', 'sans-serif'],
             'label': ['"Inter"', 'sans-serif'],
@@ -103,7 +104,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@500&amp;family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&amp;family=Inter:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@500&amp;family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
@@ -134,20 +135,45 @@
       color: transparent;
     }
 
-    /* Breathing curved halo at top of hero */
-    @keyframes haloBreathe {
-      0%, 100% {
-        opacity: 0.78;
-        transform: translateX(-50%) scale(1);
-      }
-      50% {
-        opacity: 1;
-        transform: translateX(-50%) scale(1.045);
-      }
+    /* Expressive editorial serif-italic inline accent (LXL Creative-inspired) */
+    .heading-accent {
+      font-family: "Instrument Serif", serif;
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      font-size: 1.12em;
+      line-height: 0.95;
+      padding-right: 0.06em;
     }
 
-    .hero-halo-arc {
-      animation: haloBreathe 6s ease-in-out infinite;
+    /* Cursor momentum interactive surface */
+    [data-momentum-hover] {
+      transform: rotate(var(--rest-rot, 0deg));
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+      will-change: transform;
+    }
+
+    /* Bare right-aligned nav links that collapse into CTA button on scroll */
+    #navLinksWrap {
+      max-width: 320px;
+      opacity: 1;
+      transform: translateX(0);
+      padding-right: 24px;
+      transition:
+        max-width 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.24s ease,
+        transform 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+        padding 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #siteNav.is-collapsed:not(:hover):not(:focus-within) #navLinksWrap {
+      max-width: 0px;
+      opacity: 0;
+      transform: translateX(28px);
+      padding-right: 0px;
+      pointer-events: none;
+    }
+    #navCtaBtn:hover .nav-cta-arrow {
+      transform: translateX(3px);
     }
 
     /* Hero entrance */
@@ -296,7 +322,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .hero-halo-arc, .dust-particle, .marquee-track, .hero-enter {
+      .dust-particle, .marquee-track, .hero-enter {
         animation: none !important;
       }
       .reveal-pending {
@@ -322,90 +348,94 @@
     <span class="dust-particle absolute top-[86%] left-[68%] w-1 h-1 rounded-full bg-frost-blue/55 shadow-[0_0_8px_#6cb8ff]" style="--dur: 6.8s; --delay: 2.6s;"></span>
   </div>
 
-  <!-- Floating Pill Navigation Bar -->
-  <header class="fixed top-4 sm:top-6 inset-x-0 z-50 flex items-center justify-center px-4 sm:px-8 pointer-events-none">
-    <a href="#home" class="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-abyss-black/70 backdrop-blur-xl border border-ice-glow/25 text-frost-blue font-headline text-title-md tracking-tight shadow-[0_8px_32px_rgba(2,3,10,0.85)] hover:border-ice-glow/60 transition-colors duration-state-change pointer-events-auto absolute left-8">
-      <span class="w-2 h-2 rounded-full bg-electric-blue shadow-[0_0_8px_#3781fc]" aria-hidden="true"></span>
-      <span>Arun</span>
-    </a>
+  <!-- Right-Aligned Bare Navigation Header (collapses into CTA button on scroll) -->
+  <header class="fixed top-5 sm:top-7 inset-x-0 z-50 px-5 sm:px-10 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <a href="#home" class="pointer-events-auto inline-flex items-center gap-2 text-frost-blue font-headline text-title-lg tracking-tight hover:text-ice-glow transition-colors duration-state-change">
+        <span class="w-2 h-2 rounded-full bg-electric-blue shadow-[0_0_8px_#3781fc]" aria-hidden="true"></span>
+        <span>Arun</span>
+      </a>
 
-    <nav aria-label="Primary Navigation" class="pointer-events-auto flex items-center gap-1 sm:gap-1.5 p-1.5 rounded-full bg-abyss-black/70 backdrop-blur-xl border border-ice-glow/25 shadow-[0_8px_32px_rgba(2,3,10,0.85),0_0_24px_rgba(25,81,252,0.18),inset_0_1px_1px_rgba(203,233,253,0.18)] max-w-full overflow-x-auto">
-      <a href="#home" data-nav-link="home" class="nav-pill px-3.5 sm:px-5 py-2 rounded-full border font-label text-label-sm sm:text-label-lg whitespace-nowrap transition-[background-color,color,box-shadow,border-color] duration-state-change ease-state-change bg-cobalt-blue/65 text-frost-blue border-ice-glow/40 shadow-[0_0_16px_rgba(55,129,252,0.4),inset_0_1px_1px_rgba(203,233,253,0.35)]">
-        Home
-      </a>
-      <a href="#about" data-nav-link="about" class="nav-pill px-3.5 sm:px-5 py-2 rounded-full border border-transparent font-label text-label-sm sm:text-label-lg whitespace-nowrap transition-[background-color,color,box-shadow,border-color] duration-state-change ease-state-change text-on-surface-variant hover:text-frost-blue">
-        About
-      </a>
-      <a href="#work" data-nav-link="work" class="nav-pill px-3.5 sm:px-5 py-2 rounded-full border border-transparent font-label text-label-sm sm:text-label-lg whitespace-nowrap transition-[background-color,color,box-shadow,border-color] duration-state-change ease-state-change text-on-surface-variant hover:text-frost-blue">
-        Work
-      </a>
-      <a href="#gallery" data-nav-link="gallery" class="nav-pill px-3.5 sm:px-5 py-2 rounded-full border border-transparent font-label text-label-sm sm:text-label-lg whitespace-nowrap transition-[background-color,color,box-shadow,border-color] duration-state-change ease-state-change text-on-surface-variant hover:text-frost-blue">
-        Gallery
-      </a>
-      <a href="#contact" data-nav-link="contact" class="nav-pill px-3.5 sm:px-5 py-2 rounded-full border border-transparent font-label text-label-sm sm:text-label-lg whitespace-nowrap transition-[background-color,color,box-shadow,border-color] duration-state-change ease-state-change text-on-surface-variant hover:text-frost-blue">
-        Contact
-      </a>
-    </nav>
+      <nav id="siteNav" aria-label="Primary Navigation" class="pointer-events-auto relative flex items-center">
+        <div id="navLinksWrap" class="hidden md:flex items-center gap-7 overflow-hidden">
+          <a href="#about" data-nav-link="about" class="nav-link font-label text-label-lg whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
+            About
+          </a>
+          <a href="#work" data-nav-link="work" class="nav-link font-label text-label-lg whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
+            Work
+          </a>
+          <a href="#gallery" data-nav-link="gallery" class="nav-link font-label text-label-lg whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
+            Gallery
+          </a>
+        </div>
+
+        <a id="navCtaBtn" href="#contact" class="relative z-10 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-deep-navy via-cobalt-blue to-electric-blue text-on-primary font-label text-label-sm sm:text-label-lg whitespace-nowrap border border-ice-glow/45 shadow-[0_0_22px_rgba(25,81,252,0.5),inset_0_1px_1px_rgba(203,233,253,0.4)] hover:shadow-[0_0_32px_rgba(55,129,252,0.85),inset_0_1px_2px_rgba(203,233,253,0.65)] transition-shadow duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+          <span>Contact</span>
+          <span class="nav-cta-arrow inline-block transition-transform duration-300" aria-hidden="true">→</span>
+        </a>
+      </nav>
+    </div>
   </header>
 
   <main class="relative z-10 min-h-screen">
 
     <!-- HERO SECTION -->
     <section id="home" class="relative min-h-screen flex flex-col items-center justify-center px-5 sm:px-8 pt-28 pb-20 overflow-hidden">
-      <!-- Curved Glowing Halo & Light Rays -->
-      <div class="hero-halo-arc absolute -top-36 left-1/2 w-[920px] max-w-[160vw] h-[440px] pointer-events-none" aria-hidden="true">
-        <div class="absolute inset-0 rounded-full bg-gradient-to-b from-electric-blue/35 via-cobalt-blue/20 to-transparent blur-3xl"></div>
-        <div class="absolute inset-x-10 bottom-10 h-[300px] rounded-[50%] border-b-2 border-ice-glow/75 shadow-[0_18px_64px_rgba(25,81,252,0.7),0_4px_20px_rgba(108,184,255,0.6)]"></div>
-        <div class="absolute left-1/2 -translate-x-1/2 top-24 w-[520px] h-[360px] bg-gradient-to-b from-sky-blue/20 via-cobalt-blue/10 to-transparent blur-2xl"></div>
-      </div>
-
-      <!-- ═══ FLOATING AMBIENT CARDS (Mindly-style) ═══ -->
+      <!-- ═══ FLOATING AMBIENT CARDS (Mindly + LXL momentum style) ═══ -->
 
       <!-- TOP-LEFT CARD: Years of Experience -->
-      <div class="hero-float-card absolute hidden lg:flex flex-col gap-1.5 p-4 w-[172px] rounded-2xl bg-deep-navy/55 backdrop-blur-xl border border-ice-glow/25 shadow-[0_12px_40px_rgba(2,3,10,0.7),0_0_18px_rgba(25,81,252,0.18),inset_0_1px_1px_rgba(203,233,253,0.18)]"
-           style="top: 23%; left: 6%; animation: heroCardFloat1 5.8s ease-in-out infinite; animation-delay: 0s;" aria-hidden="true">
-        <div class="flex items-center gap-2 text-ice-glow">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V12l4 2M12 2a10 10 0 100 20A10 10 0 0012 2z"/></svg>
-          <span class="font-label text-xs text-frost-blue/80 uppercase tracking-widest">Experience</span>
+      <div class="hero-float-card absolute hidden lg:block z-20"
+           style="top: 22%; left: 6%; animation: heroCardFloat1 5.8s ease-in-out infinite; animation-delay: 0s;" aria-hidden="true">
+        <div data-momentum-hover style="--rest-rot: -2.5deg;" class="flex flex-col gap-1.5 p-4 w-[176px] rounded-2xl bg-deep-navy/55 backdrop-blur-xl border border-ice-glow/25 shadow-[0_12px_40px_rgba(2,3,10,0.7),0_0_18px_rgba(25,81,252,0.18),inset_0_1px_1px_rgba(203,233,253,0.18)] hover:border-ice-glow/55 hover:shadow-[0_16px_52px_rgba(2,3,10,0.85),0_0_28px_rgba(25,81,252,0.32)]">
+          <div class="flex items-center gap-2 text-ice-glow">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V12l4 2M12 2a10 10 0 100 20A10 10 0 0012 2z"/></svg>
+            <span class="font-label text-xs text-frost-blue/80 uppercase tracking-widest">Experience</span>
+          </div>
+          <p class="font-display text-2xl text-on-surface font-bold leading-none">6+ Yrs</p>
+          <p class="font-body text-xs text-on-surface-variant leading-snug">Film · OTT · Digital</p>
         </div>
-        <p class="font-display text-2xl text-on-surface font-bold leading-none">6+ Yrs</p>
-        <p class="font-body text-xs text-on-surface-variant leading-snug">Film · OTT · Digital</p>
       </div>
 
       <!-- TOP-RIGHT CARD: Available status -->
-      <div class="hero-float-card absolute hidden lg:flex flex-col gap-1.5 p-4 w-[180px] rounded-2xl bg-deep-navy/55 backdrop-blur-xl border border-ice-glow/25 shadow-[0_12px_40px_rgba(2,3,10,0.7),0_0_18px_rgba(25,81,252,0.18),inset_0_1px_1px_rgba(203,233,253,0.18)]"
-           style="top: 20%; right: 6%; animation: heroCardFloat2 6.4s ease-in-out infinite; animation-delay: 1.2s;" aria-hidden="true">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-ice-glow shadow-[0_0_10px_#6cb8ff] shrink-0"></span>
-          <span class="font-label text-xs text-frost-blue/80 uppercase tracking-widest">Status</span>
+      <div class="hero-float-card absolute hidden lg:block z-20"
+           style="top: 19%; right: 6%; animation: heroCardFloat2 6.4s ease-in-out infinite; animation-delay: 1.2s;" aria-hidden="true">
+        <div data-momentum-hover style="--rest-rot: 2.2deg;" class="flex flex-col gap-1.5 p-4 w-[184px] rounded-2xl bg-deep-navy/55 backdrop-blur-xl border border-ice-glow/25 shadow-[0_12px_40px_rgba(2,3,10,0.7),0_0_18px_rgba(25,81,252,0.18),inset_0_1px_1px_rgba(203,233,253,0.18)] hover:border-ice-glow/55 hover:shadow-[0_16px_52px_rgba(2,3,10,0.85),0_0_28px_rgba(25,81,252,0.32)]">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-ice-glow shadow-[0_0_10px_#6cb8ff] shrink-0"></span>
+            <span class="font-label text-xs text-frost-blue/80 uppercase tracking-widest">Status</span>
+          </div>
+          <p class="font-label text-sm text-on-surface font-semibold leading-snug">Available for<br>Projects</p>
+          <p class="font-body text-xs text-on-surface-variant">Chennai, India</p>
         </div>
-        <p class="font-label text-sm text-on-surface font-semibold leading-snug">Available for<br>Projects</p>
-        <p class="font-body text-xs text-on-surface-variant">Chennai, India</p>
       </div>
 
       <!-- LOWER-LEFT CARD: Projects delivered -->
-      <div class="hero-float-card absolute hidden lg:flex flex-col gap-1.5 p-4 w-[162px] rounded-2xl bg-deep-navy/55 backdrop-blur-xl border border-ice-glow/25 shadow-[0_12px_40px_rgba(2,3,10,0.7),0_0_18px_rgba(25,81,252,0.18),inset_0_1px_1px_rgba(203,233,253,0.18)]"
+      <div class="hero-float-card absolute hidden lg:block z-20"
            style="top: 56%; left: 4%; animation: heroCardFloat3 5.2s ease-in-out infinite; animation-delay: 2.1s;" aria-hidden="true">
-        <div class="flex items-center gap-2 text-ice-glow">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-          <span class="font-label text-xs text-frost-blue/80 uppercase tracking-widest">Delivered</span>
+        <div data-momentum-hover style="--rest-rot: 1.8deg;" class="flex flex-col gap-1.5 p-4 w-[166px] rounded-2xl bg-deep-navy/55 backdrop-blur-xl border border-ice-glow/25 shadow-[0_12px_40px_rgba(2,3,10,0.7),0_0_18px_rgba(25,81,252,0.18),inset_0_1px_1px_rgba(203,233,253,0.18)] hover:border-ice-glow/55 hover:shadow-[0_16px_52px_rgba(2,3,10,0.85),0_0_28px_rgba(25,81,252,0.32)]">
+          <div class="flex items-center gap-2 text-ice-glow">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span class="font-label text-xs text-frost-blue/80 uppercase tracking-widest">Delivered</span>
+          </div>
+          <p class="font-display text-2xl text-on-surface font-bold leading-none">50+</p>
+          <p class="font-body text-xs text-on-surface-variant leading-snug">Projects across<br>Film &amp; YouTube</p>
         </div>
-        <p class="font-display text-2xl text-on-surface font-bold leading-none">50+</p>
-        <p class="font-body text-xs text-on-surface-variant leading-snug">Projects across<br>Film &amp; YouTube</p>
       </div>
 
       <!-- LOWER-RIGHT CARD: Toolkit -->
-      <div class="hero-float-card absolute hidden lg:flex flex-col gap-2 p-4 w-[176px] rounded-2xl bg-deep-navy/55 backdrop-blur-xl border border-ice-glow/25 shadow-[0_12px_40px_rgba(2,3,10,0.7),0_0_18px_rgba(25,81,252,0.18),inset_0_1px_1px_rgba(203,233,253,0.18)]"
+      <div class="hero-float-card absolute hidden lg:block z-20"
            style="top: 54%; right: 4%; animation: heroCardFloat1 6.1s ease-in-out infinite; animation-delay: 0.7s;" aria-hidden="true">
-        <div class="flex items-center gap-2 text-ice-glow">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-          <span class="font-label text-xs text-frost-blue/80 uppercase tracking-widest">Toolkit</span>
-        </div>
-        <div class="flex flex-wrap gap-1.5">
-          <span class="px-2 py-0.5 rounded-full bg-cobalt-blue/35 border border-sky-blue/30 font-label text-xs text-frost-blue">Premiere</span>
-          <span class="px-2 py-0.5 rounded-full bg-cobalt-blue/35 border border-sky-blue/30 font-label text-xs text-frost-blue">After FX</span>
-          <span class="px-2 py-0.5 rounded-full bg-cobalt-blue/35 border border-sky-blue/30 font-label text-xs text-frost-blue">Photoshop</span>
-          <span class="px-2 py-0.5 rounded-full bg-cobalt-blue/35 border border-sky-blue/30 font-label text-xs text-frost-blue">DaVinci</span>
+        <div data-momentum-hover style="--rest-rot: -2deg;" class="flex flex-col gap-2 p-4 w-[180px] rounded-2xl bg-deep-navy/55 backdrop-blur-xl border border-ice-glow/25 shadow-[0_12px_40px_rgba(2,3,10,0.7),0_0_18px_rgba(25,81,252,0.18),inset_0_1px_1px_rgba(203,233,253,0.18)] hover:border-ice-glow/55 hover:shadow-[0_16px_52px_rgba(2,3,10,0.85),0_0_28px_rgba(25,81,252,0.32)]">
+          <div class="flex items-center gap-2 text-ice-glow">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            <span class="font-label text-xs text-frost-blue/80 uppercase tracking-widest">Toolkit</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2 py-0.5 rounded-full bg-cobalt-blue/35 border border-sky-blue/30 font-label text-xs text-frost-blue">Premiere</span>
+            <span class="px-2 py-0.5 rounded-full bg-cobalt-blue/35 border border-sky-blue/30 font-label text-xs text-frost-blue">After FX</span>
+            <span class="px-2 py-0.5 rounded-full bg-cobalt-blue/35 border border-sky-blue/30 font-label text-xs text-frost-blue">Photoshop</span>
+            <span class="px-2 py-0.5 rounded-full bg-cobalt-blue/35 border border-sky-blue/30 font-label text-xs text-frost-blue">DaVinci</span>
+          </div>
         </div>
       </div>
 
@@ -423,7 +453,7 @@
         </p>
 
         <h1 class="hero-enter hero-enter-delay-1 font-display text-display-xl-mobile md:text-display-xl text-on-surface text-balance">
-          I Edit <span class="text-blue-gradient">Stories.</span><br class="hidden sm:inline"> I Design <span class="text-blue-gradient">Impact.</span>
+          I Edit <span class="heading-accent text-blue-gradient">Stories.</span><br class="hidden sm:inline"> I Design <span class="heading-accent text-blue-gradient">Impact.</span>
         </h1>
 
         <!-- Hero Subtext -->
@@ -450,13 +480,23 @@
 
     <!-- INNER SECTIONS WITH SUBTLE GRID TEXTURE -->
     <div class="relative bg-grid-texture">
-      <!-- Soft blue ambient glow behind inner sections -->
-      <div class="absolute top-40 right-0 w-[420px] h-[420px] rounded-full bg-cobalt-blue/15 blur-3xl pointer-events-none" aria-hidden="true"></div>
-      <div class="absolute top-[52%] left-0 w-[460px] h-[460px] rounded-full bg-electric-blue/10 blur-3xl pointer-events-none" aria-hidden="true"></div>
+      <!-- ABOUT ME SECTION (Editorial Split + Scroll-Drawn Bezier Ribbon + Contact-Sheet Card) -->
+      <section id="about" class="reveal-section relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28 overflow-visible">
+        <!-- Scroll-drawn SVG Bezier / Playhead Ribbon weaving behind About -->
+        <svg data-draw-svg class="pointer-events-none hidden md:block absolute -inset-x-10 top-6 w-[calc(100%+5rem)] h-[calc(100%-2rem)] z-0 opacity-75" viewBox="0 0 1200 460" fill="none" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="aboutRibbonGrad" x1="0" y1="0" x2="1200" y2="460" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1951fc" stop-opacity="0.1"/>
+              <stop offset="35%" stop-color="#6cb8ff" stop-opacity="0.7"/>
+              <stop offset="70%" stop-color="#3781fc" stop-opacity="0.65"/>
+              <stop offset="100%" stop-color="#e8472b" stop-opacity="0.5"/>
+            </linearGradient>
+          </defs>
+          <path data-draw-path d="M -40 330 C 180 420, 320 90, 560 150 C 780 205, 860 400, 1080 210 C 1150 150, 1210 110, 1250 125" stroke="url(#aboutRibbonGrad)" stroke-width="2.5" stroke-linecap="round"/>
+          <path data-draw-path d="M 40 120 C 260 20, 440 310, 690 250 C 900 200, 990 60, 1220 95" stroke="#3781fc" stroke-opacity="0.22" stroke-width="1.25" stroke-dasharray="6 6" stroke-linecap="round"/>
+        </svg>
 
-      <!-- ABOUT ME SECTION -->
-      <section id="about" class="reveal-section relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div class="lg:col-span-5 flex flex-col gap-5">
             <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
               <span>About Me</span>
@@ -466,18 +506,39 @@
               Arun · Film, OTT &amp; Digital Visuals
             </p>
 
-            <a href="#video-work" aria-label="Edit keycap art — jump to video edits" class="group relative mt-1 block w-full max-w-[340px] rounded-xl overflow-hidden bg-abyss-black/80 border border-ice-glow/20 shadow-[0_18px_48px_rgba(2,3,10,0.85),0_0_28px_rgba(25,81,252,0.16)] hover:border-ice-glow/55 hover:shadow-[0_20px_56px_rgba(25,81,252,0.3)] hover:-translate-y-0.5 active:translate-y-0.5 transition-[transform,border-color,box-shadow] duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-              <img src="images/edit_keycap_art.svg" alt="Isometric 3D mechanical keycaps centered around a glowing Edit keycap" class="w-full h-auto block group-hover:scale-[1.02] transition-transform duration-300" loading="lazy">
+            <!-- Tactile Contact-Sheet / Polaroid-Inspired Dark Card with Cursor Momentum -->
+            <a href="#video-work" data-momentum-hover style="--rest-rot: -2deg;" aria-label="Edit keycap art — jump to video edits" class="group relative mt-2 block w-full max-w-[350px] p-3 pb-4 rounded-xl bg-surface-container/95 border border-ice-glow/30 shadow-[0_22px_56px_rgba(2,3,10,0.9),0_0_32px_rgba(25,81,252,0.18),inset_0_1px_1px_rgba(203,233,253,0.18)] hover:border-ice-glow/65 hover:shadow-[0_26px_64px_rgba(25,81,252,0.32)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+              <div class="flex items-center justify-between pb-2.5 px-1 font-mono text-[11px] tracking-widest text-ice-glow/75 uppercase">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-ember-arrow shadow-[0_0_8px_#e8472b]" aria-hidden="true"></span>
+                  <span>CUT 01 // EDIT BAY</span>
+                </span>
+                <span class="text-on-surface-variant/75">24 FPS</span>
+              </div>
+              <div class="rounded-lg overflow-hidden bg-abyss-black border border-ice-glow/15">
+                <iframe src="images/edit_keycap_cluster.html" title="Interactive 3D Edit Keycap Cluster" class="w-full h-[380px] block border-0" loading="lazy"></iframe>
+              </div>
+              <div class="flex items-center justify-between pt-3 px-1">
+                <span class="font-headline text-sm text-on-surface tracking-tight">Premiere · DaVinci · After FX</span>
+                <span class="font-mono text-[11px] text-frost-blue/80 group-hover:text-ice-glow transition-colors">Watch Cuts ↗</span>
+              </div>
             </a>
           </div>
 
-          <div class="lg:col-span-7 flex flex-col gap-7 p-6 sm:p-8 rounded-xl bg-deep-navy/30 backdrop-blur-xl border border-ice-glow/20 shadow-[0_16px_48px_rgba(2,3,10,0.65),inset_0_1px_1px_rgba(203,233,253,0.16)]">
+          <!-- Editorial 2-Beat Narrative Split -->
+          <div class="lg:col-span-7 flex flex-col gap-6 p-6 sm:p-9 rounded-xl bg-deep-navy/30 backdrop-blur-xl border border-ice-glow/20 shadow-[0_16px_48px_rgba(2,3,10,0.65),inset_0_1px_1px_rgba(203,233,253,0.16)]">
+            <!-- Beat 1: Positioning Manifesto with Expressive Script Accent -->
+            <p class="font-display text-2xl sm:text-3xl leading-[1.2] tracking-tight text-on-surface text-balance">
+              From <span class="heading-accent text-blue-gradient">on-set cuts</span> to theatrical trailers &amp; high-CTR screens.
+            </p>
+
+            <!-- Beat 2: Concise Craft & Collaboration Paragraph -->
             <p class="font-body text-body-md md:text-body-lg text-on-surface-variant text-pretty">
-              With over 6 years inside film production houses and high-velocity digital studios, I bridge cinematic storytelling with measurable audience growth—from on-set spot editing and theatrical trailers to OTT mastering compliance and high-CTR YouTube content strategy.
+              No filler, no guesswork — 6+ years inside film production houses and digital studios turning raw footage and creative briefs into OTT-compliant masters, scroll-stopping thumbnails, and cohesive campaign visuals built to perform.
             </p>
 
             <!-- Stat Pills -->
-            <div class="flex flex-wrap items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3 pt-1">
               <span data-component-id="badge-pill" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cobalt-blue/25 backdrop-blur-md border border-sky-blue/35 text-frost-blue shadow-[inset_0_1px_1px_rgba(203,233,253,0.2)]">
                 <span class="w-1.5 h-1.5 rounded-full bg-sky-blue"></span>
                 <span data-design-text-token="label-sm" class="font-label text-label-sm">6+ Years</span>
@@ -857,7 +918,7 @@
               <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
             </h2>
             <p class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
-              Let&#39;s Create Something <span class="text-blue-gradient">Unforgettable.</span>
+              Let&#39;s Create Something <span class="heading-accent text-blue-gradient">Unforgettable.</span>
             </p>
             <p class="font-body text-body-md text-on-surface-variant">
               Available for feature trailers, OTT mastering, YouTube channel growth, and commercial visual production.
@@ -949,16 +1010,21 @@
   </div>
 
   <script>
-    // Active navigation pill tracking (click + scroll spy)
-    const navLinks = document.querySelectorAll('.nav-pill');
-    const activeClasses = ['bg-cobalt-blue/65', 'text-frost-blue', 'border-ice-glow/40', 'shadow-[0_0_16px_rgba(55,129,252,0.4),inset_0_1px_1px_rgba(203,233,253,0.35)]'];
-    const inactiveClasses = ['text-on-surface-variant', 'hover:text-frost-blue', 'border-transparent'];
+    // Right-aligned nav tracking + scroll-collapse into CTA button
+    const siteNav = document.getElementById('siteNav');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    const syncCollapsedNav = () => {
+      siteNav.classList.toggle('is-collapsed', window.scrollY > 40);
+    };
+    syncCollapsedNav();
+    window.addEventListener('scroll', syncCollapsedNav, { passive: true });
 
     function setActiveNav(id) {
       navLinks.forEach((link) => {
         const isMatch = link.dataset.navLink === id;
-        activeClasses.forEach((c) => link.classList.toggle(c, isMatch));
-        inactiveClasses.forEach((c) => link.classList.toggle(c, !isMatch));
+        link.classList.toggle('text-frost-blue', isMatch);
+        link.classList.toggle('text-on-surface-variant', !isMatch);
       });
     }
 
@@ -1631,6 +1697,59 @@
       window.location.href = `mailto:arunkumar.edits@gmail.com?subject=${subject}&body=${body}`;
       document.getElementById('formStatus').classList.remove('hidden');
       form.reset();
+    });
+
+    // Cursor momentum hover physics (LXL Creative-inspired)
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedMotion && window.matchMedia('(pointer: fine)').matches) {
+      document.querySelectorAll('[data-momentum-hover]').forEach((card) => {
+        const restRot = card.style.getPropertyValue('--rest-rot') || '0deg';
+        card.addEventListener('pointermove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          card.style.transition = 'transform 120ms cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease';
+          card.style.transform = `translate3d(${(nx * 8).toFixed(2)}px, ${(ny * 6 - 3).toFixed(2)}px, 0) rotate(calc(${restRot} + ${(nx * 2.6).toFixed(2)}deg))`;
+        });
+        card.addEventListener('pointerleave', () => {
+          card.style.transition = 'transform 550ms cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease';
+          card.style.transform = `rotate(${restRot})`;
+        });
+      });
+    }
+
+    // Scroll-drawn SVG bezier ribbon behind About section
+    document.querySelectorAll('[data-draw-svg]').forEach((svg) => {
+      const paths = Array.from(svg.querySelectorAll('[data-draw-path]')).map((path) => {
+        const len = path.getTotalLength();
+        path.style.strokeDasharray = `${len}`;
+        path.style.strokeDashoffset = prefersReducedMotion ? '0' : `${len}`;
+        return { path, len };
+      });
+      if (prefersReducedMotion || !paths.length) return;
+
+      let rafPending = false;
+      const updateDraw = () => {
+        rafPending = false;
+        const rect = svg.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const raw = (vh * 0.82 - rect.top) / (rect.height + vh * 0.35);
+        const progress = Math.max(0, Math.min(1, raw));
+        paths.forEach(({ path, len }) => {
+          path.style.strokeDashoffset = `${len * (1 - progress)}`;
+        });
+      };
+
+      const onScroll = () => {
+        if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(updateDraw);
+        }
+      };
+
+      updateDraw();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
     });
   </script>
 </body>
