@@ -515,7 +515,30 @@
     </section>
 
     <!-- INNER SECTIONS WITH SUBTLE GRID TEXTURE -->
-    <div class="relative bg-grid-texture">
+    <div id="innerFlowContainer" class="relative bg-grid-texture">
+      <!-- Continuous Scroll-Drawn Guide Ribbon flowing across sections -->
+      <svg id="flowRibbonSvg" class="pointer-events-none hidden md:block absolute inset-0 w-full h-full z-0 opacity-80 overflow-visible" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="flowRibbonGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1951fc" stop-opacity="0.15"/>
+            <stop offset="25%" stop-color="#6cb8ff" stop-opacity="0.72"/>
+            <stop offset="65%" stop-color="#3781fc" stop-opacity="0.68"/>
+            <stop offset="100%" stop-color="#e8472b" stop-opacity="0.72"/>
+          </linearGradient>
+          <filter id="flowDotGlow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <path id="flowRibbonEcho" stroke="#3781fc" stroke-opacity="0.22" stroke-width="1.25" stroke-dasharray="6 7" stroke-linecap="round"/>
+        <path id="flowRibbonMain" stroke="url(#flowRibbonGrad)" stroke-width="2.5" stroke-linecap="round"/>
+        <circle id="flowRibbonHalo" r="10" fill="#6cb8ff" fill-opacity="0.18" opacity="0"/>
+        <circle id="flowRibbonTip" r="4" fill="#cbe9fd" filter="url(#flowDotGlow)" opacity="0"/>
+      </svg>
+
       <!-- DOCKED STUDIO & OTT MARQUEE (Hero Fold Social Proof) -->
       <section aria-label="Studios and OTT Platforms" class="relative py-8 md:py-10 border-y border-outline-variant/40 bg-deep-navy/25 backdrop-blur-sm overflow-hidden">
         <div class="max-w-6xl mx-auto px-5 sm:px-8 mb-5 flex items-center justify-between gap-4">
@@ -547,22 +570,8 @@
         </div>
       </section>
 
-      <!-- ABOUT ME SECTION (Editorial Split + Scroll-Drawn Bezier Ribbon + Contact-Sheet Card) -->
-      <section id="about" class="reveal-section relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28 overflow-visible">
-        <!-- Scroll-drawn SVG Bezier / Playhead Ribbon weaving behind About -->
-        <svg data-draw-svg class="pointer-events-none hidden md:block absolute -inset-x-10 top-6 w-[calc(100%+5rem)] h-[calc(100%-2rem)] z-0 opacity-75" viewBox="0 0 1200 460" fill="none" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="aboutRibbonGrad" x1="0" y1="0" x2="1200" y2="460" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#1951fc" stop-opacity="0.1"/>
-              <stop offset="35%" stop-color="#6cb8ff" stop-opacity="0.7"/>
-              <stop offset="70%" stop-color="#3781fc" stop-opacity="0.65"/>
-              <stop offset="100%" stop-color="#e8472b" stop-opacity="0.5"/>
-            </linearGradient>
-          </defs>
-          <path data-draw-path d="M -40 330 C 180 420, 320 90, 560 150 C 780 205, 860 400, 1080 210 C 1150 150, 1210 110, 1250 125" stroke="url(#aboutRibbonGrad)" stroke-width="2.5" stroke-linecap="round"/>
-          <path data-draw-path d="M 40 120 C 260 20, 440 310, 690 250 C 900 200, 990 60, 1220 95" stroke="#3781fc" stroke-opacity="0.22" stroke-width="1.25" stroke-dasharray="6 6" stroke-linecap="round"/>
-        </svg>
-
+      <!-- ABOUT ME SECTION (Editorial Split + Contact-Sheet Card) -->
+      <section id="about" class="reveal-section relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28 overflow-visible">
         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div class="lg:col-span-5 flex flex-col gap-5">
             <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
@@ -1815,27 +1824,104 @@
       });
     }
 
-    // Scroll-drawn SVG bezier ribbon behind About section
-    document.querySelectorAll('[data-draw-svg]').forEach((svg) => {
-      const paths = Array.from(svg.querySelectorAll('[data-draw-path]')).map((path) => {
-        const len = path.getTotalLength();
-        path.style.strokeDasharray = `${len}`;
-        path.style.strokeDashoffset = prefersReducedMotion ? '0' : `${len}`;
-        return { path, len };
-      });
-      if (prefersReducedMotion || !paths.length) return;
+    // Continuous scroll-drawn guide ribbon threading across inner sections
+    (function initFlowRibbon() {
+      const container = document.getElementById('innerFlowContainer');
+      const svg = document.getElementById('flowRibbonSvg');
+      const mainPath = document.getElementById('flowRibbonMain');
+      const echoPath = document.getElementById('flowRibbonEcho');
+      const tipDot = document.getElementById('flowRibbonTip');
+      const tipHalo = document.getElementById('flowRibbonHalo');
+      if (!container || !svg || !mainPath || !echoPath) return;
 
+      const sectionIds = ['about', 'experience', 'work', 'video-work', 'gallery', 'contact'];
+      let mainLen = 0;
+      let echoLen = 0;
       let rafPending = false;
-      const updateDraw = () => {
+
+      function buildSmoothPath(pts) {
+        if (pts.length < 2) return '';
+        let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i];
+          const p1 = pts[i + 1];
+          const dy = p1.y - p0.y;
+          const cp1x = p0.x;
+          const cp1y = p0.y + dy * 0.52;
+          const cp2x = p1.x;
+          const cp2y = p1.y - dy * 0.48;
+          d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        }
+        return d;
+      }
+
+      function layoutRibbon() {
+        const w = container.clientWidth;
+        const h = container.scrollHeight;
+        if (w < 768 || h < 200) return;
+
+        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        const cTop = container.getBoundingClientRect().top;
+
+        // Weave anchor points from section to section along outer negative space to guide scroll direction
+        const waypoints = [
+          { x: w * 0.50, y: 20 },
+          { x: w * 0.86, y: (document.getElementById('about')?.getBoundingClientRect().top - cTop || 140) + 90 },
+          { x: w * 0.12, y: (document.getElementById('experience')?.getBoundingClientRect().top - cTop || 720) + 70 },
+          { x: w * 0.88, y: (document.getElementById('work')?.getBoundingClientRect().top - cTop || 1420) + 60 },
+          { x: w * 0.14, y: (document.getElementById('video-work')?.getBoundingClientRect().top - cTop || 2300) + 60 },
+          { x: w * 0.86, y: (document.getElementById('gallery')?.getBoundingClientRect().top - cTop || 3050) + 70 },
+          { x: w * 0.22, y: (document.getElementById('contact')?.getBoundingClientRect().top - cTop || h - 520) + 80 },
+          { x: w * 0.46, y: Math.max(400, h - 140) },
+        ];
+
+        const echoPts = waypoints.map((pt, idx) => ({
+          x: Math.max(24, Math.min(w - 24, pt.x + (idx % 2 === 0 ? -36 : 36))),
+          y: pt.y + 34,
+        }));
+
+        mainPath.setAttribute('d', buildSmoothPath(waypoints));
+        echoPath.setAttribute('d', buildSmoothPath(echoPts));
+
+        mainLen = mainPath.getTotalLength();
+        echoLen = echoPath.getTotalLength();
+        mainPath.style.strokeDasharray = `${mainLen}`;
+        echoPath.style.strokeDasharray = `${echoLen}`;
+
+        updateDraw();
+      }
+
+      function updateDraw() {
         rafPending = false;
-        const rect = svg.getBoundingClientRect();
+        if (!mainLen) return;
+        if (prefersReducedMotion) {
+          mainPath.style.strokeDashoffset = '0';
+          echoPath.style.strokeDashoffset = '0';
+          if (tipDot) tipDot.setAttribute('opacity', '0');
+          if (tipHalo) tipHalo.setAttribute('opacity', '0');
+          return;
+        }
+
+        const rect = container.getBoundingClientRect();
         const vh = window.innerHeight || 800;
-        const raw = (vh * 0.82 - rect.top) / (rect.height + vh * 0.35);
-        const progress = Math.max(0, Math.min(1, raw));
-        paths.forEach(({ path, len }) => {
-          path.style.strokeDashoffset = `${len * (1 - progress)}`;
-        });
-      };
+        // Guide lead point stays slightly ahead in the lower-middle of the viewport so viewer's eye follows it
+        const scrollLeadY = vh * 0.68 - rect.top;
+        const progress = Math.max(0.02, Math.min(1, scrollLeadY / Math.max(1, rect.height - 160)));
+
+        mainPath.style.strokeDashoffset = `${mainLen * (1 - progress)}`;
+        echoPath.style.strokeDashoffset = `${echoLen * (1 - progress)}`;
+
+        const pt = mainPath.getPointAtLength(mainLen * progress);
+        if (tipDot && tipHalo && pt) {
+          const vis = progress > 0.025 && progress < 0.99 ? '1' : '0';
+          tipDot.setAttribute('cx', pt.x.toFixed(1));
+          tipDot.setAttribute('cy', pt.y.toFixed(1));
+          tipDot.setAttribute('opacity', vis);
+          tipHalo.setAttribute('cx', pt.x.toFixed(1));
+          tipHalo.setAttribute('cy', pt.y.toFixed(1));
+          tipHalo.setAttribute('opacity', vis);
+        }
+      }
 
       const onScroll = () => {
         if (!rafPending) {
@@ -1844,10 +1930,13 @@
         }
       };
 
-      updateDraw();
+      layoutRibbon();
       window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll, { passive: true });
-    });
+      window.addEventListener('resize', layoutRibbon, { passive: true });
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(layoutRibbon).observe(container);
+      }
+    })();
   </script>
 </body>
 </html>
