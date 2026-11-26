@@ -210,28 +210,14 @@
     }
     .hero-enter-delay-1 { animation-delay: 100ms; }
     .hero-enter-delay-2 { animation-delay: 220ms; }
-    .hero-enter-delay-3 { animation-delay: 340ms; }
 
-    /* Floating ambient cards (Mindly-style) */
-    @keyframes heroCardFloat1 {
-      0%, 100% { transform: translateY(0px) rotate(-0.5deg); }
-      50%       { transform: translateY(-14px) rotate(0.5deg); }
+    /* Minimal Hero Stage */
+    #heroStage {
+      will-change: opacity, visibility;
     }
-    @keyframes heroCardFloat2 {
-      0%, 100% { transform: translateY(0px) rotate(0.5deg); }
-      50%       { transform: translateY(-18px) rotate(-0.5deg); }
-    }
-    @keyframes heroCardFloat3 {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50%       { transform: translateY(-11px) rotate(-0.3deg); }
-    }
-    .hero-float-card {
-      transition: box-shadow 0.3s ease, border-color 0.3s ease;
-      will-change: transform;
-    }
-    .hero-float-card:hover {
-      box-shadow: 0 16px_52px rgba(2,3,10,0.85), 0 0 28px rgba(25,81,252,0.32), inset 0 1px 1px rgba(203,233,253,0.25);
-      border-color: rgba(108,184,255,0.45);
+    #heroContent,
+    #heroGlobeCanvas {
+      will-change: transform, opacity;
     }
 
     /* Floating dust particles */
@@ -411,106 +397,28 @@
 
   <main class="relative z-10 min-h-screen">
 
-    <!-- HERO SECTION -->
-    <section id="home" class="relative min-h-screen flex flex-col items-center justify-center px-5 sm:px-8 pt-28 pb-20 overflow-hidden">
-      <!-- ═══ FLOATING AMBIENT CARDS (Mindly + LXL momentum style) ═══ -->
+    <!-- HERO SECTION (H1 + H2 + H3 + H4 + H5 Minimal Concept) -->
+    <section id="home" class="relative min-h-screen flex flex-col justify-center px-5 sm:px-10 pt-24 pb-[30vh] overflow-hidden">
+      <div id="heroStage" class="absolute inset-0 flex flex-col justify-center px-5 sm:px-10 pt-20 pb-[28vh]">
+        <!-- Live 3D Rotating Cratered Planetary Horizon Canvas -->
+        <canvas id="heroGlobeCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-0" aria-hidden="true"></canvas>
 
-      <!-- TOP-LEFT CARD: Years of Experience -->
-      <div class="hero-float-card absolute hidden lg:block z-20"
-           style="top: 22%; left: 6%; animation: heroCardFloat1 5.8s ease-in-out infinite; animation-delay: 0s;" aria-hidden="true">
-        <div data-momentum-hover style="--rest-rot: -2.5deg;" class="flex flex-col gap-1.5 p-4 w-[176px] rounded-2xl bg-deep-navy/55 backdrop-blur-xl border border-ice-glow/25 shadow-[0_12px_40px_rgba(2,3,10,0.7),0_0_18px_rgba(25,81,252,0.18),inset_0_1px_1px_rgba(203,233,253,0.18)] hover:border-ice-glow/55 hover:shadow-[0_16px_52px_rgba(2,3,10,0.85),0_0_28px_rgba(25,81,252,0.32)]">
-          <div class="flex items-center gap-2 text-ice-glow">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V12l4 2M12 2a10 10 0 100 20A10 10 0 0012 2z"/></svg>
-            <span class="font-label text-xs text-frost-blue/80 uppercase tracking-widest">Experience</span>
-          </div>
-          <p class="font-display text-2xl text-on-surface font-bold leading-none">6+ Yrs</p>
-          <p class="font-body text-xs text-on-surface-variant leading-snug">Film · OTT · Digital</p>
+        <!-- Seamless bottom edge melt into #02030a -->
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-abyss-black via-abyss-black/75 to-transparent z-[1]" aria-hidden="true"></div>
+
+        <!-- Left-Rail Minimal Hero Typography (H2 + H5) -->
+        <div id="heroContent" class="relative z-10 max-w-7xl mx-auto w-full text-left flex flex-col items-start gap-4 sm:gap-5">
+          <!-- H5: Compact Single-Line Eyebrow Role Hint -->
+          <p class="hero-enter flex flex-wrap items-center gap-x-2.5 gap-y-1 font-headline text-title-md sm:text-title-lg text-frost-blue tracking-wide">
+            <span>Hi, I&#39;m <span class="text-blue-gradient">Arun</span></span>
+            <span class="font-label text-[11px] sm:text-xs text-on-surface-variant/85 tracking-[0.16em] uppercase">· Video Editor · Designer · Digital Marketing</span>
+          </p>
+
+          <!-- Main Display Headline -->
+          <h1 class="hero-enter hero-enter-delay-1 font-display text-[40px] leading-[1.06] sm:text-[56px] md:text-[72px] tracking-[-1.5px] text-on-surface max-w-3xl text-balance">
+            I Edit <span class="heading-accent text-blue-gradient">Stories.</span><br>I Design <span class="heading-accent text-blue-gradient">Impact.</span>
+          </h1>
         </div>
-      </div>
-
-      <!-- TOP-RIGHT CARD: Available status -->
-      <div class="hero-float-card absolute hidden lg:block z-20"
-           style="top: 19%; right: 6%; animation: heroCardFloat2 6.4s ease-in-out infinite; animation-delay: 1.2s;" aria-hidden="true">
-        <div data-momentum-hover style="--rest-rot: 2.2deg;" class="flex flex-col gap-1.5 p-4 w-[184px] rounded-2xl bg-deep-navy/55 backdrop-blur-xl border border-ice-glow/25 shadow-[0_12px_40px_rgba(2,3,10,0.7),0_0_18px_rgba(25,81,252,0.18),inset_0_1px_1px_rgba(203,233,253,0.18)] hover:border-ice-glow/55 hover:shadow-[0_16px_52px_rgba(2,3,10,0.85),0_0_28px_rgba(25,81,252,0.32)]">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-ice-glow shadow-[0_0_10px_#6cb8ff] shrink-0"></span>
-            <span class="font-label text-xs text-frost-blue/80 uppercase tracking-widest">Status</span>
-          </div>
-          <p class="font-label text-sm text-on-surface font-semibold leading-snug">Available for<br>Projects</p>
-          <p class="font-body text-xs text-on-surface-variant">Chennai, India</p>
-        </div>
-      </div>
-
-      <!-- LOWER-LEFT CARD: Live Visual Proof #1 — Latest Trailer Cut -->
-      <div class="hero-float-card absolute hidden lg:block z-20"
-           style="top: 56%; left: 3.5%; animation: heroCardFloat3 5.2s ease-in-out infinite; animation-delay: 2.1s;">
-        <button id="heroVideoProofBtn" type="button" data-momentum-hover style="--rest-rot: 2deg;" aria-label="Play latest trailer cut — Wandering Earth 2 Promo" class="group text-left flex flex-col gap-2 p-2.5 w-[204px] rounded-2xl bg-deep-navy/65 backdrop-blur-xl border border-ice-glow/30 shadow-[0_14px_44px_rgba(2,3,10,0.8),0_0_20px_rgba(25,81,252,0.22),inset_0_1px_1px_rgba(203,233,253,0.2)] hover:border-ice-glow/70 hover:shadow-[0_18px_56px_rgba(2,3,10,0.9),0_0_30px_rgba(25,81,252,0.38)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-          <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-abyss-black border border-ice-glow/15">
-            <img src="https://i.ytimg.com/vi/lc3Tirei3U8/maxresdefault.jpg" alt="Wandering Earth 2 Promo frame" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <div class="absolute inset-0 bg-gradient-to-t from-abyss-black/80 via-transparent to-transparent flex items-center justify-center">
-              <span class="w-8 h-8 rounded-full bg-abyss-black/80 border border-ice-glow/60 text-frost-blue flex items-center justify-center shadow-[0_0_16px_rgba(25,81,252,0.7)] group-hover:bg-electric-blue/90 transition-colors">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
-              </span>
-            </div>
-          </div>
-          <div class="flex items-center justify-between gap-2 px-1">
-            <span class="font-label text-xs text-frost-blue font-medium truncate">Latest Cut · Promo</span>
-            <span class="font-mono text-[10px] text-ice-glow/85 shrink-0">PLAY</span>
-          </div>
-        </button>
-      </div>
-
-      <!-- LOWER-RIGHT CARD: Live Visual Proof #2 — Featured Key Art -->
-      <div class="hero-float-card absolute hidden lg:block z-20"
-           style="top: 54%; right: 3.5%; animation: heroCardFloat1 6.1s ease-in-out infinite; animation-delay: 0.7s;">
-        <a href="#gallery" data-momentum-hover style="--rest-rot: -2.2deg;" aria-label="View Key Art Gallery" class="group flex flex-col gap-2 p-2.5 w-[204px] rounded-2xl bg-deep-navy/65 backdrop-blur-xl border border-ice-glow/30 shadow-[0_14px_44px_rgba(2,3,10,0.8),0_0_20px_rgba(25,81,252,0.22),inset_0_1px_1px_rgba(203,233,253,0.2)] hover:border-ice-glow/70 hover:shadow-[0_18px_56px_rgba(2,3,10,0.9),0_0_30px_rgba(25,81,252,0.38)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-          <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-abyss-black border border-ice-glow/15">
-            <img src="Assets/YouTube-Thumbnails/dune-tamil-iof.jpg" alt="Featured movie key art thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-            <div class="absolute inset-0 bg-gradient-to-t from-abyss-black/65 via-transparent to-transparent"></div>
-          </div>
-          <div class="flex items-center justify-between gap-2 px-1">
-            <span class="font-label text-xs text-frost-blue font-medium truncate">Key Art · Posters</span>
-            <span class="font-mono text-[10px] text-ice-glow/85 shrink-0">GALLERY ↗</span>
-          </div>
-        </a>
-      </div>
-
-      <!-- Center content -->
-      <div class="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center gap-7">
-        <!-- Available for Projects Glass Badge (mobile only — desktop uses float card) -->
-        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="hero-enter lg:hidden inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-deep-navy/60 backdrop-blur-md border border-ice-glow/35 text-frost-blue shadow-[0_0_20px_rgba(25,81,252,0.3),inset_0_1px_1px_rgba(203,233,253,0.3)]">
-          <span class="w-2 h-2 rounded-full bg-ice-glow shadow-[0_0_10px_#6cb8ff]"></span>
-          <span data-design-text-token="label-sm" class="font-label text-label-sm">Available for Projects</span>
-        </span>
-
-        <!-- Hero Name & Headline -->
-        <p class="hero-enter font-headline text-title-md sm:text-title-lg text-frost-blue tracking-wide">
-          Hi, I&#39;m <span class="text-blue-gradient">Arun</span>
-        </p>
-
-        <h1 class="hero-enter hero-enter-delay-1 font-display text-display-xl-mobile md:text-display-xl text-on-surface text-balance">
-          I Edit <span class="heading-accent text-blue-gradient">Stories.</span><br class="hidden sm:inline"> I Design <span class="heading-accent text-blue-gradient">Impact.</span>
-        </h1>
-
-        <!-- Hero Subtext -->
-        <p class="hero-enter hero-enter-delay-2 font-body text-body-md md:text-body-lg text-on-surface-variant max-w-2xl text-pretty">
-          Video editor, graphic designer and digital marketing executive crafting trailers, promos, thumbnails and brand visuals for films, OTT and YouTube.
-        </p>
-
-        <!-- Hero CTA Buttons -->
-        <div class="hero-enter hero-enter-delay-3 flex flex-wrap items-center justify-center gap-4 pt-2">
-          <a href="#work" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-deep-navy via-cobalt-blue to-electric-blue text-on-primary font-label border border-ice-glow/45 shadow-[0_0_28px_rgba(25,81,252,0.6),inset_0_1px_1px_rgba(203,233,253,0.45)] hover:shadow-[0_0_40px_rgba(55,129,252,0.9),inset_0_1px_2px_rgba(203,233,253,0.7)] hover:-translate-y-0.5 active:translate-y-0 transition-[transform,box-shadow] duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-            <span data-design-text-token="label-lg" class="text-label-lg">View My Work</span>
-          </a>
-          <a href="#contact" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-deep-navy/40 backdrop-blur-md text-frost-blue font-label border border-ice-glow/30 shadow-[inset_0_1px_1px_rgba(203,233,253,0.2)] hover:bg-cobalt-blue/40 hover:border-ice-glow/65 hover:shadow-[0_0_24px_rgba(55,129,252,0.35)] hover:-translate-y-0.5 transition-[transform,background-color,border-color,box-shadow] duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-            <span data-design-text-token="label-lg" class="text-label-lg">Contact Me</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Subtle scroll indicator -->
-      <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-60" aria-hidden="true">
-        <div class="w-px h-10 bg-gradient-to-b from-ice-glow/70 to-transparent"></div>
       </div>
     </section>
 
@@ -1179,19 +1087,6 @@
       });
     });
 
-    const heroVideoProofBtn = document.getElementById('heroVideoProofBtn');
-    if (heroVideoProofBtn) {
-      heroVideoProofBtn.addEventListener('click', () => {
-        openVideoModal(
-          'Wandering Earth 2 — Promo',
-          'IOF - Tamil · Published YouTube Promo Edit',
-          'lc3Tirei3U8',
-          'https://youtu.be/lc3Tirei3U8?si=eVNebYUElILUlZtS',
-          heroVideoProofBtn
-        );
-      });
-    }
-
     modalCloseBtn.addEventListener('click', closeProjectModal);
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeProjectModal();
@@ -1800,6 +1695,306 @@
         });
       });
     }
+
+    // Hero WebGL 3D Planetary Horizon Globe + Scroll Rotation & Scroll-Hide
+    (function initHeroGlobe() {
+      const heroSec = document.getElementById('home');
+      const heroStage = document.getElementById('heroStage');
+      const heroContent = document.getElementById('heroContent');
+      const canvas = document.getElementById('heroGlobeCanvas');
+      if (!heroSec || !heroStage || !heroContent || !canvas) return;
+
+      let scrollProgress = 0;
+      let targetRotY = 0;
+      let currentRotY = 0;
+      let mouseNx = 0;
+      let mouseNy = 0;
+      let smoothMouseX = 0;
+      let smoothMouseY = 0;
+
+      const syncHeroScroll = () => {
+        const h = Math.max(420, heroSec.offsetHeight);
+        scrollProgress = Math.max(0, Math.min(1, window.scrollY / (h * 0.78)));
+
+        // Smoothly hide Hero section as viewer scrolls past #home (without collapsing layout box)
+        const contentAlpha = Math.max(0, 1 - scrollProgress * 1.45);
+        const globeAlpha = Math.max(0, 1 - Math.max(0, (scrollProgress - 0.12) / 0.88));
+        heroContent.style.opacity = contentAlpha.toFixed(3);
+        heroContent.style.transform = `translate3d(0, ${(-scrollProgress * 46).toFixed(1)}px, 0)`;
+        canvas.style.opacity = globeAlpha.toFixed(3);
+        canvas.style.transform = `translate3d(0, ${(scrollProgress * 32).toFixed(1)}px, 0)`;
+        heroStage.style.visibility = scrollProgress >= 0.99 ? 'hidden' : 'visible';
+        heroStage.style.pointerEvents = scrollProgress >= 0.99 ? 'none' : '';
+      };
+
+      window.addEventListener('scroll', syncHeroScroll, { passive: true });
+      window.addEventListener('resize', syncHeroScroll, { passive: true });
+      syncHeroScroll();
+
+      const gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'high-performance' });
+      if (!gl) {
+        // Fallback if WebGL unavailable: subtle CSS horizon curve
+        canvas.style.background = 'radial-gradient(120% 42% at 50% 105%, rgba(25,81,252,0.38) 0%, rgba(108,184,255,0.22) 34%, transparent 64%)';
+        return;
+      }
+
+      const vertSrc = `
+        attribute vec2 aPos;
+        void main() {
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      const fragSrc = `
+        precision highp float;
+        uniform vec2 uRes;
+        uniform float uRotY;
+        uniform vec2 uMouse;
+
+        float hash(vec3 p) {
+          p = fract(p * 0.3183099 + vec3(0.11, 0.17, 0.23));
+          p *= 17.0;
+          return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+        }
+
+        float noise(vec3 x) {
+          vec3 i = floor(x);
+          vec3 f = fract(x);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),
+                mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+            mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+                mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z
+          );
+        }
+
+        float ridgedFbm(vec3 p) {
+          float sum = 0.0;
+          float amp = 0.52;
+          float freq = 1.0;
+          for (int i = 0; i < 4; i++) {
+            float n = 1.0 - abs(noise(p * freq) * 2.0 - 1.0);
+            sum += n * n * amp;
+            freq *= 2.15;
+            amp *= 0.48;
+          }
+          return sum;
+        }
+
+        float craterLayer(vec3 p, float scale) {
+          vec3 sp = p * scale;
+          vec3 ip = floor(sp);
+          vec3 fp = fract(sp);
+          float minD = 1.8;
+          for (int z = -1; z <= 1; z++) {
+            for (int y = -1; y <= 1; y++) {
+              for (int x = -1; x <= 1; x++) {
+                vec3 neighbor = vec3(float(x), float(y), float(z));
+                vec3 cell = ip + neighbor;
+                vec3 jitter = vec3(
+                  hash(cell),
+                  hash(cell + vec3(13.7, 5.1, 2.9)),
+                  hash(cell + vec3(4.3, 19.2, 8.7))
+                );
+                vec3 diff = neighbor + 0.15 + 0.7 * jitter - fp;
+                minD = min(minD, dot(diff, diff));
+              }
+            }
+          }
+          float d = sqrt(minD);
+          float bowl = smoothstep(0.0, 0.56, d);
+          float rimD = (d - 0.54) * 7.2;
+          float rim = exp(-(rimD * rimD)) * 0.42;
+          return (bowl - 1.0) * 0.55 + rim;
+        }
+
+        float terrainHeight(vec3 p) {
+          float r = ridgedFbm(p * 3.1);
+          float c1 = craterLayer(p, 3.6) * 0.52;
+          float c2 = craterLayer(p + vec3(4.2, -1.7, 2.5), 7.8) * 0.24;
+          float micro = noise(p * 26.0) * 0.08;
+          return r * 0.58 + c1 + c2 + micro;
+        }
+
+        mat3 rotY(float a) {
+          float s = sin(a), c = cos(a);
+          return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c);
+        }
+
+        mat3 rotX(float a) {
+          float s = sin(a), c = cos(a);
+          return mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c);
+        }
+
+        void main() {
+          vec2 uv = (gl_FragCoord.xy / uRes) * 2.0 - 1.0;
+          float aspect = uRes.x / max(uRes.y, 1.0);
+          uv.x *= aspect;
+
+          // Wide low-curvature horizon (H4): stays low below left-rail headline across desktop & mobile
+          float camDist = mix(3.45, 2.85, clamp(aspect - 0.7, 0.0, 1.0));
+          vec3 ro = vec3(0.0, 0.0, camDist);
+          vec3 rd = normalize(vec3(uv.x, uv.y, -2.15));
+
+          float R = 2.75;
+          vec3 sphereCenter = vec3(0.0, -3.26, -0.35);
+          vec3 oc = ro - sphereCenter;
+
+          float b = dot(oc, rd);
+          float c = dot(oc, oc) - R * R;
+          float disc = b * b - c;
+
+          // Closest approach distance for atmospheric corona outside sphere limb
+          float tClosest = max(-b, 0.0);
+          vec3 pClosest = ro + rd * tClosest;
+          float distFromCenter = length(pClosest - sphereCenter);
+          float edgeGap = max(0.0, distFromCenter - R);
+
+          vec3 col = vec3(0.0078, 0.0118, 0.0392); // #02030a abyss black
+
+          if (disc > 0.0) {
+            float tHit = -b - sqrt(disc);
+            vec3 hitPos = ro + rd * tHit;
+            vec3 N = normalize(hitPos - sphereCenter);
+            vec3 V = -rd;
+
+            // True 3D planetary rotation driven smoothly by scroll + idle drift
+            float tiltX = 0.18 + uMouse.y * 0.04;
+            mat3 planetRot = rotX(tiltX) * rotY(uRotY);
+            mat3 invPlanetRot = rotY(-uRotY) * rotX(-tiltX);
+            vec3 localP = planetRot * N;
+
+            // Finite-difference tangent normal bump for crisp crater & ridge reliefs
+            float eps = 0.0045;
+            float h0 = terrainHeight(localP);
+            float hx = terrainHeight(normalize(localP + vec3(eps, 0.0, 0.0)));
+            float hy = terrainHeight(normalize(localP + vec3(0.0, eps, 0.0)));
+            float hz = terrainHeight(normalize(localP + vec3(0.0, 0.0, eps)));
+            vec3 grad = vec3(hx - h0, hy - h0, hz - h0) / eps;
+            vec3 localN = normalize(localP - (grad - localP * dot(grad, localP)) * 0.34);
+            vec3 bumpedN = normalize(invPlanetRot * localN);
+
+            // Grazing back-top key light (keeps front shadow deep obsidian, illuminates crater rims)
+            vec3 L = normalize(vec3(0.16 + uMouse.x * 0.22, 0.68, -0.71));
+            float ndotl = max(dot(bumpedN, L), 0.0);
+            float macroRim = max(dot(N, L), 0.0);
+
+            // Grazing micro-specular sheen across rocky obsidian facets
+            vec3 H = normalize(L + V);
+            float spec = pow(max(dot(bumpedN, H), 0.0001), 42.0) * smoothstep(0.0, 0.22, ndotl);
+
+            // Fresnel atmospheric scatter at planetary horizon
+            float ndotv = clamp(dot(N, V), 0.0, 1.0);
+            float fresnel = pow(max(1.0 - ndotv, 0.0001), 4.2);
+            float upperHemisphere = smoothstep(-0.15, 0.55, N.y);
+
+            vec3 albedo = mix(vec3(0.014, 0.018, 0.032), vec3(0.08, 0.10, 0.14), clamp(h0, 0.0, 1.0));
+            vec3 frostRimCol = vec3(0.84, 0.92, 1.0);
+            vec3 blueAtmo = mix(vec3(0.098, 0.318, 0.988), vec3(0.424, 0.722, 1.0), fresnel);
+
+            // Illuminated rock ridges + crisp silver-frost grazing rim + electric-blue atmosphere
+            float litBase = max(ndotl, 0.0001);
+            col += albedo * pow(litBase, 1.15) * 2.1;
+            col += frostRimCol * (spec * 0.95 + pow(litBase, 2.2) * fresnel * 1.45);
+            col += blueAtmo * (fresnel * 1.15 * upperHemisphere + macroRim * 0.18);
+          } else {
+            // Razor-thin electric-blue Fresnel halo just above the lit planetary curve
+            vec3 skyDir = normalize(pClosest - sphereCenter);
+            float topMask = smoothstep(-0.12, 0.5, skyDir.y);
+            float sharpHalo = exp(-edgeGap * 36.0) * 0.85;
+            float softHalo = exp(-edgeGap * 11.0) * 0.32;
+            vec3 haloCol = mix(vec3(0.098, 0.318, 0.988), vec3(0.424, 0.722, 1.0), clamp(sharpHalo, 0.0, 1.0));
+            col += haloCol * (sharpHalo + softHalo) * topMask;
+          }
+
+          // Fade cleanly at bottom & upper edges so canvas blends seamlessly into #02030a
+          float screenY = gl_FragCoord.y / max(uRes.y, 1.0);
+          float bottomFade = smoothstep(0.0, 0.14, screenY);
+          vec3 bg = vec3(0.0078, 0.0118, 0.0392);
+          col = mix(bg, col, bottomFade);
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          return null;
+        }
+        return s;
+      }
+
+      const vs = compile(gl.VERTEX_SHADER, vertSrc);
+      const fs = compile(gl.FRAGMENT_SHADER, fragSrc);
+      if (!vs || !fs) return;
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+      gl.useProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+      const aPos = gl.getAttribLocation(prog, 'aPos');
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+      const uRes = gl.getUniformLocation(prog, 'uRes');
+      const uRotY = gl.getUniformLocation(prog, 'uRotY');
+      const uMouse = gl.getUniformLocation(prog, 'uMouse');
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+        const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+          gl.viewport(0, 0, w, h);
+        }
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+
+      heroSec.addEventListener('pointermove', (e) => {
+        const rect = heroSec.getBoundingClientRect();
+        mouseNx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        mouseNy = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      });
+      heroSec.addEventListener('pointerleave', () => {
+        mouseNx = 0;
+        mouseNy = 0;
+      });
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let startT = performance.now();
+
+      function renderGlobe(now) {
+        requestAnimationFrame(renderGlobe);
+        if (scrollProgress >= 0.99) return; // pause GPU work once hero is scrolled out of view
+
+        resizeCanvas();
+        const elapsed = (now - startT) * 0.001;
+        const idleSpin = reduceMotion ? 0 : elapsed * 0.032;
+        targetRotY = scrollProgress * 1.85 + idleSpin;
+        currentRotY += (targetRotY - currentRotY) * 0.1;
+        smoothMouseX += (mouseNx - smoothMouseX) * 0.07;
+        smoothMouseY += (mouseNy - smoothMouseY) * 0.07;
+
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+        gl.uniform1f(uRotY, currentRotY);
+        gl.uniform2f(uMouse, smoothMouseX, smoothMouseY);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      requestAnimationFrame(renderGlobe);
+    })();
   </script>
 </body>
 </html>
