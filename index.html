@@ -786,8 +786,27 @@
         justify-content: space-between;
       }
     }
+    .work-hub-tabs {
+      max-width: 100%;
+    }
     #inlineCinemaStage {
       box-shadow: 0 24px 70px rgba(2, 3, 10, 0.85), 0 0 40px rgba(25, 81, 252, 0.2);
+    }
+    .work-playlist-btn {
+      background: rgba(2, 3, 10, 0.55);
+      color: rgba(203, 233, 253, 0.78);
+      border: 1px solid rgba(108, 184, 255, 0.22);
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .work-playlist-btn:hover {
+      color: #cbe9fd;
+      border-color: rgba(108, 184, 255, 0.55);
+    }
+    .work-playlist-btn.is-active {
+      background: rgba(11, 44, 177, 0.7);
+      color: #ffffff;
+      border-color: rgba(108, 184, 255, 0.75);
+      box-shadow: 0 0 14px rgba(55, 129, 252, 0.45);
     }
   </style>
 </head>
@@ -1065,13 +1084,13 @@
                 <span>Work / Projects</span>
                 <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
               </h2>
-              <p class="font-body text-body-md text-on-surface-variant max-w-xl">
+              <p class="font-body text-body-md text-on-surface-variant max-w-md">
                 Trailers, inline edits, artwork packaging, OTT mastering, and commercial visual production.
               </p>
             </div>
 
             <!-- C1: 3-Tab Unified Work Switcher -->
-            <div role="tablist" aria-label="Portfolio work categories" class="filter-scroll inline-flex flex-nowrap items-center gap-1.5 p-1.5 rounded-full bg-deep-navy/55 backdrop-blur-md border border-ice-glow/25 overflow-x-auto max-w-[90vw] shrink-0">
+            <div role="tablist" aria-label="Portfolio work categories" class="work-hub-tabs filter-scroll inline-flex flex-nowrap items-center gap-1.5 p-1.5 rounded-full bg-deep-navy/55 backdrop-blur-md border border-ice-glow/25 overflow-x-auto shrink-0">
               <button type="button" id="tabBtnVideos" role="tab" aria-selected="true" aria-controls="workTabVideos" data-work-tab="videos" class="work-tab-btn is-active shrink-0 whitespace-nowrap px-4 py-2 rounded-full font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
                 Trailers &amp; Reels
               </button>
@@ -1089,30 +1108,39 @@
             <!-- C2: Featured Inline Cinema Player Stage -->
             <div id="inlineCinemaStage" class="w-full max-w-2xl mx-auto rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/30">
               <div class="aspect-video w-full relative overflow-hidden bg-abyss-black">
-                <button id="inlineCinemaPosterBtn" type="button" aria-label="Play featured YouTube edit" class="group absolute inset-0 w-full h-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+                <button id="inlineCinemaPosterBtn" type="button" aria-label="Play featured YouTube edit" class="group absolute inset-0 w-full h-full block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
                   <img id="inlineCinemaPosterImg" src="https://i.ytimg.com/vi/MxyMBRS0SOQ/maxresdefault.jpg" alt="Featured YouTube Edit Preview" class="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
                   <span class="absolute inset-0 bg-gradient-to-t from-abyss-black/85 via-abyss-black/10 to-transparent pointer-events-none" aria-hidden="true"></span>
-                  <span class="relative z-10 inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-abyss-black/85 backdrop-blur-md border border-ice-glow/50 text-frost-blue shadow-[0_0_24px_rgba(25,81,252,0.5)] group-hover:scale-110 group-hover:bg-electric-blue/90 transition-transform duration-state-change">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M8 5.14v14l11-7-11-7z"/>
-                    </svg>
-                    <span class="font-label text-label-sm">Play Cut</span>
-                  </span>
                 </button>
                 <iframe id="inlineCinemaFrame" title="Featured YouTube Edit Player" class="hidden absolute inset-0 w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
               </div>
 
+              <!-- Bottom Player Control Bar (Play button at bottom + Title + External link) -->
               <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/35 bg-abyss-black/75">
                 <div class="flex flex-col gap-1 min-w-0">
                   <div class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-ember-arrow shadow-[0_0_8px_#e8472b] shrink-0" aria-hidden="true"></span>
                     <h3 id="inlineCinemaTitle" class="font-headline text-title-md text-on-surface line-clamp-1">The Chaser — Promo Cut (Prime Video)</h3>
                   </div>
-                  <p id="inlineCinemaMeta" class="font-label text-label-sm text-ice-glow/85">IOF - Tamil · Published YouTube Edit</p>
+                  <p id="inlineCinemaMeta" class="font-label text-label-sm text-ice-glow/85">IOF - Tamil · Cut 01 / 05</p>
                 </div>
-                <a id="inlineCinemaExtLink" href="https://youtu.be/MxyMBRS0SOQ?si=DwSpM-j5F_t9qhfK" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cobalt-blue/40 border border-ice-glow/35 font-label text-label-sm text-frost-blue hover:bg-electric-blue/70 hover:border-frost-blue/70 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                  Watch on YouTube ↗
-                </a>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <button id="inlineCinemaPlayBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cobalt-blue/65 border border-ice-glow/45 text-frost-blue hover:bg-electric-blue/70 transition-colors font-label text-label-sm shadow-[0_0_14px_rgba(55,129,252,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v14l11-7-11-7z"/>
+                    </svg>
+                    <span id="inlineCinemaPlayLabel">Play</span>
+                  </button>
+                  <a id="inlineCinemaExtLink" href="https://youtu.be/MxyMBRS0SOQ?si=DwSpM-j5F_t9qhfK" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-deep-navy/60 border border-ice-glow/30 font-label text-label-sm text-on-surface-variant hover:text-frost-blue hover:border-ice-glow/65 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+                    YouTube ↗
+                  </a>
+                </div>
+              </div>
+
+              <!-- Direct Video Chooser Strip -->
+              <div class="px-5 py-3 border-t border-outline-variant/35 bg-abyss-black/85 flex flex-col gap-2">
+                <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-ice-glow/80">Choose Video (Click any to switch &amp; play)</span>
+                <div id="inlineCinemaPlaylist" class="flex flex-wrap items-center gap-2"></div>
               </div>
             </div>
 
@@ -1652,14 +1680,27 @@
     const inlineCinemaTitle = document.getElementById('inlineCinemaTitle');
     const inlineCinemaMeta = document.getElementById('inlineCinemaMeta');
     const inlineCinemaExtLink = document.getElementById('inlineCinemaExtLink');
+    const inlineCinemaPlayBtn = document.getElementById('inlineCinemaPlayBtn');
+    const inlineCinemaPlayLabel = document.getElementById('inlineCinemaPlayLabel');
+    const inlineCinemaPlaylist = document.getElementById('inlineCinemaPlaylist');
+
+    const shortCutLabels = [
+      '01 · The Chaser',
+      '02 · Creation Of The Gods',
+      '03 · Viduthalai BTS',
+      '04 · Wandering Earth 2',
+      '05 · Vijay Birthday',
+    ];
 
     let activeYoutubeItem = youtubeWorks[0];
     let youtubeCards = [];
+    let playlistBtns = [];
 
     function selectInlineVideo(item, autoplay) {
       activeYoutubeItem = item;
+      const idx = Math.max(0, youtubeWorks.findIndex((w) => w.id === item.id));
       inlineCinemaTitle.textContent = item.title;
-      inlineCinemaMeta.textContent = `${item.channel} · Published YouTube Edit`;
+      inlineCinemaMeta.textContent = `${item.channel} · Cut 0${idx + 1} / 0${youtubeWorks.length}`;
       inlineCinemaExtLink.href = item.url;
       inlineCinemaPosterImg.onerror = () => {
         inlineCinemaPosterImg.onerror = null;
@@ -1668,17 +1709,25 @@
       inlineCinemaPosterImg.src = `https://i.ytimg.com/vi/${item.id}/maxresdefault.jpg`;
       inlineCinemaPosterImg.alt = item.title;
 
+      playlistBtns.forEach(({ btn, data }) => {
+        const isCurrent = data.id === item.id;
+        btn.classList.toggle('is-active', isCurrent);
+        btn.setAttribute('aria-pressed', String(isCurrent));
+      });
+
       youtubeCards.forEach(({ card, statusEl, data }) => {
         const isCurrent = data.id === item.id;
         card.classList.toggle('is-playing', isCurrent);
         card.setAttribute('aria-pressed', String(isCurrent));
-        statusEl.textContent = isCurrent ? (autoplay ? 'Now Playing ●' : 'Selected') : 'Play Cut ▶';
+        statusEl.textContent = isCurrent && autoplay ? 'Playing ●' : 'Play';
       });
+
+      inlineCinemaPlayLabel.textContent = autoplay ? 'Playing ●' : 'Play';
 
       if (autoplay) {
         if (window.location.protocol === 'file:') {
-          inlineCinemaMeta.textContent = `${item.channel} · Previewing via file:// (YouTube blocks embeds without http/https — opening on YouTube)`;
-          window.open(item.url, '_blank', 'noopener,noreferrer');
+          inlineCinemaPlayLabel.textContent = 'Play';
+          inlineCinemaMeta.textContent = `${item.channel} · Local file:// blocks YouTube embeds — serve over http://localhost or click YouTube ↗`;
           return;
         }
         inlineCinemaPosterBtn.classList.add('hidden');
@@ -1698,6 +1747,20 @@
     inlineCinemaPosterBtn.addEventListener('click', () => {
       if (activeYoutubeItem) selectInlineVideo(activeYoutubeItem, true);
     });
+    inlineCinemaPlayBtn.addEventListener('click', () => {
+      if (activeYoutubeItem) selectInlineVideo(activeYoutubeItem, true);
+    });
+
+    playlistBtns = youtubeWorks.map((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(idx === 0));
+      btn.className = 'work-playlist-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow';
+      btn.textContent = shortCutLabels[idx] || `0${idx + 1} · ${item.title}`;
+      btn.addEventListener('click', () => selectInlineVideo(item, true));
+      return { btn, data: item };
+    });
+    inlineCinemaPlaylist.replaceChildren(...playlistBtns.map((entry) => entry.btn));
 
     youtubeCards = youtubeWorks.map((item, idx) => {
       const cardBtn = document.createElement('button');
@@ -1720,12 +1783,7 @@
       img.className = 'absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300';
 
       const overlay = document.createElement('div');
-      overlay.className = 'absolute inset-0 bg-gradient-to-t from-abyss-black/85 via-abyss-black/10 to-transparent flex items-center justify-center';
-
-      const playPill = document.createElement('span');
-      playPill.className = 'w-12 h-12 rounded-full bg-abyss-black/75 border border-ice-glow/50 text-frost-blue flex items-center justify-center shadow-[0_0_24px_rgba(25,81,252,0.65)] group-hover:scale-110 group-hover:bg-electric-blue/90 transition-transform duration-state-change';
-      playPill.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>';
-      overlay.appendChild(playPill);
+      overlay.className = 'absolute inset-0 bg-gradient-to-t from-abyss-black/85 via-abyss-black/10 to-transparent pointer-events-none';
       media.append(img, overlay);
 
       const body = document.createElement('div');
@@ -1736,16 +1794,20 @@
       titleEl.textContent = item.title;
 
       const footer = document.createElement('div');
-      footer.className = 'flex items-center justify-between gap-2';
+      footer.className = 'flex items-center justify-between gap-2 pt-2 border-t border-outline-variant/35';
       const chanEl = document.createElement('span');
       chanEl.className = 'font-label text-label-sm text-ice-glow/85';
       chanEl.textContent = item.channel;
 
+      const ctaWrap = document.createElement('span');
+      ctaWrap.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cobalt-blue/45 border border-ice-glow/35 font-label text-label-sm text-frost-blue group-hover:bg-electric-blue/90 transition-colors';
+      ctaWrap.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>';
       const ctaEl = document.createElement('span');
-      ctaEl.className = 'yt-card-status inline-flex items-center gap-1 font-label text-label-sm text-frost-blue';
-      ctaEl.textContent = idx === 0 ? 'Selected' : 'Play Cut ▶';
+      ctaEl.className = 'yt-card-status';
+      ctaEl.textContent = 'Play';
+      ctaWrap.appendChild(ctaEl);
 
-      footer.append(chanEl, ctaEl);
+      footer.append(chanEl, ctaWrap);
       body.append(titleEl, footer);
       cardBtn.append(media, body);
       cardBtn.addEventListener('click', () => selectInlineVideo(item, true));
