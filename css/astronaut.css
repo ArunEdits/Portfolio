@@ -41,77 +41,32 @@
   opacity: 0.86;
 }
 
-/* Glass-hit reaction layer (ripple, hairline cracks, glare): in front of the astronaut, never clickable */
-#astro-glass {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-/* Sound toggle next to the carousel arrows */
-.astro-sound-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 9999px;
-  background: rgba(3, 25, 91, 0.55);
-  border: 1px solid rgba(108, 184, 255, 0.3);
-  color: #cbe9fd;
-  transition: background-color 200ms ease-out, border-color 200ms ease-out, color 200ms ease-out;
-}
-.astro-sound-toggle:hover {
-  background: rgba(11, 44, 177, 0.6);
-  border-color: rgba(108, 184, 255, 0.7);
-}
-.astro-sound-toggle:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px #6cb8ff;
-}
-.astro-sound-toggle[aria-pressed="false"] {
-  color: #9fb3d9;
-  opacity: 0.75;
-}
-.astro-sound-toggle[hidden] { display: none; }
-
 /* ---------- Space station edge (top-right corner of the page) ---------- */
 #space-station {
   position: absolute;
   top: 0;
   right: 0;
   z-index: 5;
-  width: clamp(150px, 18vw, 260px);
-  aspect-ratio: 260 / 230;
+  width: clamp(190px, 25vw, 360px);
+  aspect-ratio: 720 / 701;
   pointer-events: none;
   user-select: none;
 }
-#space-station svg {
+#space-station img {
   display: block;
   width: 100%;
   height: 100%;
-  overflow: hidden;
 }
 #station-anchor {
   position: absolute;
-  left: 40%;              /* (104 / 260) — the tether anchor ring in the SVG */
-  top: 48.7%;             /* (112 / 230) */
+  left: 32%;              /* grapple fixture on the module, in the photo */
+  top: 84.5%;
   width: 1px;
   height: 1px;
 }
-.station-led {
-  animation: stationLed 2.6s ease-in-out infinite;
+@media (max-width: 767px) {
+  #space-station { width: 180px; }
 }
-.station-led.led-2 { animation-delay: 0.7s; animation-duration: 3.4s; }
-.station-led.led-3 { animation-delay: 1.5s; animation-duration: 1.9s; }
-@keyframes stationLed {
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 1; }
-}
-.astro-lowq .station-led { animation: none; }
 
 /* ---------- Moon scene (very bottom of the page) ---------- */
 #moon-scene {
@@ -274,6 +229,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .station-led { animation: none; opacity: 0.8; }
   #chair-cushion { transition: none; }
 }
