@@ -397,23 +397,7 @@
       opacity: 0.38;
     }
 
-    /* ND5 / M5: Smooth compositor-only fade-in on entry & filter switch (zero blur/clip tearing) */
-    @keyframes ndFocusWipe {
-      0% {
-        opacity: 0;
-        transform: translate3d(0, 8px, 0);
-      }
-      100% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-      }
-    }
-    .nd-filter-reveal {
-      animation: ndFocusWipe 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: var(--stagger, 0ms);
-    }
     @media (prefers-reduced-motion: reduce) {
-      .nd-filter-reveal,
       .nd-sheen::after {
         animation: none !important;
       }
@@ -2021,14 +2005,10 @@
       return reticle;
     }
 
-    function createGalleryCard(item, idx, animateWipe = false) {
+    function createGalleryCard(item, idx) {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'gallery-card w-full group text-left rounded-xl overflow-hidden bg-deep-navy/40 backdrop-blur-xl border border-ice-glow/20 flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow';
-      if (animateWipe) {
-        card.classList.add('nd-filter-reveal');
-        card.style.setProperty('--stagger', `${Math.min(idx, 8) * 45}ms`);
-      }
       card.addEventListener('click', () => openProjectModal(item.title, item.label, item.src, card));
 
       // Native aspect ratio box: 0% cropped, 0% stretched
@@ -2089,18 +2069,16 @@
     const carouselNextBtn = document.getElementById('carouselNextBtn');
     const reducePanoramicMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const SLOT_OFFSETS = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
-    const AUTO_ADVANCE = !reducePanoramicMotion;
-    const DWELL_MS = 2200;
+    const SLOT_OFFSETS = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
+    const AUTO_SCROLL_SPEED = 0.28; // smooth continuous items/sec drift
     const SPRING_K = 95;
-    const SPRING_C = 17;         // smooth studio-rail critically damped glide
-    const SCROLL_BOOST_PX = 180;
+    const SPRING_C = 17;
 
     let filteredGallery = galleryItems;
     let stripPos = 0;
     let stripTarget = 0;
+    let manualGlide = false;
     let velocity = 0;
-    let nextAdvanceAt = performance.now() + DWELL_MS;
     let isDragging = false;
     let dragStartX = 0;
     let dragStartPos = 0;
@@ -2187,7 +2165,7 @@
           openProjectModal(item.title, item.label, item.src, btn);
         } else {
           stripTarget = Math.round(stripPos + slot.offset);
-          nextAdvanceAt = performance.now() + DWELL_MS * 1.4;
+          manualGlide = true;
         }
       });
       return slot;
@@ -2197,11 +2175,12 @@
     function computeGeometry() {
       const stageW = panoramicStage.clientWidth || window.innerWidth || 1200;
       const isNarrow = stageW < 640;
+      // Size 16:9 baseline so 5 cards span desktop stage (3 on mobile), keeping native ratios
       const railH = isNarrow
-        ? Math.min(200, Math.round(stageW * 0.44))
-        : Math.min(250, Math.max(200, Math.round(stageW * 0.185)));
-      const gap = isNarrow ? 16 : 26;
-      const maxFadeX = stageW * 0.56;
+        ? Math.min(160, Math.max(120, Math.round(stageW * 0.34)))
+        : Math.min(175, Math.max(132, Math.round((stageW * 0.92) / 9.45)));
+      const gap = isNarrow ? 14 : 20;
+      const maxFadeX = stageW * 0.55;
       return { stageW, railH, gap, maxFadeX };
     }
 
@@ -2243,12 +2222,12 @@
       // Compute cumulative centers along X relative to slot 0, then shift smoothly by frac
       const byRel = new Map(panoramicSlots.map((s) => [s.rel, s]));
       const posAtBase = new Map([[0, 0]]);
-      for (let r = 1; r <= 4; r++) {
+      for (let r = 1; r <= 5; r++) {
         const prev = byRel.get(r - 1);
         const curr = byRel.get(r);
         posAtBase.set(r, posAtBase.get(r - 1) + (prev.width + curr.width) * 0.5 + geom.gap);
       }
-      for (let r = -1; r >= -4; r--) {
+      for (let r = -1; r >= -5; r--) {
         const prev = byRel.get(r + 1);
         const curr = byRel.get(r);
         posAtBase.set(r, posAtBase.get(r + 1) - (prev.width + curr.width) * 0.5 - geom.gap);
@@ -2312,19 +2291,19 @@
     function tickPanoramic(ts) {
       if (lastAnimTs) {
         const dt = Math.min((ts - lastAnimTs) / 1000, 0.04);
-        if (stripShouldPause()) {
-          nextAdvanceAt = Math.max(nextAdvanceAt, ts + 900);
-        } else if (AUTO_ADVANCE && ts >= nextAdvanceAt) {
-          stripTarget = Math.round(stripTarget) + 1;
-          nextAdvanceAt = ts + DWELL_MS;
-        }
         if (!isDragging) {
-          const accel = SPRING_K * (stripTarget - stripPos) - SPRING_C * velocity;
-          velocity += accel * dt;
-          stripPos += velocity * dt;
-          if (Math.abs(stripTarget - stripPos) < 0.0005 && Math.abs(velocity) < 0.002) {
-            stripPos = stripTarget;
-            velocity = 0;
+          if (manualGlide) {
+            const accel = SPRING_K * (stripTarget - stripPos) - SPRING_C * velocity;
+            velocity += accel * dt;
+            stripPos += velocity * dt;
+            if (Math.abs(stripTarget - stripPos) < 0.002 && Math.abs(velocity) < 0.01) {
+              stripPos = stripTarget;
+              velocity = 0;
+              manualGlide = false;
+            }
+          } else if (!stripShouldPause() && !reducePanoramicMotion) {
+            stripPos += AUTO_SCROLL_SPEED * dt;
+            stripTarget = stripPos;
           }
         }
         if (stageInView && galleryViewMode === 'strip' && stripPos !== lastRenderedPos) {
@@ -2337,8 +2316,8 @@
     }
 
     function stepStrip(direction) {
-      stripTarget = Math.round(stripTarget) + direction;
-      nextAdvanceAt = performance.now() + DWELL_MS * 1.4;
+      stripTarget = Math.round(stripPos) + direction;
+      manualGlide = true;
     }
 
     panoramicStage.addEventListener('pointerenter', (e) => {
@@ -2351,6 +2330,7 @@
     panoramicStage.addEventListener('pointerdown', (e) => {
       if (e.button !== undefined && e.button !== 0) return;
       isDragging = true;
+      manualGlide = false;
       dragStartX = e.clientX;
       dragStartPos = stripPos;
       dragMoved = 0;
@@ -2381,14 +2361,14 @@
       isDragging = false;
       panoramicStage.classList.remove('is-dragging');
       if (dragMoved > 8) {
-        // Fling: project forward from the release speed, then spring-settle on a card.
         velocity = Math.max(-8, Math.min(8, dragVelocity));
         stripTarget = Math.round(stripPos + velocity * 0.22);
+        manualGlide = true;
       } else {
         velocity = 0;
-        stripTarget = Math.round(stripPos);
+        stripTarget = stripPos;
+        manualGlide = false;
       }
-      nextAdvanceAt = performance.now() + DWELL_MS * 1.4;
     }
     window.addEventListener('pointerup', endDrag);
     window.addEventListener('pointercancel', endDrag);
@@ -2420,23 +2400,6 @@
       new IntersectionObserver((entries) => {
         stageInView = entries[0].isIntersecting;
       }, { rootMargin: '120px 0px' }).observe(panoramicStage);
-
-      // M5: Smooth compositor-only reveal on scroll entry into Video Reels
-      if (!reducePanoramicMotion) {
-        const videoWorkEl = document.getElementById('video-work');
-        if (videoWorkEl) {
-          const videoEntryObs = new IntersectionObserver((entries) => {
-            if (entries[0].isIntersecting) {
-              videoWorkEl.querySelectorAll('#youtubeGrid > *, #reelsGrid > *').forEach((card, idx) => {
-                card.style.setProperty('--stagger', `${Math.min(idx, 8) * 45}ms`);
-                card.classList.add('nd-filter-reveal');
-              });
-              videoEntryObs.disconnect();
-            }
-          }, { threshold: 0.14 });
-          videoEntryObs.observe(videoWorkEl);
-        }
-      }
     }
 
     window.addEventListener('resize', () => {
@@ -2462,40 +2425,33 @@
 
       if (isStrip) {
         applyGeometry();
+        lastRenderedPos = NaN;
         layoutPanoramic();
       }
-      renderGallery(true);
     }
 
     viewModeStripBtn.addEventListener('click', () => setGalleryViewMode('strip'));
     viewModeGridBtn.addEventListener('click', () => setGalleryViewMode('grid'));
 
-    function triggerTrackWipe() {
-      if (reducePanoramicMotion) return;
-      panoramicTrack.classList.remove('nd-filter-reveal');
-      requestAnimationFrame(() => panoramicTrack.classList.add('nd-filter-reveal'));
-    }
-
-    function renderGallery(animateWipe = false) {
+    function renderGallery() {
       filteredGallery = activeGalleryFilter === 'all'
         ? galleryItems
         : galleryItems.filter((item) => item.category === activeGalleryFilter);
 
       stripPos = 0;
       stripTarget = 0;
+      manualGlide = false;
       velocity = 0;
       lastRenderedPos = NaN;
       lastCentreSrc = '';
-      nextAdvanceAt = performance.now() + DWELL_MS;
       panoramicSlots.forEach((s) => { s.itemIdx = -1; });
       layoutPanoramic();
-      if (animateWipe && galleryViewMode === 'strip') triggerTrackWipe();
 
       const visible = (activeGalleryFilter === 'all' && !showAllGallery)
         ? filteredGallery.slice(0, initialAllLimit)
         : filteredGallery;
 
-      galleryGrid.replaceChildren(...visible.map((item, idx) => createGalleryCard(item, idx, animateWipe)));
+      galleryGrid.replaceChildren(...visible.map((item, idx) => createGalleryCard(item, idx)));
 
       const shouldShowToggle = activeGalleryFilter === 'all' && filteredGallery.length > initialAllLimit;
       galleryFooter.classList.toggle('hidden', !shouldShowToggle);
@@ -2515,13 +2471,13 @@
           filterActiveClasses.forEach((c) => b.classList.toggle(c, isSelected));
           filterInactiveClasses.forEach((c) => b.classList.toggle(c, !isSelected));
         });
-        renderGallery(true);
+        renderGallery();
       });
     });
 
     galleryToggleBtn.addEventListener('click', () => {
       showAllGallery = !showAllGallery;
-      renderGallery(true);
+      renderGallery();
     });
 
     applyGeometry();
