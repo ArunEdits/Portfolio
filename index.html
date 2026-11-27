@@ -242,45 +242,197 @@
       animation-play-state: paused;
     }
 
-    /* Orbital carousel: cards on the inner wall of a cylinder (edges come closer = taller) */
+    /* ND1 + ND2 + ND5 + ND6: Zero-Distortion Studio-Rail Gallery */
     #panoramicStage {
       cursor: grab;
       touch-action: pan-y;
-      perspective-origin: 50% 50%;
-      /* Soft fade where the wall leaves the frame */
-      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
-      mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
     }
     #panoramicStage.is-dragging {
       cursor: grabbing;
     }
+
+    /* ND6: Diffused ambient screen glow behind active/hovered artwork */
+    #galleryAmbientGlow {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: min(680px, 86vw);
+      height: 280px;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      background: radial-gradient(ellipse at center, var(--gallery-glow, rgba(55, 129, 252, 0.34)) 0%, rgba(11, 44, 177, 0.14) 48%, transparent 74%);
+      filter: blur(42px);
+      opacity: 0.82;
+      pointer-events: none;
+      transition: background 500ms ease, opacity 400ms ease;
+    }
+
+    /* ND1: Strictly flat (0deg skew/tilt), true native aspect-ratio rail cards */
     .panoramic-card {
       position: absolute;
       left: 50%;
       top: 50%;
       border-radius: 10px;
-      backface-visibility: hidden;
       will-change: transform, opacity;
       box-shadow: 0 18px 44px rgba(2, 3, 10, 0.85);
-      transition: border-color 300ms ease, box-shadow 300ms ease;
-      /* Glossy-floor reflection (WebKit/Blink; other browsers simply omit it) */
-      -webkit-box-reflect: below 10px linear-gradient(to bottom, transparent 0%, transparent 66%, rgba(255, 255, 255, 0.2) 100%);
+      transition: border-color 300ms ease, box-shadow 360ms ease, filter 320ms ease;
     }
     .panoramic-card.is-centre {
-      border-color: rgba(108, 184, 255, 0.6);
-      box-shadow: 0 22px 54px rgba(2, 3, 10, 0.9), 0 0 34px rgba(25, 81, 252, 0.35);
+      border-color: rgba(108, 184, 255, 0.62);
+      box-shadow: 0 22px 54px rgba(2, 3, 10, 0.92), 0 0 36px var(--gallery-glow, rgba(55, 129, 252, 0.35));
     }
     .panoramic-shade {
       position: absolute;
       inset: 0;
       background: #02030a;
       pointer-events: none;
+      transition: opacity 260ms ease;
     }
+
+    /* ND6: Screening-room "Lights Down" dimming on hover */
+    #panoramicStage.has-card-hover .panoramic-card:not(.is-hovered) {
+      filter: brightness(0.62);
+    }
+    #panoramicStage.has-card-hover .panoramic-card:not(.is-hovered) .panoramic-shade {
+      opacity: 0.65 !important;
+    }
+    .panoramic-card.is-hovered {
+      border-color: rgba(203, 233, 253, 0.78);
+      box-shadow: 0 24px 60px rgba(2, 3, 10, 0.94), 0 0 42px var(--card-glow, var(--gallery-glow, rgba(108, 184, 255, 0.42)));
+      z-index: 220 !important;
+    }
+    .panoramic-card.is-hovered .panoramic-shade {
+      opacity: 0 !important;
+    }
+
+    /* ND2: Optical diagonal frost-light sheen + hairline corner reticle lock */
+    .nd-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+    }
+    .nd-sheen::after {
+      content: '';
+      position: absolute;
+      top: -20%;
+      bottom: -20%;
+      left: -60%;
+      width: 52%;
+      background: linear-gradient(105deg, transparent 0%, rgba(203, 233, 253, 0.22) 48%, rgba(255, 255, 255, 0.06) 56%, transparent 100%);
+      transform: translateX(-120%) skewX(-18deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .panoramic-card.is-centre .nd-sheen::after,
+    .panoramic-card.is-hovered .nd-sheen::after,
+    .gallery-card:hover .nd-sheen::after,
+    .gallery-card:focus-visible .nd-sheen::after {
+      animation: ndSheenSweep 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes ndSheenSweep {
+      0% { transform: translateX(-110%) skewX(-18deg); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateX(340%) skewX(-18deg); opacity: 0; }
+    }
+
+    .nd-reticle {
+      position: absolute;
+      inset: 6px;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .nd-reticle-mark {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      opacity: 0.22;
+      transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease;
+    }
+    .nd-reticle-mark::before,
+    .nd-reticle-mark::after {
+      content: '';
+      position: absolute;
+      background: rgba(203, 233, 253, 0.9);
+    }
+    .nd-reticle-mark::before { left: 50%; top: 0; width: 1px; height: 100%; transform: translateX(-50%); }
+    .nd-reticle-mark::after { top: 50%; left: 0; height: 1px; width: 100%; transform: translateY(-50%); }
+    .nd-reticle-tl { top: 0; left: 0; }
+    .nd-reticle-tr { top: 0; right: 0; }
+    .nd-reticle-bl { bottom: 0; left: 0; }
+    .nd-reticle-br { bottom: 0; right: 0; }
+
+    .panoramic-card.is-centre .nd-reticle-mark,
+    .panoramic-card.is-hovered .nd-reticle-mark,
+    .gallery-card:hover .nd-reticle-mark,
+    .gallery-card:focus-visible .nd-reticle-mark {
+      opacity: 0.92;
+    }
+    .panoramic-card.is-centre .nd-reticle-tl,
+    .panoramic-card.is-hovered .nd-reticle-tl,
+    .gallery-card:hover .nd-reticle-tl,
+    .gallery-card:focus-visible .nd-reticle-tl { transform: translate(-3px, -3px); }
+    .panoramic-card.is-centre .nd-reticle-tr,
+    .panoramic-card.is-hovered .nd-reticle-tr,
+    .gallery-card:hover .nd-reticle-tr,
+    .gallery-card:focus-visible .nd-reticle-tr { transform: translate(3px, -3px); }
+    .panoramic-card.is-centre .nd-reticle-bl,
+    .panoramic-card.is-hovered .nd-reticle-bl,
+    .gallery-card:hover .nd-reticle-bl,
+    .gallery-card:focus-visible .nd-reticle-bl { transform: translate(-3px, 3px); }
+    .panoramic-card.is-centre .nd-reticle-br,
+    .panoramic-card.is-hovered .nd-reticle-br,
+    .gallery-card:hover .nd-reticle-br,
+    .gallery-card:focus-visible .nd-reticle-br { transform: translate(3px, 3px); }
+
+    /* ND2 + ND6 on Grid Cards: true aspect ratio + lights-down dimming + ambient halo */
+    .gallery-card {
+      position: relative;
+      transition: opacity 320ms ease, filter 320ms ease, border-color 280ms ease, box-shadow 360ms ease;
+    }
+    .gallery-card:hover,
+    .gallery-card:focus-visible {
+      border-color: rgba(203, 233, 253, 0.72);
+      box-shadow: 0 20px 52px rgba(2, 3, 10, 0.9), 0 0 38px var(--card-glow, rgba(55, 129, 252, 0.34));
+    }
+    #galleryGrid:has(.gallery-card:hover) .gallery-card:not(:hover) {
+      opacity: 0.35;
+      filter: brightness(0.75);
+    }
+
+    /* ND5: Matte-Mask Wipe + Optical Focus-Rack on filter switch */
+    @keyframes ndFocusWipe {
+      0% {
+        clip-path: inset(0 100% 0 0);
+        filter: blur(6px);
+        opacity: 0.45;
+      }
+      100% {
+        clip-path: inset(0 0 0 0);
+        filter: blur(0px);
+        opacity: 1;
+      }
+    }
+    .nd-filter-reveal {
+      animation: ndFocusWipe 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: var(--stagger, 0ms);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .nd-filter-reveal,
+      .nd-sheen::after {
+        animation: none !important;
+      }
+    }
+
     .panoramic-caption {
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
+      z-index: 4;
       padding: 28px 12px 10px;
       display: flex;
       flex-direction: column;
@@ -1226,16 +1378,19 @@
           </div>
         </div>
 
-        <!-- ORBITAL CAROUSEL VIEW: thumbnails on the inner wall of a cylinder, drifting continuously -->
+        <!-- FLAT STUDIO-RAIL DOLLY VIEW (ND1 + ND2 + ND6: 0deg skew/tilt, native aspect ratios) -->
         <div id="panoramicView" class="relative w-full">
-          <div id="panoramicStage" class="relative w-full overflow-hidden select-none" style="height: 260px;" aria-label="Thumbnail carousel. Hover to pause, drag to spin." role="region">
+          <div id="panoramicStage" class="relative w-full overflow-hidden select-none" style="height: 300px;" aria-label="Thumbnail studio rail. Hover to focus, drag to glide." role="region">
+            <!-- ND6: Screening-room ambient glow backdrop -->
+            <div id="galleryAmbientGlow" aria-hidden="true"></div>
+
             <!-- Subtle blurred MacBook Pro Design Core ambient studio backdrop -->
-            <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20 blur-md scale-110" aria-hidden="true">
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-15 blur-md scale-110" aria-hidden="true">
               <img src="images/macbook_pro_core.svg" alt="" class="w-[460px] max-w-[90vw]">
             </div>
 
-            <!-- Recycled card slots positioned in 3D by JS -->
-            <div id="panoramicTrack" class="absolute inset-0" style="transform-style: preserve-3d;"></div>
+            <!-- Recycled flat rail slots positioned by JS -->
+            <div id="panoramicTrack" class="absolute inset-0"></div>
           </div>
 
           <div class="flex items-center justify-center gap-4 pt-6">
@@ -1804,6 +1959,7 @@
     const galleryFilterBtns = document.querySelectorAll('.gallery-filter-btn');
     const galleryToggleBtn = document.getElementById('galleryToggleBtn');
     const galleryFooter = document.getElementById('galleryFooter');
+    const galleryAmbientGlow = document.getElementById('galleryAmbientGlow');
     const filterActiveClasses = ['bg-cobalt-blue/65', 'text-frost-blue', 'border-ice-glow/45', 'shadow-[0_0_14px_rgba(55,129,252,0.35)]'];
     const filterInactiveClasses = ['text-on-surface-variant', 'border-transparent', 'hover:text-frost-blue'];
 
@@ -1812,25 +1968,107 @@
     let galleryViewMode = 'strip';
     const initialAllLimit = 12;
 
-    function createGalleryCard(item, idx) {
+    // ND1: Exact native aspect ratios (never crops or squeezes 16:9, 1:1, or 9:16 artwork)
+    function getItemAspect(item) {
+      if (item.naturalAspect) return item.naturalAspect;
+      if (item.aspect === 'aspect-square') return 1;
+      if (item.aspect === 'aspect-[9/16]') return 9 / 16;
+      return 16 / 9;
+    }
+
+    // ND6: Sample dominant ambient glow color from image (with safe fallback on file://)
+    const ambientColorCache = new Map();
+    const ambientCanvas = document.createElement('canvas');
+    ambientCanvas.width = 16;
+    ambientCanvas.height = 16;
+    const ambientCtx = ambientCanvas.getContext('2d', { willReadFrequently: true });
+
+    function sampleAmbientGlow(imgEl, src) {
+      if (ambientColorCache.has(src)) return ambientColorCache.get(src);
+      const fallback = 'rgba(55, 129, 252, 0.36)';
+      if (!ambientCtx || !imgEl.naturalWidth) return fallback;
+      try {
+        ambientCtx.drawImage(imgEl, 0, 0, 16, 16);
+        const data = ambientCtx.getImageData(0, 0, 16, 16).data;
+        let r = 0, g = 0, b = 0, weight = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const maxC = Math.max(data[i], data[i + 1], data[i + 2]);
+          const minC = Math.min(data[i], data[i + 1], data[i + 2]);
+          const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
+          const lum = maxC / 255;
+          const w = 0.25 + sat * 1.6 + (lum > 0.15 && lum < 0.9 ? 0.5 : 0);
+          r += data[i] * w;
+          g += data[i + 1] * w;
+          b += data[i + 2] * w;
+          weight += w;
+        }
+        if (weight > 0) {
+          const cr = Math.min(255, Math.round((r / weight) * 1.15));
+          const cg = Math.min(255, Math.round((g / weight) * 1.15));
+          const cb = Math.min(255, Math.round((b / weight) * 1.15));
+          const color = `rgba(${cr}, ${cg}, ${cb}, 0.42)`;
+          ambientColorCache.set(src, color);
+          return color;
+        }
+      } catch (_) {
+        // file:// origins taint canvas reads — keep calibrated Luminous Cinema glow
+      }
+      ambientColorCache.set(src, fallback);
+      return fallback;
+    }
+
+    function createReticleOverlay() {
+      const reticle = document.createElement('span');
+      reticle.className = 'nd-reticle';
+      reticle.setAttribute('aria-hidden', 'true');
+      ['tl', 'tr', 'bl', 'br'].forEach((pos) => {
+        const mark = document.createElement('span');
+        mark.className = `nd-reticle-mark nd-reticle-${pos}`;
+        reticle.appendChild(mark);
+      });
+      return reticle;
+    }
+
+    function createGalleryCard(item, idx, animateWipe = false) {
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'w-full group text-left rounded-xl overflow-hidden bg-deep-navy/40 backdrop-blur-xl border border-ice-glow/20 hover:border-ice-glow/65 hover:shadow-[0_18px_48px_rgba(25,81,252,0.28)] transition-[border-color,box-shadow,transform] duration-state-change hover:-translate-y-1 flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow';
+      card.className = 'gallery-card w-full group text-left rounded-xl overflow-hidden bg-deep-navy/40 backdrop-blur-xl border border-ice-glow/20 flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow';
+      if (animateWipe) {
+        card.classList.add('nd-filter-reveal');
+        card.style.setProperty('--stagger', `${Math.min(idx, 8) * 45}ms`);
+      }
       card.addEventListener('click', () => openProjectModal(item.title, item.label, item.src, card));
 
+      // Native aspect ratio box: 0% cropped, 0% stretched
       const mediaWrap = document.createElement('div');
-      mediaWrap.className = 'w-full aspect-video relative overflow-hidden bg-abyss-black/90 flex items-center justify-center';
+      mediaWrap.className = 'w-full relative overflow-hidden bg-abyss-black/95 flex items-center justify-center';
+      mediaWrap.style.aspectRatio = String(getItemAspect(item));
 
       const img = document.createElement('img');
       img.src = item.src;
       img.alt = item.title;
       img.loading = idx < 6 ? 'eager' : 'lazy';
       img.decoding = 'async';
-      img.className = item.aspect === 'aspect-video'
-        ? 'w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300'
-        : 'w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300';
+      img.className = 'w-full h-full object-contain pointer-events-none select-none';
+      img.addEventListener('load', () => {
+        if (img.naturalWidth && img.naturalHeight) {
+          item.naturalAspect = img.naturalWidth / img.naturalHeight;
+          mediaWrap.style.aspectRatio = String(item.naturalAspect);
+        }
+        const glow = sampleAmbientGlow(img, item.src);
+        card.style.setProperty('--card-glow', glow);
+      }, { once: true });
+      card.addEventListener('pointerenter', () => {
+        if (img.complete && img.naturalWidth) {
+          card.style.setProperty('--card-glow', sampleAmbientGlow(img, item.src));
+        }
+      });
 
-      mediaWrap.appendChild(img);
+      const sheen = document.createElement('span');
+      sheen.className = 'nd-sheen';
+      sheen.setAttribute('aria-hidden', 'true');
+
+      mediaWrap.append(img, sheen, createReticleOverlay());
 
       const body = document.createElement('div');
       body.className = 'p-4 w-full flex flex-col gap-1';
@@ -1848,9 +2086,7 @@
       return card;
     }
 
-    // Orbital drum carousel — thumbnails wrap the OUTSIDE of a spinning drum, so the centre card
-    // is closest and tallest while the sides recede, shrink and turn away.
-    // Motion is "spin and settle": a springy one-card spin every DWELL_MS, then a short hold.
+    // ND1 + ND2 + ND6: Flat Studio-Rail Dolly & Focus (0deg skew/tilt, true native proportions)
     const panoramicView = document.getElementById('panoramicView');
     const gridViewContainer = document.getElementById('gridViewContainer');
     const viewModeStripBtn = document.getElementById('viewModeStripBtn');
@@ -1863,10 +2099,10 @@
 
     const SLOT_OFFSETS = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
     const AUTO_ADVANCE = !reducePanoramicMotion;
-    const DWELL_MS = 1900;      // one spin + hold cycle
-    const SPRING_K = 110;       // spring stiffness — snappy spin
-    const SPRING_C = 14;        // damping — ζ≈0.67 gives a small, lively overshoot
-    const SCROLL_BOOST_PX = 160; // page-scroll distance that kicks the drum one card
+    const DWELL_MS = 2200;
+    const SPRING_K = 95;
+    const SPRING_C = 17;         // smooth studio-rail critically damped glide
+    const SCROLL_BOOST_PX = 180;
 
     let filteredGallery = galleryItems;
     let stripPos = 0;
@@ -1886,25 +2122,30 @@
     let lastPageScrollY = window.scrollY;
     let wheelAccum = 0;
     let geom = null;
+    let lastCentreSrc = '';
 
     function wrapIndex(index, len) {
       return ((index % len) + len) % len;
     }
 
-    // Recycled card slots
+    // Recycled flat rail slots with ND2 sheen & reticle corners
     const panoramicSlots = SLOT_OFFSETS.map((slotRel) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'panoramic-card overflow-hidden bg-abyss-black border border-ice-glow/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow';
 
       const img = document.createElement('img');
-      img.className = 'w-full h-full pointer-events-none select-none';
+      img.className = 'w-full h-full object-contain pointer-events-none select-none';
       img.decoding = 'async';
       img.draggable = false;
 
       const shade = document.createElement('span');
       shade.className = 'panoramic-shade';
       shade.setAttribute('aria-hidden', 'true');
+
+      const sheen = document.createElement('span');
+      sheen.className = 'nd-sheen';
+      sheen.setAttribute('aria-hidden', 'true');
 
       const caption = document.createElement('span');
       caption.className = 'panoramic-caption';
@@ -1914,16 +2155,45 @@
       capLabel.className = 'panoramic-caption-label';
       caption.append(capTitle, capLabel);
 
-      btn.append(img, shade, caption);
+      btn.append(img, shade, sheen, createReticleOverlay(), caption);
 
-      const slot = { btn, img, shade, capTitle, capLabel, rel: slotRel, itemIdx: -1, src: '', offset: 0 };
+      const slot = { btn, img, shade, capTitle, capLabel, rel: slotRel, itemIdx: -1, src: '', offset: 0, width: 320, height: 180 };
+      img.addEventListener('load', () => {
+        if (!filteredGallery.length || slot.itemIdx < 0) return;
+        const item = filteredGallery[slot.itemIdx];
+        if (item && img.naturalWidth && img.naturalHeight) {
+          item.naturalAspect = img.naturalWidth / img.naturalHeight;
+        }
+        const glow = sampleAmbientGlow(img, slot.src);
+        btn.style.setProperty('--card-glow', glow);
+        if (Math.abs(slot.offset) < 0.5 && galleryAmbientGlow) {
+          galleryAmbientGlow.style.setProperty('--gallery-glow', glow);
+        }
+        if (galleryViewMode === 'strip') layoutPanoramic();
+      });
+
+      btn.addEventListener('pointerenter', () => {
+        btn.classList.add('is-hovered');
+        panoramicStage.classList.add('has-card-hover');
+        if (img.complete && img.naturalWidth) {
+          const glow = sampleAmbientGlow(img, slot.src);
+          btn.style.setProperty('--card-glow', glow);
+          if (galleryAmbientGlow) galleryAmbientGlow.style.setProperty('--gallery-glow', glow);
+        }
+      });
+      btn.addEventListener('pointerleave', () => {
+        btn.classList.remove('is-hovered');
+        if (!panoramicSlots.some((s) => s.btn.classList.contains('is-hovered'))) {
+          panoramicStage.classList.remove('has-card-hover');
+        }
+      });
+
       btn.addEventListener('click', () => {
         if (dragMoved > 8 || !filteredGallery.length || slot.itemIdx < 0) return;
         if (Math.abs(slot.offset) < 0.5) {
           const item = filteredGallery[slot.itemIdx];
           openProjectModal(item.title, item.label, item.src, btn);
         } else {
-          // Side card: spin it to the centre.
           stripTarget = Math.round(stripPos + slot.offset);
           nextAdvanceAt = performance.now() + DWELL_MS * 1.4;
         }
@@ -1932,55 +2202,21 @@
     });
     panoramicTrack.replaceChildren(...panoramicSlots.map((s) => s.btn));
 
-    // Projected outer edge of a card centred at angle phi on the drum.
-    function projectOuterEdge(phi, cardW, radius, persp) {
-      const x = radius * Math.sin(phi) + (cardW / 2) * Math.cos(phi);
-      const z = -radius * (1 - Math.cos(phi)) - (cardW / 2) * Math.sin(phi);
-      return x * persp / (persp - z);
-    }
-
-    // Size the drum so `perView` cards span the stage width.
     function computeGeometry() {
       const stageW = panoramicStage.clientWidth || window.innerWidth || 1200;
       const isNarrow = stageW < 640;
-      const perView = isNarrow ? 3 : 5;
-      const step = (isNarrow ? 30 : 20) * Math.PI / 180;
-      const perspRatio = 1.3; // camera distance relative to radius (lower = deeper falloff)
-      const gapFrac = 0.08;
-      const edgePhi = step * (perView - 1) / 2;
-
-      let lo = 20;
-      let hi = 50000;
-      for (let i = 0; i < 48; i++) {
-        const r = (lo + hi) / 2;
-        const cw = (step * r) / (1 + gapFrac);
-        if (projectOuterEdge(edgePhi, cw, r, r * perspRatio) > stageW / 2 * 0.97) hi = r; else lo = r;
-      }
-      const radius = lo;
-      const cardW = (step * radius) / (1 + gapFrac);
-      const cardH = cardW * 9 / 16;
-      return {
-        radius,
-        persp: radius * perspRatio,
-        cardW,
-        cardH,
-        step,
-        edgePhi,
-        fadeStart: edgePhi + step * 0.4,
-        fadeEnd: edgePhi + step * 1.2,
-      };
+      const railH = isNarrow
+        ? Math.min(200, Math.round(stageW * 0.44))
+        : Math.min(250, Math.max(200, Math.round(stageW * 0.185)));
+      const gap = isNarrow ? 16 : 26;
+      const maxFadeX = stageW * 0.56;
+      return { stageW, railH, gap, maxFadeX };
     }
 
     function applyGeometry() {
       geom = computeGeometry();
-      panoramicStage.style.perspective = `${geom.persp.toFixed(1)}px`;
-      // Centre card (with spotlight boost) + floor reflection + breathing room.
-      panoramicStage.style.height = `${Math.round(geom.cardH * 1.5 + 48)}px`;
-      panoramicTrack.style.transform = `translateY(${(-geom.cardH * 0.16).toFixed(1)}px)`;
-      panoramicSlots.forEach((slot) => {
-        slot.btn.style.width = `${geom.cardW.toFixed(1)}px`;
-        slot.btn.style.height = `${geom.cardH.toFixed(1)}px`;
-      });
+      panoramicStage.style.height = `${Math.round(geom.railH + 72)}px`;
+      panoramicTrack.style.transform = '';
     }
 
     function layoutPanoramic() {
@@ -1988,16 +2224,9 @@
       if (!len || !geom) return;
       const base = Math.floor(stripPos);
       const frac = stripPos - base;
-      // Cards lean into the direction of travel, straightening as they settle.
-      const lean = Math.max(-9, Math.min(9, -velocity * 3.2));
 
+      // Resolve exact native dimensions for every slot before positioning along the flat rail
       panoramicSlots.forEach((slot) => {
-        const offset = slot.rel - frac;
-        slot.offset = offset;
-        const phi = offset * geom.step;
-        const absPhi = Math.abs(phi);
-
-        // Swap images only while a slot is faded out, so changes are never seen.
         const itemIdx = wrapIndex(base + slot.rel, len);
         const item = filteredGallery[itemIdx];
         if (slot.itemIdx !== itemIdx || slot.src !== item.src) {
@@ -2005,39 +2234,77 @@
           slot.src = item.src;
           slot.img.src = item.src;
           slot.img.alt = item.title;
-          slot.img.className = item.aspect === 'aspect-video'
-            ? 'w-full h-full object-cover pointer-events-none select-none'
-            : 'w-full h-full object-contain bg-surface-container-low pointer-events-none select-none';
           slot.capTitle.textContent = item.title;
           slot.capLabel.textContent = item.label;
           slot.btn.setAttribute('aria-label', `${item.title} — open preview`);
+          if (ambientColorCache.has(item.src)) {
+            slot.btn.style.setProperty('--card-glow', ambientColorCache.get(item.src));
+          }
         }
+        const ratio = getItemAspect(item);
+        slot.height = geom.railH;
+        slot.width = Math.round(geom.railH * ratio);
+        slot.btn.style.width = `${slot.width}px`;
+        slot.btn.style.height = `${slot.height}px`;
+      });
 
-        const opacity = absPhi <= geom.fadeStart ? 1
-          : Math.max(0, 1 - (absPhi - geom.fadeStart) / (geom.fadeEnd - geom.fadeStart));
-        if (opacity <= 0.001) {
+      // Compute cumulative centers along X relative to slot 0, then shift smoothly by frac
+      const byRel = new Map(panoramicSlots.map((s) => [s.rel, s]));
+      const posAtBase = new Map([[0, 0]]);
+      for (let r = 1; r <= 4; r++) {
+        const prev = byRel.get(r - 1);
+        const curr = byRel.get(r);
+        posAtBase.set(r, posAtBase.get(r - 1) + (prev.width + curr.width) * 0.5 + geom.gap);
+      }
+      for (let r = -1; r >= -4; r--) {
+        const prev = byRel.get(r + 1);
+        const curr = byRel.get(r);
+        posAtBase.set(r, posAtBase.get(r + 1) - (prev.width + curr.width) * 0.5 - geom.gap);
+      }
+      const nextStepDist = posAtBase.get(1);
+      const railShift = -frac * nextStepDist;
+
+      panoramicSlots.forEach((slot) => {
+        const offset = slot.rel - frac;
+        slot.offset = offset;
+        const x = posAtBase.get(slot.rel) + railShift;
+        const absOffset = Math.abs(offset);
+        const distRatio = Math.min(1, Math.abs(x) / geom.maxFadeX);
+
+        if (distRatio >= 0.995) {
           slot.btn.style.visibility = 'hidden';
           slot.btn.tabIndex = -1;
           return;
         }
         slot.btn.style.visibility = 'visible';
-        slot.btn.tabIndex = opacity > 0.5 ? 0 : -1;
+        slot.btn.tabIndex = distRatio < 0.72 ? 0 : -1;
 
-        const t = Math.min(1, absPhi / geom.edgePhi);
-        const falloff = 1 - 0.2 * t * t;                                // sides shrink beyond perspective
-        const spotlight = 1 + 0.07 * Math.max(0, 1 - Math.abs(offset)); // centre card swells slightly
-        const x = geom.radius * Math.sin(phi);
-        const z = -geom.radius * (1 - Math.cos(phi));
-        slot.btn.style.transform =
-          `translate(-50%, -50%) translate3d(${x.toFixed(2)}px, 0, ${z.toFixed(2)}px) rotateY(${phi.toFixed(4)}rad) ` +
-          `skewX(${lean.toFixed(2)}deg) scale(${(falloff * spotlight).toFixed(4)})`;
+        // ND1: Pure uniform scale (0.90 -> 1.00) + opacity lift (0.45 -> 1.00), 0deg rotation/skew
+        const focus = Math.max(0, 1 - absOffset);
+        const scale = 0.90 + 0.10 * focus;
+        const edgeFade = distRatio > 0.75 ? Math.max(0, 1 - (distRatio - 0.75) / 0.25) : 1;
+        const opacity = (0.45 + 0.55 * focus) * edgeFade;
+
+        slot.btn.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(2)}px, 0, 0) scale(${scale.toFixed(4)})`;
         slot.btn.style.opacity = opacity.toFixed(3);
-        slot.btn.style.zIndex = String(100 - Math.round(absPhi * 40));
-        slot.btn.classList.toggle('is-centre', Math.abs(offset) < 0.5);
-        // Side cards dim as they turn away from the light.
-        slot.shade.style.opacity = Math.min(0.62, 0.62 * Math.pow(t, 1.3)).toFixed(3);
+        slot.btn.style.zIndex = String(100 - Math.round(absPhiToInt(absOffset)));
+
+        const isCentre = absOffset < 0.5;
+        slot.btn.classList.toggle('is-centre', isCentre);
+        // ND6: Soft screening-room dimming on side cards
+        slot.shade.style.opacity = (isCentre ? 0 : Math.min(0.42, 0.42 * Math.min(1, absOffset))).toFixed(3);
+
+        if (isCentre && slot.src !== lastCentreSrc && galleryAmbientGlow && !panoramicStage.classList.contains('has-card-hover')) {
+          lastCentreSrc = slot.src;
+          const glow = slot.img.complete && slot.img.naturalWidth
+            ? sampleAmbientGlow(slot.img, slot.src)
+            : 'rgba(55, 129, 252, 0.36)';
+          galleryAmbientGlow.style.setProperty('--gallery-glow', glow);
+        }
       });
     }
+
+    function absPhiToInt(v) { return Math.round(v * 15); }
 
     function stripShouldPause() {
       return isHovering
@@ -2101,7 +2368,7 @@
       if (!isDragging || !geom) return;
       const dx = e.clientX - dragStartX;
       dragMoved = Math.max(dragMoved, Math.abs(dx));
-      stripPos = dragStartPos - dx / (geom.cardW * 1.08);
+      stripPos = dragStartPos - dx / ((geom.railH * 1.45) || 280);
       const now = performance.now();
       const dt = (now - lastDragTs) / 1000;
       if (dt > 0.004) {
@@ -2199,12 +2466,20 @@
         applyGeometry();
         layoutPanoramic();
       }
+      renderGallery(true);
     }
 
     viewModeStripBtn.addEventListener('click', () => setGalleryViewMode('strip'));
     viewModeGridBtn.addEventListener('click', () => setGalleryViewMode('grid'));
 
-    function renderGallery() {
+    function triggerTrackWipe() {
+      if (reducePanoramicMotion) return;
+      panoramicTrack.classList.remove('nd-filter-reveal');
+      void panoramicTrack.offsetWidth;
+      panoramicTrack.classList.add('nd-filter-reveal');
+    }
+
+    function renderGallery(animateWipe = false) {
       filteredGallery = activeGalleryFilter === 'all'
         ? galleryItems
         : galleryItems.filter((item) => item.category === activeGalleryFilter);
@@ -2212,15 +2487,17 @@
       stripPos = 0;
       stripTarget = 0;
       velocity = 0;
+      lastCentreSrc = '';
       nextAdvanceAt = performance.now() + DWELL_MS;
       panoramicSlots.forEach((s) => { s.itemIdx = -1; });
       layoutPanoramic();
+      if (animateWipe && galleryViewMode === 'strip') triggerTrackWipe();
 
       const visible = (activeGalleryFilter === 'all' && !showAllGallery)
         ? filteredGallery.slice(0, initialAllLimit)
         : filteredGallery;
 
-      galleryGrid.replaceChildren(...visible.map(createGalleryCard));
+      galleryGrid.replaceChildren(...visible.map((item, idx) => createGalleryCard(item, idx, animateWipe)));
 
       const shouldShowToggle = activeGalleryFilter === 'all' && filteredGallery.length > initialAllLimit;
       galleryFooter.classList.toggle('hidden', !shouldShowToggle);
@@ -2240,13 +2517,13 @@
           filterActiveClasses.forEach((c) => b.classList.toggle(c, isSelected));
           filterInactiveClasses.forEach((c) => b.classList.toggle(c, !isSelected));
         });
-        renderGallery();
+        renderGallery(true);
       });
     });
 
     galleryToggleBtn.addEventListener('click', () => {
       showAllGallery = !showAllGallery;
-      renderGallery();
+      renderGallery(true);
     });
 
     applyGeometry();
