@@ -750,6 +750,45 @@
     .scroll-cue-chevron {
       animation: scrollCuePulse 2s ease-in-out infinite;
     }
+
+    /* C1 / C2: Unified #work tab switcher & active inline YouTube card state */
+    .work-tab-btn {
+      color: rgba(203, 233, 253, 0.72);
+      border: 1px solid transparent;
+      transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+    }
+    .work-tab-btn:hover {
+      color: #cbe9fd;
+    }
+    .work-tab-btn.is-active {
+      background: rgba(11, 44, 177, 0.65);
+      color: #cbe9fd;
+      border-color: rgba(108, 184, 255, 0.45);
+      box-shadow: 0 0 18px rgba(55, 129, 252, 0.35), inset 0 1px 1px rgba(203, 233, 253, 0.25);
+    }
+    .youtube-card.is-playing {
+      border-color: rgba(108, 184, 255, 0.85);
+      box-shadow: 0 18px 48px rgba(25, 81, 252, 0.38), 0 0 28px rgba(108, 184, 255, 0.28);
+    }
+    .youtube-card.is-playing .yt-card-status {
+      color: #6cb8ff;
+    }
+    .work-hub-header {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    @media (min-width: 1024px) {
+      .work-hub-header {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+    #inlineCinemaStage {
+      box-shadow: 0 24px 70px rgba(2, 3, 10, 0.85), 0 0 40px rgba(25, 81, 252, 0.2);
+    }
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-electric-blue/40 selection:text-frost-blue">
@@ -784,10 +823,10 @@
           <a href="#about" data-nav-link="about" class="nav-link font-label text-label-lg whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
             About
           </a>
-          <a href="#work" data-nav-link="work" class="nav-link font-label text-label-lg whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
+          <a href="#work" data-nav-link="work" data-open-work-tab="videos" class="nav-link font-label text-label-lg whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
             Work
           </a>
-          <a href="#gallery" data-nav-link="gallery" class="nav-link font-label text-label-lg whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
+          <a href="#work" data-nav-link="gallery" data-open-work-tab="gallery" class="nav-link font-label text-label-lg whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
             Gallery
           </a>
         </div>
@@ -805,11 +844,11 @@
         About
       </a>
       <span class="w-1 h-1 rounded-full bg-ice-glow/35" aria-hidden="true"></span>
-      <a href="#work" data-nav-link="work" class="nav-link font-label text-label-sm whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
+      <a href="#work" data-nav-link="work" data-open-work-tab="videos" class="nav-link font-label text-label-sm whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
         Work
       </a>
       <span class="w-1 h-1 rounded-full bg-ice-glow/35" aria-hidden="true"></span>
-      <a href="#gallery" data-nav-link="gallery" class="nav-link font-label text-label-sm whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
+      <a href="#work" data-nav-link="gallery" data-open-work-tab="gallery" class="nav-link font-label text-label-sm whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
         Gallery
       </a>
     </nav>
@@ -817,7 +856,7 @@
 
   <main class="relative z-10 min-h-screen">
 
-    <!-- HERO SECTION (E1 2001 Earth-Rise + E2 Compact Editorial Scale + E4 Log 01/05 Orbital Sequence + H5 Eyebrow) -->
+    <!-- HERO SECTION (E1 2001 Earth-Rise + E2 Compact Editorial Scale + E4 Log 01/04 Orbital Sequence + H5 Eyebrow) -->
     <section id="home" class="relative min-h-screen flex flex-col justify-center px-5 sm:px-10 pt-20 pb-[30vh] overflow-hidden">
       <div id="heroStage" class="absolute inset-0 flex flex-col justify-center px-5 sm:px-10 pt-16 pb-[28vh]">
         <!-- Live 3D Rotating Earth-Rise & Sun Horizon Canvas (2001-inspired) -->
@@ -828,9 +867,9 @@
 
         <!-- Left-Rail Minimal Hero Typography (E4 + H2 + E2 + H5) -->
         <div id="heroContent" class="relative z-10 max-w-7xl mx-auto w-full text-left flex flex-col items-start gap-3 sm:gap-3.5">
-          <!-- E4: Log 01/05 Orbital Thread -->
+          <!-- E4: Log 01/04 Orbital Thread -->
           <span class="hero-enter font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/65">
-            Log 01/05 · Orbital
+            Log 01/04 · Orbital
           </span>
 
           <!-- H5: Compact Single-Line Eyebrow Role Hint -->
@@ -915,7 +954,7 @@
               </div>
               <div class="flex items-center justify-between pt-3 px-1">
                 <span class="font-headline text-sm text-on-surface tracking-tight">Premiere · DaVinci · After FX</span>
-                <a href="#video-work" class="font-mono text-[11px] text-frost-blue/85 hover:text-ice-glow transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow rounded">Watch Cuts ↗</a>
+                <a href="#work" data-open-work-tab="videos" class="font-mono text-[11px] text-frost-blue/85 hover:text-ice-glow transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow rounded">Watch Cuts ↗</a>
               </div>
             </div>
           </div>
@@ -958,7 +997,7 @@
 
         <div class="relative z-10 flex flex-col gap-14 md:gap-20">
           <div class="flex flex-col gap-2">
-            <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 02/05 · Flight Time</span>
+            <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 02/04 · Flight Time</span>
             <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
               <span>Experience</span>
               <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
@@ -1016,256 +1055,211 @@
         </div>
       </section>
 
-      <!-- WORK / PROJECTS SECTION -->
-      <section id="work" class="reveal-section relative max-w-[940px] mx-auto px-5 sm:px-8 py-20 md:py-28">
-        <div class="flex flex-col gap-4 mb-12">
-          <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 03/05 · Selected Cuts</span>
-          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
-            <span>Work / Projects</span>
-            <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
-          </h2>
-          <p class="font-body text-body-md text-on-surface-variant max-w-xl">
-            Selected categories across theatrical promotion, OTT delivery, and commercial visual production.
-          </p>
-        </div>
-
-        <!-- Symmetrical 2x2 Curated Craft Grid (compact: ~430px tiles on desktop) -->
-        <div class="project-fan-group grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7 items-stretch" style="perspective: 1200px;">
-
-          <!-- Card 1 -->
-          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="project-fan-card h-full rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/25 shadow-[0_18px_48px_rgba(2,3,10,0.8),inset_0_1px_1px_rgba(203,233,253,0.22)] hover:border-ice-glow/65 hover:shadow-[0_24px_60px_rgba(25,81,252,0.32),inset_0_1px_1px_rgba(203,233,253,0.4)] flex flex-col">
-            <div class="aspect-video w-full relative overflow-hidden bg-surface-container">
-              <img src="https://i.ytimg.com/vi/lc3Tirei3U8/maxresdefault.jpg" alt="Trailers, Teasers and Promos editing suite" class="w-full h-full object-cover" loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-abyss-black/80 via-transparent to-transparent"></div>
+      <!-- UNIFIED WORK & GALLERY SHOWCASE HUB (C1 + C2 + C3) -->
+      <section id="work" class="reveal-section relative py-20 md:py-28">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+          <div class="work-hub-header">
+            <div class="flex flex-col gap-3">
+              <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 03/04 · Selected Cuts</span>
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
+                <span>Work / Projects</span>
+                <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
+              </h2>
+              <p class="font-body text-body-md text-on-surface-variant max-w-xl">
+                Trailers, inline edits, artwork packaging, OTT mastering, and commercial visual production.
+              </p>
             </div>
-            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-              <header class="flex flex-col gap-1.5">
-                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Trailers, Teasers and Promos</h3>
-                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">High-impact theatrical &amp; digital cuts</p>
-              </header>
-              <footer class="flex items-center justify-between gap-2">
-                <span class="font-mono text-mono-sm text-ice-glow/80">01</span>
-                <div class="flex items-center gap-2">
-                  <a href="#video-work" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-deep-navy/60 border border-ice-glow/30 text-frost-blue hover:bg-cobalt-blue/60 hover:border-frost-blue/65 transition-[background-color,border-color] duration-state-change font-label text-label-sm">
-                    Videos ↓
-                  </a>
-                  <button type="button"
-                    data-project-title="Trailers, Teasers and Promos"
-                    data-project-desc="Rhythm-driven theatrical trailers, teaser reveals, and 30-second broadcast promos engineered for maximum retention."
-                    data-project-img="https://i.ytimg.com/vi/lc3Tirei3U8/maxresdefault.jpg"
-                    class="project-view-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-cobalt-blue/45 border border-ice-glow/35 text-frost-blue hover:bg-electric-blue/70 hover:border-frost-blue/65 transition-[background-color,border-color] duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                    <span data-design-text-token="label-sm" class="font-label text-label-sm">View</span>
-                  </button>
-                </div>
-              </footer>
 
+            <!-- C1: 3-Tab Unified Work Switcher -->
+            <div role="tablist" aria-label="Portfolio work categories" class="filter-scroll inline-flex flex-nowrap items-center gap-1.5 p-1.5 rounded-full bg-deep-navy/55 backdrop-blur-md border border-ice-glow/25 overflow-x-auto max-w-[90vw] shrink-0">
+              <button type="button" id="tabBtnVideos" role="tab" aria-selected="true" aria-controls="workTabVideos" data-work-tab="videos" class="work-tab-btn is-active shrink-0 whitespace-nowrap px-4 py-2 rounded-full font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+                Trailers &amp; Reels
+              </button>
+              <button type="button" id="tabBtnGallery" role="tab" aria-selected="false" aria-controls="workTabGallery" data-work-tab="gallery" class="work-tab-btn shrink-0 whitespace-nowrap px-4 py-2 rounded-full font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+                Thumbnails &amp; Posters
+              </button>
+              <button type="button" id="tabBtnServices" role="tab" aria-selected="false" aria-controls="workTabServices" data-work-tab="services" class="work-tab-btn shrink-0 whitespace-nowrap px-4 py-2 rounded-full font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+                OTT &amp; Commercial
+              </button>
             </div>
-          </article>
-
-          <!-- Card 2 -->
-          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="project-fan-card h-full rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/25 shadow-[0_18px_48px_rgba(2,3,10,0.8),inset_0_1px_1px_rgba(203,233,253,0.22)] hover:border-ice-glow/65 hover:shadow-[0_24px_60px_rgba(25,81,252,0.32),inset_0_1px_1px_rgba(203,233,253,0.4)] flex flex-col">
-            <div class="aspect-video w-full relative overflow-hidden bg-surface-container">
-              <img src="Assets/YouTube-Thumbnails/dune-tamil-iof.webp" alt="Thumbnails and Posters graphic design" class="w-full h-full object-cover" loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-abyss-black/80 via-transparent to-transparent"></div>
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-              <header class="flex flex-col gap-1.5">
-                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Thumbnails and Posters</h3>
-                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Key art &amp; high-CTR YouTube packaging</p>
-              </header>
-              <footer class="flex items-center justify-between gap-2">
-                <span class="font-mono text-mono-sm text-ice-glow/80">02</span>
-                <div class="flex items-center gap-2">
-                  <a href="#gallery" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-deep-navy/60 border border-ice-glow/30 text-frost-blue hover:bg-cobalt-blue/60 hover:border-frost-blue/65 transition-[background-color,border-color] duration-state-change font-label text-label-sm">
-                    Gallery ↓
-                  </a>
-                  <button type="button"
-                    data-project-title="Thumbnails and Posters"
-                    data-project-desc="Bold movie key art, release posters, and A/B-tested YouTube thumbnails designed to lift click-through rates."
-                    data-project-img="Assets/YouTube-Thumbnails/dune-tamil-iof.webp"
-                    class="project-view-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-cobalt-blue/45 border border-ice-glow/35 text-frost-blue hover:bg-electric-blue/70 hover:border-frost-blue/65 transition-[background-color,border-color] duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                    <span data-design-text-token="label-sm" class="font-label text-label-sm">View</span>
-                  </button>
-                </div>
-              </footer>
-            </div>
-          </article>
-
-          <!-- Card 3 -->
-          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="project-fan-card h-full rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/25 shadow-[0_18px_48px_rgba(2,3,10,0.8),inset_0_1px_1px_rgba(203,233,253,0.22)] hover:border-ice-glow/65 hover:shadow-[0_24px_60px_rgba(25,81,252,0.32),inset_0_1px_1px_rgba(203,233,253,0.4)] flex flex-col">
-            <div class="aspect-video w-full relative overflow-hidden bg-surface-container">
-              <img src="Assets/OTT-Posters-Square/the-verdict-amazon-prime.webp" alt="The Verdict — Amazon Prime OTT Poster and Mastering" class="w-full h-full object-cover" loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-abyss-black/80 via-transparent to-transparent"></div>
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-              <header class="flex flex-col gap-1.5">
-                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">OTT Movie Mastering</h3>
-                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Platform-compliant finishing &amp; QC</p>
-              </header>
-              <footer class="flex items-center justify-between">
-                <span class="font-mono text-mono-sm text-ice-glow/80">03</span>
-                <button type="button"
-                  data-project-title="OTT Movie Mastering"
-                  data-project-desc="Full technical mastering, color-space conformance, and multi-track audio packaging for Prime Video, Aha, and MX Player."
-                  data-project-img="Assets/OTT-Posters-Square/the-verdict-amazon-prime.webp"
-                  class="project-view-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-cobalt-blue/45 border border-ice-glow/35 text-frost-blue hover:bg-electric-blue/70 hover:border-frost-blue/65 transition-[background-color,border-color] duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                  <span data-design-text-token="label-sm" class="font-label text-label-sm">View</span>
-                </button>
-              </footer>
-            </div>
-          </article>
-
-          <!-- Card 4 -->
-          <article data-component-id="card-action-featured" data-component-type="card" data-component-variant="action" class="project-fan-card h-full rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/25 shadow-[0_18px_48px_rgba(2,3,10,0.8),inset_0_1px_1px_rgba(203,233,253,0.22)] hover:border-ice-glow/65 hover:shadow-[0_24px_60px_rgba(25,81,252,0.32),inset_0_1px_1px_rgba(203,233,253,0.4)] flex flex-col">
-            <div class="aspect-video w-full relative overflow-hidden bg-surface-container">
-              <img src="images/work_ecommerce.svg" alt="E-commerce Product Photoshoots for Amazon and Meesho" class="w-full h-full object-cover" loading="lazy">
-              <div class="absolute inset-0 bg-gradient-to-t from-abyss-black/80 via-transparent to-transparent"></div>
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-              <header class="flex flex-col gap-1.5">
-                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">E-commerce Product Photoshoots (Amazon and Meesho)</h3>
-                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Studio lighting, retouching &amp; marketplace-ready catalog visuals</p>
-              </header>
-              <footer class="flex items-center justify-between">
-                <span class="font-mono text-mono-sm text-ice-glow/80">04</span>
-                <button type="button"
-                  data-project-title="E-commerce Product Photoshoots (Amazon and Meesho)"
-                  data-project-desc="Clean studio product photography, color-accurate retouching, and conversion-focused A+ listing creatives tailored for Amazon and Meesho."
-                  data-project-img="images/work_ecommerce.svg"
-                  class="project-view-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-cobalt-blue/45 border border-ice-glow/35 text-frost-blue hover:bg-electric-blue/70 hover:border-frost-blue/65 transition-[background-color,border-color] duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                  <span data-design-text-token="label-sm" class="font-label text-label-sm">View</span>
-                </button>
-              </footer>
-            </div>
-          </article>
-
-        </div>
-      </section>
-
-      <!-- VIDEO EDITS & REELS SECTION -->
-      <section id="video-work" class="relative max-w-6xl mx-auto px-5 sm:px-8 pb-20 md:pb-24">
-        <div class="relative pt-16 flex flex-col gap-12">
-          <div class="orbit-divider" aria-hidden="true"><span></span></div>
-          <div class="flex flex-col gap-3">
-            <h3 class="font-headline text-headline-lg-mobile md:text-headline-md text-on-surface flex items-center gap-2.5">
-              <span>Video Edits &amp; Reels</span>
-              <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
-            </h3>
-            <p class="font-body text-body-md text-on-surface-variant max-w-2xl">
-              Published YouTube promos, behind-the-scenes features, and Instagram Reels edits.
-            </p>
           </div>
 
-          <!-- YouTube Promos & Features -->
-          <div class="flex flex-col gap-5">
-            <div class="flex items-center justify-between gap-4">
-              <h4 class="font-headline text-title-lg text-frost-blue flex items-center gap-2">
-                <span class="material-symbols-outlined text-[20px] text-ice-glow" aria-hidden="true">smart_display</span>
-                <span>YouTube Edits &amp; Promos</span>
-              </h4>
-              <span class="font-mono text-mono-sm text-ice-glow/80">05 Videos</span>
-            </div>
-            <div id="youtubeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-          </div>
-
-          <!-- Instagram Reels -->
-          <div class="flex flex-col gap-5">
-            <div class="flex items-center justify-between gap-4">
-              <h4 class="font-headline text-title-lg text-frost-blue flex items-center gap-2">
-                <span class="material-symbols-outlined text-[20px] text-ice-glow" aria-hidden="true">movie</span>
-                <span>Instagram Reels</span>
-              </h4>
-              <span class="font-mono text-mono-sm text-ice-glow/80">04 Reels</span>
-            </div>
-            <div id="reelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- DESIGN & THUMBNAIL GALLERY (Orbital cylinder carousel + Grid Toggle) -->
-      <section id="gallery" class="relative w-full pb-20 md:pb-28 overflow-hidden">
-        <div class="relative max-w-6xl mx-auto px-5 sm:px-8 pt-16">
-          <div class="orbit-divider" aria-hidden="true"><span></span></div>
-          <!-- Top bar: heading, then one row of filters + Strip/Grid toggle -->
-          <div class="flex flex-col items-start gap-4 mb-8">
-            <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 04/05 · Visual Archive</span>
-            <h3 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-              Thumbnails, Posters &amp; Banners<span class="text-ember-arrow font-normal whitespace-nowrap" aria-hidden="true">&nbsp; ↘</span>
-            </h3>
-
-            <div class="flex items-center gap-3 sm:gap-6 w-full">
-              <!-- Filter Tabs: one swipeable row on small screens -->
-              <div role="tablist" aria-label="Filter gallery by deliverable type" class="filter-scroll flex flex-nowrap items-center gap-1.5 sm:gap-3 min-w-0 overflow-x-auto">
-                <button type="button" data-gallery-filter="all" aria-pressed="true" class="gallery-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full border font-label text-label-sm transition-[background-color,color,border-color,box-shadow] duration-state-change bg-cobalt-blue/65 text-frost-blue border-ice-glow/45 shadow-[0_0_14px_rgba(55,129,252,0.35)]">
-                  All
+          <!-- TAB 1: TRAILERS & REELS (C2 Inline Cinema Stage + Grid) -->
+          <div id="workTabVideos" role="tabpanel" aria-labelledby="tabBtnVideos" class="flex flex-col gap-12">
+            <!-- C2: Featured Inline Cinema Player Stage -->
+            <div id="inlineCinemaStage" class="rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/30">
+              <div class="aspect-video w-full relative overflow-hidden bg-abyss-black">
+                <button id="inlineCinemaPosterBtn" type="button" aria-label="Play featured YouTube edit" class="group absolute inset-0 w-full h-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+                  <img id="inlineCinemaPosterImg" src="https://i.ytimg.com/vi/MxyMBRS0SOQ/maxresdefault.jpg" alt="Featured YouTube Edit Preview" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
+                  <span class="absolute inset-0 bg-gradient-to-t from-abyss-black/85 via-abyss-black/10 to-transparent" aria-hidden="true"></span>
+                  <span class="relative z-10 inline-flex items-center gap-3 px-5 py-3 rounded-full bg-abyss-black/75 backdrop-blur-md border border-ice-glow/50 text-frost-blue shadow-[0_0_24px_rgba(25,81,252,0.65)] group-hover:scale-110 group-hover:bg-electric-blue/90 transition-transform duration-state-change">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">play_arrow</span>
+                    <span class="font-label text-label-lg">Play Featured Cut</span>
+                  </span>
                 </button>
-                <button type="button" data-gallery-filter="YouTube-Thumbnails" aria-pressed="false" class="gallery-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full border border-transparent font-label text-label-sm text-on-surface-variant hover:text-frost-blue transition-[background-color,color,border-color,box-shadow] duration-state-change">
-                  YouTube
-                </button>
-                <button type="button" data-gallery-filter="OTT-Posters-Square" aria-pressed="false" class="gallery-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full border border-transparent font-label text-label-sm text-on-surface-variant hover:text-frost-blue transition-[background-color,color,border-color,box-shadow] duration-state-change">
-                  OTT Square
-                </button>
-                <button type="button" data-gallery-filter="OTT-Posters-Vertical" aria-pressed="false" class="gallery-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full border border-transparent font-label text-label-sm text-on-surface-variant hover:text-frost-blue transition-[background-color,color,border-color,box-shadow] duration-state-change">
-                  OTT Vertical
-                </button>
-                <button type="button" data-gallery-filter="Channel-Banners" aria-pressed="false" class="gallery-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full border border-transparent font-label text-label-sm text-on-surface-variant hover:text-frost-blue transition-[background-color,color,border-color,box-shadow] duration-state-change">
-                  Banners
-                </button>
+                <iframe id="inlineCinemaFrame" src="" title="Featured YouTube Edit Player" class="hidden w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
               </div>
 
-              <!-- Strip / Grid View Mode Toggle (Pivenilya-style icon pair) -->
-              <div class="flex items-center gap-2 pl-3 border-l border-outline-variant/50 shrink-0">
-                <button id="viewModeStripBtn" type="button" aria-label="Carousel strip view" aria-pressed="true" class="p-1.5 rounded-md text-frost-blue bg-cobalt-blue/40 border border-ice-glow/40 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                  <svg width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true">
-                    <rect x="6" y="1" width="10" height="12" rx="1" stroke="currentColor" stroke-width="1.2"/>
-                    <line x1="1" y1="2.5" x2="3.5" y2="2.5" stroke="currentColor" stroke-width="1.2"/>
-                    <line x1="1" y1="11.5" x2="3.5" y2="11.5" stroke="currentColor" stroke-width="1.2"/>
-                    <line x1="18.5" y1="2.5" x2="21" y2="2.5" stroke="currentColor" stroke-width="1.2"/>
-                    <line x1="18.5" y1="11.5" x2="21" y2="11.5" stroke="currentColor" stroke-width="1.2"/>
-                  </svg>
-                </button>
-                <button id="viewModeGridBtn" type="button" aria-label="Grid view" aria-pressed="false" class="p-1.5 rounded-md text-on-surface-variant border border-transparent hover:text-frost-blue transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                  <svg width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true">
-                    <rect x="1.5" y="1" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/>
-                    <rect x="12.5" y="1" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/>
-                    <rect x="1.5" y="8" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/>
-                    <rect x="12.5" y="8" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/>
-                  </svg>
-                </button>
+              <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/35 bg-abyss-black/75">
+                <div class="flex flex-col gap-1 min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-ember-arrow shadow-[0_0_8px_#e8472b] shrink-0" aria-hidden="true"></span>
+                    <h3 id="inlineCinemaTitle" class="font-headline text-title-lg text-on-surface line-clamp-1">The Chaser — Promo Cut (Prime Video)</h3>
+                  </div>
+                  <p id="inlineCinemaMeta" class="font-label text-label-sm text-ice-glow/85">IOF - Tamil · Published YouTube Edit</p>
+                </div>
+                <a id="inlineCinemaExtLink" href="https://youtu.be/MxyMBRS0SOQ?si=DwSpM-j5F_t9qhfK" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cobalt-blue/40 border border-ice-glow/35 font-label text-label-sm text-frost-blue hover:bg-electric-blue/70 hover:border-frost-blue/70 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+                  Watch on YouTube ↗
+                </a>
+              </div>
+            </div>
+
+            <!-- YouTube Promos & Features Selector Grid -->
+            <div class="flex flex-col gap-5">
+              <div class="flex items-center justify-between gap-4">
+                <h4 class="font-headline text-title-lg text-frost-blue flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[20px] text-ice-glow" aria-hidden="true">smart_display</span>
+                  <span>YouTube Edits &amp; Promos</span>
+                </h4>
+                <span class="font-mono text-mono-sm text-ice-glow/80">05 Videos · Click to Switch</span>
+              </div>
+              <div id="youtubeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+
+            <!-- Instagram Reels -->
+            <div class="flex flex-col gap-5">
+              <div class="flex items-center justify-between gap-4">
+                <h4 class="font-headline text-title-lg text-frost-blue flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[20px] text-ice-glow" aria-hidden="true">movie</span>
+                  <span>Instagram Reels</span>
+                </h4>
+                <span class="font-mono text-mono-sm text-ice-glow/80">04 Reels</span>
+              </div>
+              <div id="reelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+            </div>
+          </div>
+
+          <!-- TAB 3: OTT & COMMERCIAL (No text-only popup modals) -->
+          <div id="workTabServices" role="tabpanel" aria-labelledby="tabBtnServices" class="hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7 items-stretch">
+              <article class="h-full rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/25 shadow-[0_18px_48px_rgba(2,3,10,0.8),inset_0_1px_1px_rgba(203,233,253,0.22)] hover:border-ice-glow/65 hover:shadow-[0_24px_60px_rgba(25,81,252,0.32),inset_0_1px_1px_rgba(203,233,253,0.4)] transition-[border-color,box-shadow] duration-state-change flex flex-col">
+                <div class="aspect-video w-full relative overflow-hidden bg-abyss-black">
+                  <img src="Assets/OTT-Posters-Square/the-verdict-amazon-prime.webp" alt="The Verdict — Amazon Prime OTT Poster and Mastering" class="w-full h-full object-contain bg-abyss-black" loading="lazy">
+                  <div class="absolute inset-0 bg-gradient-to-t from-abyss-black/80 via-transparent to-transparent pointer-events-none"></div>
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+                  <div class="flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-mono-sm text-ice-glow/80">01 · OTT DELIVERY</span>
+                      <span class="font-label text-label-sm text-frost-blue">Prime Video · Aha · MX Player</span>
+                    </div>
+                    <h3 class="font-headline text-title-lg text-on-surface">OTT Movie Mastering</h3>
+                    <p class="font-body text-body-md text-on-surface-variant">
+                      Full technical mastering, color-space conformance, and multi-track audio packaging verified against strict streaming QC specs.
+                    </p>
+                  </div>
+                  <div class="flex flex-wrap gap-2 pt-3 border-t border-outline-variant/35">
+                    <span class="px-3 py-1 rounded-full bg-cobalt-blue/25 border border-ice-glow/25 font-label text-label-sm text-frost-blue">4K / HD Masters</span>
+                    <span class="px-3 py-1 rounded-full bg-cobalt-blue/25 border border-ice-glow/25 font-label text-label-sm text-frost-blue">Color Conformance</span>
+                    <span class="px-3 py-1 rounded-full bg-cobalt-blue/25 border border-ice-glow/25 font-label text-label-sm text-frost-blue">Audio &amp; Sub QC</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="h-full rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/25 shadow-[0_18px_48px_rgba(2,3,10,0.8),inset_0_1px_1px_rgba(203,233,253,0.22)] hover:border-ice-glow/65 hover:shadow-[0_24px_60px_rgba(25,81,252,0.32),inset_0_1px_1px_rgba(203,233,253,0.4)] transition-[border-color,box-shadow] duration-state-change flex flex-col">
+                <div class="aspect-video w-full relative overflow-hidden bg-abyss-black">
+                  <img src="images/work_ecommerce.svg" alt="E-commerce Product Photoshoots for Amazon and Meesho" class="w-full h-full object-contain bg-abyss-black" loading="lazy">
+                  <div class="absolute inset-0 bg-gradient-to-t from-abyss-black/80 via-transparent to-transparent pointer-events-none"></div>
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+                  <div class="flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-mono-sm text-ice-glow/80">02 · COMMERCIAL VISUALS</span>
+                      <span class="font-label text-label-sm text-frost-blue">Amazon · Meesho</span>
+                    </div>
+                    <h3 class="font-headline text-title-lg text-on-surface">E-commerce Product Photoshoots</h3>
+                    <p class="font-body text-body-md text-on-surface-variant">
+                      Clean studio product photography, color-accurate retouching, and conversion-focused A+ catalog creatives built for marketplace listings.
+                    </p>
+                  </div>
+                  <div class="flex flex-wrap gap-2 pt-3 border-t border-outline-variant/35">
+                    <span class="px-3 py-1 rounded-full bg-cobalt-blue/25 border border-ice-glow/25 font-label text-label-sm text-frost-blue">Studio Lighting</span>
+                    <span class="px-3 py-1 rounded-full bg-cobalt-blue/25 border border-ice-glow/25 font-label text-label-sm text-frost-blue">Color Retouching</span>
+                    <span class="px-3 py-1 rounded-full bg-cobalt-blue/25 border border-ice-glow/25 font-label text-label-sm text-frost-blue">A+ Listing Assets</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: THUMBNAILS & POSTERS (Full-bleed 5-Image Carousel + Grid with C3 4-Filter Toolbar) -->
+        <div id="workTabGallery" role="tabpanel" aria-labelledby="tabBtnGallery" class="hidden">
+          <div class="max-w-6xl mx-auto px-5 sm:px-8 pb-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant/40 pb-4">
+              <div class="flex items-center justify-between gap-3 sm:gap-6 w-full">
+                <!-- C3 Filter Tabs: All · YouTube · OTT Posters · Banners -->
+                <div role="tablist" aria-label="Filter gallery by deliverable type" class="filter-scroll flex flex-nowrap items-center gap-1.5 sm:gap-3 min-w-0 overflow-x-auto">
+                  <button type="button" data-gallery-filter="all" aria-pressed="true" class="gallery-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full border font-label text-label-sm transition-[background-color,color,border-color,box-shadow] duration-state-change bg-cobalt-blue/65 text-frost-blue border-ice-glow/45 shadow-[0_0_14px_rgba(55,129,252,0.35)]">
+                    All
+                  </button>
+                  <button type="button" data-gallery-filter="YouTube-Thumbnails" aria-pressed="false" class="gallery-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full border border-transparent font-label text-label-sm text-on-surface-variant hover:text-frost-blue transition-[background-color,color,border-color,box-shadow] duration-state-change">
+                    YouTube
+                  </button>
+                  <button type="button" data-gallery-filter="OTT-Posters" aria-pressed="false" class="gallery-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full border border-transparent font-label text-label-sm text-on-surface-variant hover:text-frost-blue transition-[background-color,color,border-color,box-shadow] duration-state-change">
+                    OTT Posters
+                  </button>
+                  <button type="button" data-gallery-filter="Channel-Banners" aria-pressed="false" class="gallery-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full border border-transparent font-label text-label-sm text-on-surface-variant hover:text-frost-blue transition-[background-color,color,border-color,box-shadow] duration-state-change">
+                    Banners
+                  </button>
+                </div>
+
+                <!-- Strip / Grid View Mode Toggle -->
+                <div class="flex items-center gap-2 pl-3 border-l border-outline-variant/50 shrink-0">
+                  <button id="viewModeStripBtn" type="button" aria-label="Carousel strip view" aria-pressed="true" class="p-1.5 rounded-md text-frost-blue bg-cobalt-blue/40 border border-ice-glow/40 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+                    <svg width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true">
+                      <rect x="6" y="1" width="10" height="12" rx="1" stroke="currentColor" stroke-width="1.2"/>
+                      <line x1="1" y1="2.5" x2="3.5" y2="2.5" stroke="currentColor" stroke-width="1.2"/>
+                      <line x1="1" y1="11.5" x2="3.5" y2="11.5" stroke="currentColor" stroke-width="1.2"/>
+                      <line x1="18.5" y1="2.5" x2="21" y2="2.5" stroke="currentColor" stroke-width="1.2"/>
+                      <line x1="18.5" y1="11.5" x2="21" y2="11.5" stroke="currentColor" stroke-width="1.2"/>
+                    </svg>
+                  </button>
+                  <button id="viewModeGridBtn" type="button" aria-label="Grid view" aria-pressed="false" class="p-1.5 rounded-md text-on-surface-variant border border-transparent hover:text-frost-blue transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+                    <svg width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true">
+                      <rect x="1.5" y="1" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/>
+                      <rect x="12.5" y="1" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/>
+                      <rect x="1.5" y="8" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/>
+                      <rect x="12.5" y="8" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/>
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- 5-IMAGE CAROUSEL VIEW (flat geometry, no skew/tilt, glossy reflection) -->
-        <div id="panoramicView" class="relative w-full">
-          <div id="panoramicStage" class="relative w-full overflow-hidden select-none" style="height: 260px;" aria-label="Thumbnail carousel. Hover to pause, drag to spin." role="region">
-            <!-- Subtle blurred MacBook Pro Design Core ambient studio backdrop -->
-            <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20 blur-md scale-110" aria-hidden="true">
-              <img src="images/macbook_pro_core.svg" alt="" class="w-[460px] max-w-[90vw]">
+          <!-- 5-IMAGE CAROUSEL VIEW (flat geometry, no skew/tilt, glossy reflection) -->
+          <div id="panoramicView" class="relative w-full">
+            <div id="panoramicStage" class="relative w-full overflow-hidden select-none" style="height: 260px;" aria-label="Thumbnail carousel. Hover to pause, drag to spin." role="region">
+              <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20 blur-md scale-110" aria-hidden="true">
+                <img src="images/macbook_pro_core.svg" alt="" class="w-[460px] max-w-[90vw]">
+              </div>
+              <div id="panoramicTrack" class="absolute inset-0" style="transform-style: preserve-3d;"></div>
             </div>
 
-            <!-- Recycled card slots positioned by JS -->
-            <div id="panoramicTrack" class="absolute inset-0" style="transform-style: preserve-3d;"></div>
+            <div class="flex items-center justify-center gap-4 pt-6">
+              <button id="carouselPrevBtn" type="button" aria-label="Previous work" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-deep-navy/55 border border-ice-glow/30 text-frost-blue hover:bg-cobalt-blue/60 hover:border-ice-glow/70 transition-[background-color,border-color] duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              </button>
+              <button id="carouselNextBtn" type="button" aria-label="Next work" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-deep-navy/55 border border-ice-glow/30 text-frost-blue hover:bg-cobalt-blue/60 hover:border-ice-glow/70 transition-[background-color,border-color] duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
           </div>
 
-          <div class="flex items-center justify-center gap-4 pt-6">
-            <button id="carouselPrevBtn" type="button" aria-label="Previous work" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-deep-navy/55 border border-ice-glow/30 text-frost-blue hover:bg-cobalt-blue/60 hover:border-ice-glow/70 transition-[background-color,border-color] duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-            </button>
-            <button id="carouselNextBtn" type="button" aria-label="Next work" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-deep-navy/55 border border-ice-glow/30 text-frost-blue hover:bg-cobalt-blue/60 hover:border-ice-glow/70 transition-[background-color,border-color] duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- GRID VIEW (Toggled via Grid Icon) -->
-        <div id="gridViewContainer" class="hidden max-w-6xl mx-auto px-5 sm:px-8 pt-6">
-          <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-start"></div>
-          <div id="galleryFooter" class="mt-10 flex justify-center">
-            <button id="galleryToggleBtn" type="button" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-deep-navy/50 backdrop-blur-md text-frost-blue font-label text-label-lg border border-ice-glow/35 hover:bg-cobalt-blue/45 hover:border-ice-glow/70 hover:shadow-[0_0_24px_rgba(55,129,252,0.35)] transition-[background-color,border-color,box-shadow] duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-              Show All Works
-            </button>
+          <!-- GRID VIEW (All matching items shown immediately — no Show All gate) -->
+          <div id="gridViewContainer" class="hidden max-w-6xl mx-auto px-5 sm:px-8 pt-4">
+            <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-start"></div>
           </div>
         </div>
       </section>
@@ -1274,7 +1268,7 @@
       <section id="contact" class="reveal-section relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div class="lg:col-span-5 flex flex-col gap-6">
-            <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 05/05 · Transmission</span>
+            <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 04/04 · Transmission</span>
             <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
               <span>Contact</span>
               <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
@@ -1355,28 +1349,20 @@
   </footer>
 
 
-  <!-- Project & Cinema Player Modal -->
+  <!-- Artwork Lightbox Modal -->
   <div id="projectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-abyss-black/85 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="w-full max-w-3xl rounded-xl overflow-hidden bg-surface-container/95 border border-ice-glow/35 shadow-[0_24px_80px_rgba(2,3,10,0.95),0_0_40px_rgba(25,81,252,0.28)]">
       <div class="w-full max-h-[70vh] relative overflow-hidden bg-abyss-black flex items-center justify-center">
         <img id="modalImage" src="" alt="" class="w-full max-h-[70vh] object-contain">
-        <div id="modalVideoWrap" class="hidden w-full aspect-video bg-abyss-black">
-          <iframe id="modalVideoFrame" src="" title="Video Preview Player" class="w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-        </div>
       </div>
-      <div class="p-6 flex flex-col gap-4">
+      <div class="p-6 flex flex-col gap-3">
         <div class="flex items-start justify-between gap-4">
           <h3 id="modalTitle" class="font-headline text-headline-md text-on-surface"></h3>
           <button id="modalCloseBtn" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Close dialog" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-deep-navy/60 border border-ice-glow/30 text-frost-blue hover:border-ice-glow/70 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
           </button>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <p id="modalDesc" class="font-body text-body-md text-on-surface-variant"></p>
-          <a id="modalExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cobalt-blue/40 border border-ice-glow/35 font-label text-label-sm text-frost-blue hover:bg-electric-blue/70 hover:border-frost-blue/70 transition-colors shrink-0">
-            Watch on YouTube ↗
-          </a>
-        </div>
+        <p id="modalDesc" class="font-body text-body-md text-on-surface-variant"></p>
       </div>
     </div>
   </div>
@@ -1453,6 +1439,8 @@
       }, { threshold: 0.4 }).observe(contactSection);
     }
 
+    let activeWorkTab = 'videos';
+
     function setActiveNav(id) {
       navLinks.forEach((link) => {
         const isMatch = link.dataset.navLink === id;
@@ -1465,21 +1453,65 @@
       link.addEventListener('click', () => setActiveNav(link.dataset.navLink));
     });
 
+    const workTabPanels = {
+      videos: document.getElementById('workTabVideos'),
+      gallery: document.getElementById('workTabGallery'),
+      services: document.getElementById('workTabServices'),
+    };
+    const workTabBtns = document.querySelectorAll('[data-work-tab]');
+
+    function setActiveWorkTab(tabName) {
+      if (!workTabPanels[tabName]) return;
+      activeWorkTab = tabName;
+      workTabBtns.forEach((btn) => {
+        const isSelected = btn.dataset.workTab === tabName;
+        btn.classList.toggle('is-active', isSelected);
+        btn.setAttribute('aria-selected', String(isSelected));
+      });
+      Object.entries(workTabPanels).forEach(([key, panel]) => {
+        if (panel) panel.classList.toggle('hidden', key !== tabName);
+      });
+      if (tabName !== 'videos' && typeof selectInlineVideo === 'function' && activeYoutubeItem) {
+        selectInlineVideo(activeYoutubeItem, false);
+      }
+      if (tabName === 'gallery' && typeof applyGeometry === 'function') {
+        if (galleryViewMode === 'strip') {
+          applyGeometry();
+          lastRenderedPos = NaN;
+          layoutPanoramic();
+        }
+        setActiveNav('gallery');
+      } else {
+        setActiveNav('work');
+      }
+    }
+
+    workTabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setActiveWorkTab(btn.dataset.workTab));
+    });
+
+    document.querySelectorAll('[data-open-work-tab]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        setActiveWorkTab(trigger.dataset.openWorkTab);
+      });
+    });
+
     if ('IntersectionObserver' in window) {
       const sectionNavMap = {
         home: 'home',
         about: 'about',
         experience: 'about',
         work: 'work',
-        'video-work': 'work',
-        gallery: 'gallery',
         contact: 'contact',
       };
 
       const navObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting && sectionNavMap[entry.target.id]) {
-            setActiveNav(sectionNavMap[entry.target.id]);
+            const targetNav = entry.target.id === 'work' && activeWorkTab === 'gallery'
+              ? 'gallery'
+              : sectionNavMap[entry.target.id];
+            setActiveNav(targetNav);
           }
         });
       }, { rootMargin: '-35% 0px -50% 0px' });
@@ -1512,14 +1544,11 @@
       }
     }
 
-    // Project & Cinema Player modal
+    // Artwork Lightbox modal
     const modal = document.getElementById('projectModal');
     const modalTitle = document.getElementById('modalTitle');
     const modalDesc = document.getElementById('modalDesc');
     const modalImage = document.getElementById('modalImage');
-    const modalVideoWrap = document.getElementById('modalVideoWrap');
-    const modalVideoFrame = document.getElementById('modalVideoFrame');
-    const modalExternalLink = document.getElementById('modalExternalLink');
     const modalCloseBtn = document.getElementById('modalCloseBtn');
     let lastFocusedEl = null;
 
@@ -1527,10 +1556,6 @@
       lastFocusedEl = triggerEl || document.activeElement;
       modalTitle.textContent = title;
       modalDesc.textContent = desc;
-      modalVideoFrame.src = '';
-      modalVideoWrap.classList.add('hidden');
-      modalExternalLink.classList.add('hidden');
-      modalImage.classList.remove('hidden');
       modalImage.src = imgSrc;
       modalImage.alt = title;
       modal.classList.remove('hidden');
@@ -1538,45 +1563,13 @@
       modalCloseBtn.focus();
     }
 
-    function openVideoModal(title, desc, videoId, externalUrl, triggerEl) {
-      lastFocusedEl = triggerEl || document.activeElement;
-      modalTitle.textContent = title;
-      modalDesc.textContent = desc;
-      modalImage.classList.add('hidden');
-      modalImage.src = '';
-      modalVideoWrap.classList.remove('hidden');
-      modalVideoFrame.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
-      if (externalUrl) {
-        modalExternalLink.href = externalUrl;
-        modalExternalLink.classList.remove('hidden');
-      } else {
-        modalExternalLink.classList.add('hidden');
-      }
-      modal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-      modalCloseBtn.focus();
-    }
-
     function closeProjectModal() {
       modal.classList.add('hidden');
-      modalVideoFrame.src = '';
-      modalVideoWrap.classList.add('hidden');
       document.body.style.overflow = '';
       if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
         lastFocusedEl.focus();
       }
     }
-
-    document.querySelectorAll('.project-view-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        openProjectModal(
-          btn.dataset.projectTitle,
-          btn.dataset.projectDesc,
-          btn.dataset.projectImg,
-          btn
-        );
-      });
-    });
 
     modalCloseBtn.addEventListener('click', closeProjectModal);
     modal.addEventListener('click', (e) => {
@@ -1650,11 +1643,57 @@
     ];
 
     const youtubeGrid = document.getElementById('youtubeGrid');
-    youtubeGrid.replaceChildren(...youtubeWorks.map((item) => {
+    const inlineCinemaStage = document.getElementById('inlineCinemaStage');
+    const inlineCinemaPosterBtn = document.getElementById('inlineCinemaPosterBtn');
+    const inlineCinemaPosterImg = document.getElementById('inlineCinemaPosterImg');
+    const inlineCinemaFrame = document.getElementById('inlineCinemaFrame');
+    const inlineCinemaTitle = document.getElementById('inlineCinemaTitle');
+    const inlineCinemaMeta = document.getElementById('inlineCinemaMeta');
+    const inlineCinemaExtLink = document.getElementById('inlineCinemaExtLink');
+
+    let activeYoutubeItem = youtubeWorks[0];
+    let youtubeCards = [];
+
+    function selectInlineVideo(item, autoplay) {
+      activeYoutubeItem = item;
+      inlineCinemaTitle.textContent = item.title;
+      inlineCinemaMeta.textContent = `${item.channel} · Published YouTube Edit`;
+      inlineCinemaExtLink.href = item.url;
+      inlineCinemaPosterImg.src = `https://i.ytimg.com/vi/${item.id}/maxresdefault.jpg`;
+      inlineCinemaPosterImg.alt = item.title;
+
+      youtubeCards.forEach(({ card, statusEl, data }) => {
+        const isCurrent = data.id === item.id;
+        card.classList.toggle('is-playing', isCurrent);
+        card.setAttribute('aria-pressed', String(isCurrent));
+        statusEl.textContent = isCurrent ? (autoplay ? 'Now Playing ●' : 'Selected') : 'Play Cut ▶';
+      });
+
+      if (autoplay) {
+        inlineCinemaPosterBtn.classList.add('hidden');
+        inlineCinemaFrame.classList.remove('hidden');
+        inlineCinemaFrame.src = `https://www.youtube.com/embed/${item.id}?autoplay=1&rel=0`;
+        const stageRect = inlineCinemaStage.getBoundingClientRect();
+        if (stageRect.top < 72 || stageRect.top > window.innerHeight * 0.75) {
+          inlineCinemaStage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      } else {
+        inlineCinemaFrame.src = '';
+        inlineCinemaFrame.classList.add('hidden');
+        inlineCinemaPosterBtn.classList.remove('hidden');
+      }
+    }
+
+    inlineCinemaPosterBtn.addEventListener('click', () => {
+      if (activeYoutubeItem) selectInlineVideo(activeYoutubeItem, true);
+    });
+
+    youtubeCards = youtubeWorks.map((item, idx) => {
       const cardBtn = document.createElement('button');
       cardBtn.type = 'button';
+      cardBtn.setAttribute('aria-pressed', String(idx === 0));
       cardBtn.setAttribute('aria-label', `Play ${item.title} in cinema player`);
-      cardBtn.className = 'w-full text-left group rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/25 hover:border-ice-glow/65 hover:shadow-[0_18px_48px_rgba(25,81,252,0.3)] transition-[border-color,box-shadow,transform] duration-state-change hover:-translate-y-1 flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow';
+      cardBtn.className = 'youtube-card w-full text-left group rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/25 hover:border-ice-glow/65 hover:shadow-[0_18px_48px_rgba(25,81,252,0.3)] transition-[border-color,box-shadow,transform] duration-state-change hover:-translate-y-1 flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow';
 
       const media = document.createElement('div');
       media.className = 'aspect-video w-full relative overflow-hidden bg-abyss-black';
@@ -1692,23 +1731,18 @@
       chanEl.textContent = item.channel;
 
       const ctaEl = document.createElement('span');
-      ctaEl.className = 'inline-flex items-center gap-1 font-label text-label-sm text-frost-blue';
-      ctaEl.textContent = 'Play Cut ▶';
+      ctaEl.className = 'yt-card-status inline-flex items-center gap-1 font-label text-label-sm text-frost-blue';
+      ctaEl.textContent = idx === 0 ? 'Selected' : 'Play Cut ▶';
 
       footer.append(chanEl, ctaEl);
       body.append(titleEl, footer);
       cardBtn.append(media, body);
-      cardBtn.addEventListener('click', () => {
-        openVideoModal(
-          item.title,
-          `${item.channel} · Published YouTube Edit`,
-          item.id,
-          item.url,
-          cardBtn
-        );
-      });
-      return cardBtn;
-    }));
+      cardBtn.addEventListener('click', () => selectInlineVideo(item, true));
+      return { card: cardBtn, statusEl: ctaEl, data: item };
+    });
+
+    youtubeGrid.replaceChildren(...youtubeCards.map((entry) => entry.card));
+    if (youtubeWorks.length) selectInlineVideo(youtubeWorks[0], false);
 
     const reelsGrid = document.getElementById('reelsGrid');
     reelsGrid.replaceChildren(...reelWorks.map((item, idx) => {
@@ -1813,15 +1847,11 @@
 
     const galleryGrid = document.getElementById('galleryGrid');
     const galleryFilterBtns = document.querySelectorAll('.gallery-filter-btn');
-    const galleryToggleBtn = document.getElementById('galleryToggleBtn');
-    const galleryFooter = document.getElementById('galleryFooter');
     const filterActiveClasses = ['bg-cobalt-blue/65', 'text-frost-blue', 'border-ice-glow/45', 'shadow-[0_0_14px_rgba(55,129,252,0.35)]'];
     const filterInactiveClasses = ['text-on-surface-variant', 'border-transparent', 'hover:text-frost-blue'];
 
     let activeGalleryFilter = 'all';
-    let showAllGallery = false;
     let galleryViewMode = 'strip';
-    const initialAllLimit = 12;
 
     function getItemAspect(item) {
       if (item.naturalAspect) return item.naturalAspect;
@@ -2047,7 +2077,8 @@
     }
 
     function stripShouldPause() {
-      return isHovering
+      return activeWorkTab !== 'gallery'
+        || isHovering
         || isDragging
         || !stageInView
         || document.hidden
@@ -2075,7 +2106,7 @@
             stripTarget = stripPos;
           }
         }
-        if (stageInView && galleryViewMode === 'strip' && stripPos !== lastRenderedPos) {
+        if (activeWorkTab === 'gallery' && stageInView && galleryViewMode === 'strip' && stripPos !== lastRenderedPos) {
           lastRenderedPos = stripPos;
           layoutPanoramic();
         }
@@ -2156,7 +2187,7 @@
     carouselNextBtn.addEventListener('click', () => stepStrip(1));
 
     document.addEventListener('keydown', (e) => {
-      if (!modal.classList.contains('hidden') || galleryViewMode !== 'strip' || !stageInView) return;
+      if (!modal.classList.contains('hidden') || activeWorkTab !== 'gallery' || galleryViewMode !== 'strip' || !stageInView) return;
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
       if (e.key === 'ArrowLeft') {
         stepStrip(-1);
@@ -2205,7 +2236,9 @@
     function renderGallery() {
       filteredGallery = activeGalleryFilter === 'all'
         ? galleryItems
-        : galleryItems.filter((item) => item.category === activeGalleryFilter);
+        : activeGalleryFilter === 'OTT-Posters'
+          ? galleryItems.filter((item) => item.category === 'OTT-Posters-Square' || item.category === 'OTT-Posters-Vertical')
+          : galleryItems.filter((item) => item.category === activeGalleryFilter);
 
       stripPos = 0;
       stripTarget = 0;
@@ -2215,19 +2248,7 @@
       panoramicSlots.forEach((s) => { s.itemIdx = -1; });
       layoutPanoramic();
 
-      const visible = (activeGalleryFilter === 'all' && !showAllGallery)
-        ? filteredGallery.slice(0, initialAllLimit)
-        : filteredGallery;
-
-      galleryGrid.replaceChildren(...visible.map((item, idx) => createGalleryCard(item, idx)));
-
-      const shouldShowToggle = activeGalleryFilter === 'all' && filteredGallery.length > initialAllLimit;
-      galleryFooter.classList.toggle('hidden', !shouldShowToggle);
-      if (shouldShowToggle) {
-        galleryToggleBtn.textContent = showAllGallery
-          ? 'Show Less'
-          : 'Show All Works';
-      }
+      galleryGrid.replaceChildren(...filteredGallery.map((item, idx) => createGalleryCard(item, idx)));
     }
 
     galleryFilterBtns.forEach((btn) => {
@@ -2241,11 +2262,6 @@
         });
         renderGallery();
       });
-    });
-
-    galleryToggleBtn.addEventListener('click', () => {
-      showAllGallery = !showAllGallery;
-      renderGallery();
     });
 
     applyGeometry();
