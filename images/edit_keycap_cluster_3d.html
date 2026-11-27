@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Keycap Cluster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #02030a;
+      overflow: hidden;
+    }
+
+    @keyframes haloPulse {
+      0%, 100% { opacity: 0.85; scale: 1; }
+      50% { opacity: 1; scale: 1.07; }
+    }
+
+    /* Electric-blue core glow radiating behind the EDIT keycap */
+    .blue-halo {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 118vmin;
+      height: 118vmin;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, rgba(55, 129, 252, 0.6) 0%, rgba(25, 81, 252, 0.34) 28%, rgba(11, 44, 177, 0.18) 52%, rgba(2, 3, 10, 0) 74%);
+      filter: blur(24px);
+      pointer-events: none;
+      transition: transform 280ms ease-out;
+      animation: haloPulse 4.5s ease-in-out infinite;
+    }
+
+    /* Cinematic overhead spotlight */
+    .spotlight {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 80vmin;
+      height: 100vmin;
+      transform: translate(-50%, -62%);
+      background: radial-gradient(ellipse at 50% 35%, rgba(203, 233, 253, 0.3) 0%, rgba(108, 184, 255, 0.18) 38%, rgba(25, 81, 252, 0.06) 66%, transparent 86%);
+      filter: blur(26px);
+      pointer-events: none;
+      transition: transform 320ms ease-out;
+      animation: haloPulse 5.8s ease-in-out infinite reverse;
+    }
+
+    #keysCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: pan-y;
+    }
+    #keysCanvas.is-over-key { cursor: pointer; }
+
+    /* Seamless edge dissolve into #02030a */
+    .seamless-fade {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(2, 3, 10, 0.55) 76%, #02030a 96%);
+      pointer-events: none;
+    }
+
+    /* Keyboard access to the EDIT key: hidden until focused */
+    .sr-only-focusable {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .sr-only-focusable:focus-visible {
+      clip: auto;
+      width: auto;
+      height: auto;
+      left: 12px;
+      bottom: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #0b2cb1;
+      color: #cbe9fd;
+      font: 600 12px/1 "JetBrains Mono", monospace;
+      border: 1px solid #6cb8ff;
+      outline: none;
+      z-index: 5;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .blue-halo, .spotlight { animation: none; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="blue-halo" id="blueHalo" aria-hidden="true"></div>
+  <div class="spotlight" id="spotlight" aria-hidden="true"></div>
+  <canvas id="keysCanvas" role="img" aria-label="3D keycap cluster: GRADE, CREATE, YOUR, DESIGN, EDIT, IMPACT, STORY, CUT, EXPLORE"></canvas>
+  <div class="seamless-fade" aria-hidden="true"></div>
+  <button type="button" id="editKeyBtn" class="sr-only-focusable">Press EDIT</button>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const canvas = document.getElementById('keysCanvas');
+    const halo = document.getElementById('blueHalo');
+    const spotlight = document.getElementById('spotlight');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ---------- Sculpted keycap geometry ----------
+    // Lofted rings: tapered rounded-rect walls → quarter-round bevel → concave (dished) top.
+    // Rounded corners run the full height, so edges read correctly from any camera angle.
+    function roundedRing(half, radius, y, arcSteps) {
+      const pts = [];
+      const r = Math.max(0.0001, Math.min(radius, half));
+      const c = half - r;
+      const corners = [[c, c, 0], [-c, c, Math.PI / 2], [-c, -c, Math.PI], [c, -c, Math.PI * 1.5]];
+      for (const [cx, cz, start] of corners) {
+        for (let i = 0; i <= arcSteps; i++) {
+          const a = start + (i / arcSteps) * (Math.PI / 2);
+          pts.push([cx + r * Math.cos(a), y, cz + r * Math.sin(a)]);
+        }
+      }
+      return pts;
+    }
+
+    function keycapGeometry(opts) {
+      const {
+        baseHalf = 0.5, sideTopHalf = 0.44, bevel = 0.06, height = 0.55,
+        baseRadius = 0.13, topRadius = 0.09, dish = 0.03,
+        arcSteps = 8, sideRings = 6, bevelRings = 6, capRings = 9,
+      } = opts;
+      const topHalf = sideTopHalf - bevel; // flat-top half size (where the dish starts)
+      const rings = [];
+
+      // Walls: slight convex bulge as they taper inward.
+      for (let k = 0; k <= sideRings; k++) {
+        const t = k / sideRings;
+        const half = baseHalf + (sideTopHalf - baseHalf) * t + 0.008 * Math.sin(Math.PI * t);
+        const radius = baseRadius + (topRadius + bevel - baseRadius) * t;
+        rings.push({ pts: roundedRing(half, radius, (height - bevel) * t, arcSteps), cap: false });
+      }
+      // Quarter-round bevel into the top surface.
+      for (let k = 1; k <= bevelRings; k++) {
+        const th = (k / bevelRings) * (Math.PI / 2);
+        const half = topHalf + bevel * Math.cos(th);
+        const radius = topRadius + bevel * Math.cos(th);
+        rings.push({ pts: roundedRing(half, radius, height - bevel + bevel * Math.sin(th), arcSteps), cap: false });
+      }
+      // Spherical dish converging to a centre vertex.
+      for (let k = 1; k < capRings; k++) {
+        const s = 1 - k / capRings;
+        rings.push({ pts: roundedRing(topHalf * s, topRadius * s, height - dish * (1 - s * s), arcSteps), cap: true });
+      }
+
+      const n = rings[0].pts.length;
+      const positions = [];
+      const uvs = [];
+      const pushVertex = ([x, y, z]) => {
+        positions.push(x, y, z);
+        uvs.push(x / (2 * topHalf) + 0.5, 0.5 - z / (2 * topHalf));
+      };
+      rings.forEach((ring) => ring.pts.forEach(pushVertex));
+      const centreIndex = positions.length / 3;
+      pushVertex([0, height - dish, 0]);
+
+      const bodyIdx = [];
+      const capIdx = [];
+      for (let r = 0; r < rings.length - 1; r++) {
+        const target = rings[r + 1].cap ? capIdx : bodyIdx;
+        for (let j = 0; j < n; j++) {
+          const a = r * n + j;
+          const b = r * n + ((j + 1) % n);
+          const c = (r + 1) * n + ((j + 1) % n);
+          const d = (r + 1) * n + j;
+          target.push(a, c, b, a, d, c);
+        }
+      }
+      const last = (rings.length - 1) * n;
+      for (let j = 0; j < n; j++) {
+        capIdx.push(last + j, centreIndex, last + ((j + 1) % n));
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex([...bodyIdx, ...capIdx]);
+      geo.addGroup(0, bodyIdx.length, 0);
+      geo.addGroup(bodyIdx.length, capIdx.length, 1);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // ---------- Legends printed on the keycap tops ----------
+    const THEMES = {
+      black: { body: '#0f1218', ink: 'rgba(203, 233, 253, 0.82)', inkSoft: 'rgba(203, 233, 253, 0.45)' },
+      white: { body: '#e6edf6', ink: 'rgba(2, 3, 10, 0.88)', inkSoft: 'rgba(2, 3, 10, 0.45)' },
+      blue: { body: '#1a5dff', ink: 'rgba(2, 3, 10, 0.92)', inkSoft: 'rgba(2, 3, 10, 0.62)' },
+    };
+
+    function legendTexture(theme, key, isEmissiveMap) {
+      const size = 512;
+      const cvs = document.createElement('canvas');
+      cvs.width = size;
+      cvs.height = size;
+      const ctx = cvs.getContext('2d');
+      const t = THEMES[theme];
+      ctx.fillStyle = isEmissiveMap ? '#ffffff' : t.body;
+      ctx.fillRect(0, 0, size, size);
+
+      const ink = isEmissiveMap ? '#000000' : t.ink;
+      const inkSoft = isEmissiveMap ? '#202020' : t.inkSoft;
+      ctx.textBaseline = 'middle';
+
+      // Main legend, fitted to the dish width.
+      const isCentre = theme === 'blue';
+      let fontSize = isCentre ? 150 : 76;
+      ctx.font = `800 ${fontSize}px "JetBrains Mono", monospace`;
+      const maxW = size * 0.74;
+      const w = ctx.measureText(key.label).width;
+      if (w > maxW) {
+        fontSize = Math.floor(fontSize * maxW / w);
+        ctx.font = `800 ${fontSize}px "JetBrains Mono", monospace`;
+      }
+      ctx.fillStyle = ink;
+      ctx.textAlign = 'center';
+      ctx.fillText(key.label, size / 2, size / 2 + 4);
+
+      // Sub-legends.
+      ctx.font = '600 30px "JetBrains Mono", monospace';
+      ctx.fillStyle = inkSoft;
+      if (key.idx) {
+        ctx.textAlign = 'left';
+        ctx.fillText(key.idx, 44, 58);
+      }
+      if (key.sub) {
+        ctx.textAlign = 'right';
+        ctx.fillText(key.sub, size - 44, size - 56);
+      }
+      // Status LED on EDIT.
+      if (isCentre && !isEmissiveMap) {
+        ctx.beginPath();
+        ctx.arc(size - 60, 60, 11, 0, Math.PI * 2);
+        ctx.fillStyle = '#eaf6ff';
+        ctx.shadowColor = '#cbe9fd';
+        ctx.shadowBlur = 24;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      const tex = new THREE.CanvasTexture(cvs);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function materialsFor(theme, key) {
+      const base = {
+        black: { color: THEMES.black.body, roughness: 0.78, metalness: 0, sheen: 0.12, sheenColor: new THREE.Color('#9fc4ff'), sheenRoughness: 0.8, envMapIntensity: 0.6 },
+        white: { color: THEMES.white.body, roughness: 0.4, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.35 },
+        blue: { color: THEMES.blue.body, roughness: 0.34, metalness: 0, clearcoat: 0.45, clearcoatRoughness: 0.25, envMapIntensity: 0.3, emissive: new THREE.Color('#0f4cff'), emissiveIntensity: 0.32 },
+      }[theme];
+      const shared = { ...base, emissive: base.emissive || new THREE.Color('#1951fc'), emissiveIntensity: base.emissiveIntensity || 0 };
+      const body = new THREE.MeshPhysicalMaterial(shared);
+      const cap = new THREE.MeshPhysicalMaterial({ ...shared, color: '#ffffff', map: legendTexture(theme, key, false) });
+      if (theme === 'blue') cap.emissiveMap = legendTexture(theme, key, true);
+      return { body, cap, restEmissive: base.emissiveIntensity || 0 };
+    }
+
+    // ---------- Scene ----------
+    let renderer = null;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch (_) {
+      canvas.remove(); // No WebGL: the ambient halo alone remains.
+    }
+
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.NeutralToneMapping; // keeps the electric blue saturated
+      renderer.toneMappingExposure = 1.0;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      scene.environmentIntensity = 0.45;
+
+      const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
+      const CAMERA_ELEVATION = THREE.MathUtils.degToRad(42);
+
+      const keyLight = new THREE.DirectionalLight('#e4f1ff', 2.4);
+      keyLight.position.set(-3, 7, 4);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.camera.left = -4;
+      keyLight.shadow.camera.right = 4;
+      keyLight.shadow.camera.top = 4;
+      keyLight.shadow.camera.bottom = -4;
+      keyLight.shadow.bias = -0.0004;
+      keyLight.shadow.normalBias = 0.02;
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight('#3781fc', 1.1);
+      rimLight.position.set(4, 3, -5);
+      scene.add(rimLight);
+
+      const cluster = new THREE.Group();
+      scene.add(cluster);
+
+      // Blue spill from the raised EDIT key onto its neighbours.
+      const editGlow = new THREE.PointLight('#3a7bff', 9, 3.6, 2);
+      editGlow.position.set(0, 0.35, 0);
+      cluster.add(editGlow);
+
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.6 }));
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -0.001;
+      ground.receiveShadow = true;
+      cluster.add(ground);
+
+      // Switch housing + glowing cross stem under the raised EDIT key.
+      const housing = new THREE.Mesh(
+        keycapGeometry({ baseHalf: 0.5, sideTopHalf: 0.48, bevel: 0.03, height: 0.16, baseRadius: 0.12, topRadius: 0.1, dish: 0 }),
+        [
+          new THREE.MeshStandardMaterial({ color: '#070c1f', roughness: 0.55, metalness: 0.3, emissive: '#0b2cb1', emissiveIntensity: 0.35 }),
+          new THREE.MeshStandardMaterial({ color: '#050816', roughness: 0.6, metalness: 0.2, emissive: '#0b2cb1', emissiveIntensity: 0.25 }),
+        ]
+      );
+      housing.receiveShadow = true;
+      cluster.add(housing);
+      const stemMat = new THREE.MeshStandardMaterial({ color: '#4b94ff', emissive: '#1951fc', emissiveIntensity: 1.4, roughness: 0.3 });
+      const stem = new THREE.Group();
+      stem.add(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.08), stemMat));
+      stem.add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.28), stemMat));
+      stem.position.y = 0.26;
+      cluster.add(stem);
+
+      const KEYS = [
+        { col: 0, row: 0, theme: 'black', label: 'GRADE', idx: '01', sub: 'LUT' },
+        { col: 1, row: 0, theme: 'white', label: 'CREATE', idx: '02', sub: '⌘N' },
+        { col: 2, row: 0, theme: 'black', label: 'YOUR', idx: '03' },
+        { col: 0, row: 1, theme: 'white', label: 'DESIGN', idx: '04', sub: 'GRID' },
+        { col: 1, row: 1, theme: 'blue', label: 'EDIT', idx: '24FPS', sub: 'STUDIO', centre: true },
+        { col: 2, row: 1, theme: 'white', label: 'IMPACT', idx: '05', sub: 'FX' },
+        { col: 0, row: 2, theme: 'black', label: 'STORY', idx: '06', sub: 'ARC' },
+        { col: 1, row: 2, theme: 'white', label: 'CUT', idx: '07', sub: '⌘B' },
+        { col: 2, row: 2, theme: 'black', label: 'EXPLORE', idx: '08' },
+      ];
+      const PITCH = 1.2;
+      const keyGeometry = keycapGeometry({ height: 0.55 });
+      const centreGeometry = keycapGeometry({ height: 0.62, dish: 0.035 });
+
+      const keyStates = KEYS.map((key, index) => {
+        const mats = materialsFor(key.theme, key);
+        const mesh = new THREE.Mesh(key.centre ? centreGeometry : keyGeometry, [mats.body, mats.cap]);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        const baseY = key.centre ? 0.48 : 0;
+        mesh.position.set((key.col - 1) * PITCH, baseY, (key.row - 1) * PITCH);
+        mesh.userData.index = index;
+        cluster.add(mesh);
+        return {
+          mesh, mats, key, baseY,
+          dist: key.centre ? 0 : (key.col === 1 || key.row === 1 ? 1 : 2),
+          isCentre: Boolean(key.centre),
+          y: 0, v: 0, glow: 0,
+          hovered: false,
+          pressedUntil: 0,
+          stiffness: key.centre ? 210 : 230 + (index % 4) * 18,
+          damping: key.centre ? 22 : 23 + (index % 3) * 2,
+          pressDepth: key.centre ? -0.25 : -0.17 - (index % 3) * 0.018,
+          floatPhase: index * 0.72,
+        };
+      });
+      const keyMeshes = keyStates.map((s) => s.mesh);
+
+      // ---------- Sizing ----------
+      function resize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        // Fit the cluster (≈2.35 units radius) with a little air, in both orientations.
+        const fitRadius = 2.35;
+        const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        const dist = (fitRadius / (tanHalf * Math.min(1, camera.aspect))) * 0.92;
+        camera.position.set(0, Math.sin(CAMERA_ELEVATION) * dist, Math.cos(CAMERA_ELEVATION) * dist);
+        camera.lookAt(0, 0.15, 0);
+        camera.updateProjectionMatrix();
+        wake();
+      }
+
+      // ---------- Audio: synthesized mechanical switch click ----------
+      let audioCtx = null;
+      function playSwitchClick(isCentre) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(isCentre ? 210 : 320, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.045);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.055);
+        } catch (_) {}
+      }
+
+      // ---------- Interaction ----------
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      let pointerInside = false;
+      let mouseNx = 0;
+      let mouseNy = 0;
+      let hoveredState = null;
+
+      function pickKey(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hit = raycaster.intersectObjects(keyMeshes, false)[0];
+        return hit ? keyStates[hit.object.userData.index] : null;
+      }
+
+      function setHovered(state) {
+        if (hoveredState === state) return;
+        if (hoveredState) hoveredState.hovered = false;
+        hoveredState = state;
+        if (state) {
+          state.hovered = true;
+          state.v -= 0.75; // weighted downward press on hover
+        }
+        canvas.classList.toggle('is-over-key', Boolean(state));
+      }
+
+      function pressKey(state) {
+        playSwitchClick(state.isCentre);
+        state.pressedUntil = performance.now() + 260;
+        state.v -= 0.95;
+        // EDIT sends a blue shockwave ripple outward across the cluster.
+        if (state.isCentre) {
+          keyStates.forEach((other) => {
+            if (other.isCentre) return;
+            setTimeout(() => {
+              other.pressedUntil = performance.now() + 260;
+              other.v -= 0.7;
+              wake();
+            }, other.dist * 130);
+          });
+        }
+        wake();
+      }
+
+      canvas.addEventListener('pointermove', (e) => {
+        pointerInside = true;
+        mouseNx = e.clientX / window.innerWidth - 0.5;
+        mouseNy = e.clientY / window.innerHeight - 0.5;
+        halo.style.transform = `translate(calc(-50% + ${mouseNx * 26}px), calc(-50% + ${mouseNy * 26}px))`;
+        spotlight.style.transform = `translate(calc(-50% + ${mouseNx * 18}px), calc(-62% + ${mouseNy * 14}px))`;
+        if (e.pointerType === 'mouse') setHovered(pickKey(e.clientX, e.clientY));
+        wake();
+      });
+      canvas.addEventListener('pointerleave', () => {
+        pointerInside = false;
+        mouseNx = 0;
+        mouseNy = 0;
+        setHovered(null);
+        halo.style.transform = 'translate(-50%, -50%)';
+        spotlight.style.transform = 'translate(-50%, -62%)';
+      });
+      canvas.addEventListener('click', (e) => {
+        const state = pickKey(e.clientX, e.clientY);
+        if (state) pressKey(state);
+      });
+      document.getElementById('editKeyBtn').addEventListener('click', () => pressKey(keyStates[4]));
+
+      // ---------- Render loop (runs only while visible) ----------
+      let inView = true;
+      let running = false;
+      let lastFrame = performance.now();
+      const BASE_YAW = THREE.MathUtils.degToRad(36);
+      let rotY = BASE_YAW;
+      let rotX = 0;
+
+      function frame(now) {
+        if (!inView || document.hidden) {
+          running = false;
+          return;
+        }
+        const dt = Math.min((now - lastFrame) / 1000, 0.033);
+        lastFrame = now;
+        const t = now / 1000;
+
+        // Ambient camera drift blended with cursor tracking.
+        const drift = reduceMotion ? 0 : 1;
+        const driftY = Math.cos(t * 0.55) * 0.07 * drift;
+        const driftX = Math.sin(t * 0.75) * 0.05 * drift;
+        const targetY = BASE_YAW + (pointerInside ? mouseNx * 0.22 + driftY * 0.35 : driftY);
+        const targetX = pointerInside ? mouseNy * 0.16 + driftX * 0.35 : driftX;
+        rotY += (targetY - rotY) * 0.08;
+        rotX += (targetX - rotX) * 0.08;
+        cluster.rotation.set(rotX, rotY, 0);
+
+        // Per-key damped spring press + ambient float.
+        for (const s of keyStates) {
+          const pressed = s.hovered || now < s.pressedUntil;
+          const target = pressed ? s.pressDepth : 0;
+          const force = -s.stiffness * (s.y - target) - s.damping * s.v;
+          s.v += force * dt;
+          s.y += s.v * dt;
+          const float = reduceMotion ? 0 : (s.isCentre ? Math.sin(t * 1.65) * 0.057 : Math.sin(t * 1.35 + s.floatPhase) * 0.022);
+          s.mesh.position.y = s.baseY + s.y + float;
+
+          // Electric-blue illumination while pressed.
+          s.glow += ((pressed ? 1 : 0) - s.glow) * Math.min(1, dt * 12);
+          const emissive = s.mats.restEmissive + s.glow * (s.isCentre ? 0.35 : 0.45);
+          s.mats.body.emissiveIntensity = emissive;
+          s.mats.cap.emissiveIntensity = emissive;
+        }
+        editGlow.intensity = 9 + keyStates[4].glow * 6 + (reduceMotion ? 0 : Math.sin(t * 1.65) * 1.2);
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(frame);
+      }
+
+      function wake() {
+        if (running || !inView || document.hidden) return;
+        running = true;
+        lastFrame = performance.now();
+        requestAnimationFrame(frame);
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+          inView = entries[0].isIntersecting;
+          if (inView) wake();
+        }).observe(document.body);
+      }
+      document.addEventListener('visibilitychange', wake);
+
+      // Redraw legends once the mono font is ready, so textures don't bake a fallback face.
+      const fontsReady = document.fonts && document.fonts.load
+        ? Promise.all([document.fonts.load('800 76px "JetBrains Mono"'), document.fonts.load('600 30px "JetBrains Mono"')]).catch(() => {})
+        : Promise.resolve();
+      fontsReady.then(() => {
+        keyStates.forEach((s) => {
+          const fresh = materialsFor(s.key.theme, s.key);
+          s.mats.cap.map.dispose();
+          s.mats.cap.map = fresh.cap.map;
+          if (fresh.cap.emissiveMap) {
+            if (s.mats.cap.emissiveMap) s.mats.cap.emissiveMap.dispose();
+            s.mats.cap.emissiveMap = fresh.cap.emissiveMap;
+          }
+          s.mats.cap.needsUpdate = true;
+          fresh.body.dispose();
+        });
+        wake();
+      });
+    }
+  </script>
+</body>
+</html>

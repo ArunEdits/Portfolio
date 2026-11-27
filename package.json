@@ -1,0 +1,14 @@
+{
+  "name": "arun-portfolio",
+  "private": true,
+  "description": "Static portfolio site. Run `npm run build:css` after changing Tailwind classes in index.html.",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i src/tailwind.css -o css/site.css --minify",
+    "watch:css": "tailwindcss -c tailwind.config.js -i src/tailwind.css -o css/site.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/container-queries": "^0.1.1",
+    "@tailwindcss/forms": "^0.5.9",
+    "tailwindcss": "^3.4.17"
+  }
+}
