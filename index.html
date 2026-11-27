@@ -318,25 +318,24 @@
     .nd-sheen::after {
       content: '';
       position: absolute;
-      top: -20%;
-      bottom: -20%;
-      left: -60%;
-      width: 52%;
-      background: linear-gradient(105deg, transparent 0%, rgba(203, 233, 253, 0.22) 48%, rgba(255, 255, 255, 0.06) 56%, transparent 100%);
-      transform: translateX(-120%) skewX(-18deg);
+      top: -25%;
+      bottom: -25%;
+      left: -80%;
+      width: 70%;
+      background: linear-gradient(105deg, transparent 0%, rgba(203, 233, 253, 0.04) 30%, rgba(203, 233, 253, 0.12) 50%, rgba(255, 255, 255, 0.03) 70%, transparent 100%);
+      transform: translateX(-110%) skewX(-16deg);
       opacity: 0;
       pointer-events: none;
     }
-    .panoramic-card.is-centre .nd-sheen::after,
     .panoramic-card.is-hovered .nd-sheen::after,
     .gallery-card:hover .nd-sheen::after,
     .gallery-card:focus-visible .nd-sheen::after {
-      animation: ndSheenSweep 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: ndSheenSweep 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes ndSheenSweep {
-      0% { transform: translateX(-110%) skewX(-18deg); opacity: 0; }
-      20% { opacity: 1; }
-      100% { transform: translateX(340%) skewX(-18deg); opacity: 0; }
+      0% { transform: translateX(-110%) skewX(-16deg); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translateX(310%) skewX(-16deg); opacity: 0; }
     }
 
     .nd-reticle {
@@ -403,21 +402,19 @@
       filter: brightness(0.75);
     }
 
-    /* ND5 / M5: Anamorphic Shutter Wipe + Optical Focus-Rack on entry & filter switch */
+    /* ND5 / M5: Smooth Optical Focus-Rack & Dissolve on entry & filter switch */
     @keyframes ndFocusWipe {
       0% {
-        clip-path: inset(0 100% 0 0);
-        filter: blur(6px);
-        opacity: 0.35;
+        filter: blur(4px);
+        opacity: 0;
       }
       100% {
-        clip-path: inset(0 0 0 0);
         filter: blur(0px);
         opacity: 1;
       }
     }
     .nd-filter-reveal {
-      animation: ndFocusWipe 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: ndFocusWipe 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
       animation-delay: var(--stagger, 0ms);
     }
     @media (prefers-reduced-motion: reduce) {
