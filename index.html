@@ -403,12 +403,12 @@
       filter: brightness(0.75);
     }
 
-    /* ND5: Matte-Mask Wipe + Optical Focus-Rack on filter switch */
+    /* ND5 / M5: Anamorphic Shutter Wipe + Optical Focus-Rack on entry & filter switch */
     @keyframes ndFocusWipe {
       0% {
         clip-path: inset(0 100% 0 0);
         filter: blur(6px);
-        opacity: 0.45;
+        opacity: 0.35;
       }
       100% {
         clip-path: inset(0 0 0 0);
@@ -417,7 +417,7 @@
       }
     }
     .nd-filter-reveal {
-      animation: ndFocusWipe 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: ndFocusWipe 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
       animation-delay: var(--stagger, 0ms);
     }
     @media (prefers-reduced-motion: reduce) {
@@ -2440,6 +2440,45 @@
       new IntersectionObserver((entries) => {
         stageInView = entries[0].isIntersecting;
       }, { rootMargin: '120px 0px' }).observe(panoramicStage);
+
+      // M5: Anamorphic wipe + focus-rack reveal on scroll entry into Gallery & Video Reels
+      if (!reducePanoramicMotion) {
+        let galleryRevealed = false;
+        const galleryEl = document.getElementById('gallery');
+        if (galleryEl) {
+          const galleryEntryObs = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting && !galleryRevealed) {
+              galleryRevealed = true;
+              if (galleryViewMode === 'strip') {
+                triggerTrackWipe();
+              } else {
+                galleryGrid.querySelectorAll('.gallery-card').forEach((card, idx) => {
+                  card.classList.remove('nd-filter-reveal');
+                  card.style.setProperty('--stagger', `${Math.min(idx, 8) * 50}ms`);
+                  void card.offsetWidth;
+                  card.classList.add('nd-filter-reveal');
+                });
+              }
+              galleryEntryObs.disconnect();
+            }
+          }, { threshold: 0.16 });
+          galleryEntryObs.observe(galleryEl);
+        }
+
+        const videoWorkEl = document.getElementById('video-work');
+        if (videoWorkEl) {
+          const videoEntryObs = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+              videoWorkEl.querySelectorAll('#youtubeGrid > *, #reelsGrid > *').forEach((card, idx) => {
+                card.style.setProperty('--stagger', `${Math.min(idx, 8) * 45}ms`);
+                card.classList.add('nd-filter-reveal');
+              });
+              videoEntryObs.disconnect();
+            }
+          }, { threshold: 0.14 });
+          videoEntryObs.observe(videoWorkEl);
+        }
+      }
     }
 
     window.addEventListener('resize', () => {
