@@ -1085,26 +1085,28 @@
           </div>
 
           <!-- TAB 1: TRAILERS & REELS (C2 Inline Cinema Stage + Grid) -->
-          <div id="workTabVideos" role="tabpanel" aria-labelledby="tabBtnVideos" class="flex flex-col gap-12">
+          <div id="workTabVideos" role="tabpanel" aria-labelledby="tabBtnVideos" class="flex flex-col gap-10">
             <!-- C2: Featured Inline Cinema Player Stage -->
-            <div id="inlineCinemaStage" class="rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/30">
+            <div id="inlineCinemaStage" class="w-full max-w-2xl mx-auto rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/30">
               <div class="aspect-video w-full relative overflow-hidden bg-abyss-black">
                 <button id="inlineCinemaPosterBtn" type="button" aria-label="Play featured YouTube edit" class="group absolute inset-0 w-full h-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                  <img id="inlineCinemaPosterImg" src="https://i.ytimg.com/vi/MxyMBRS0SOQ/maxresdefault.jpg" alt="Featured YouTube Edit Preview" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
-                  <span class="absolute inset-0 bg-gradient-to-t from-abyss-black/85 via-abyss-black/10 to-transparent" aria-hidden="true"></span>
-                  <span class="relative z-10 inline-flex items-center gap-3 px-5 py-3 rounded-full bg-abyss-black/75 backdrop-blur-md border border-ice-glow/50 text-frost-blue shadow-[0_0_24px_rgba(25,81,252,0.65)] group-hover:scale-110 group-hover:bg-electric-blue/90 transition-transform duration-state-change">
-                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">play_arrow</span>
-                    <span class="font-label text-label-lg">Play Featured Cut</span>
+                  <img id="inlineCinemaPosterImg" src="https://i.ytimg.com/vi/MxyMBRS0SOQ/maxresdefault.jpg" alt="Featured YouTube Edit Preview" class="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
+                  <span class="absolute inset-0 bg-gradient-to-t from-abyss-black/85 via-abyss-black/10 to-transparent pointer-events-none" aria-hidden="true"></span>
+                  <span class="relative z-10 inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-abyss-black/85 backdrop-blur-md border border-ice-glow/50 text-frost-blue shadow-[0_0_24px_rgba(25,81,252,0.5)] group-hover:scale-110 group-hover:bg-electric-blue/90 transition-transform duration-state-change">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v14l11-7-11-7z"/>
+                    </svg>
+                    <span class="font-label text-label-sm">Play Cut</span>
                   </span>
                 </button>
-                <iframe id="inlineCinemaFrame" src="" title="Featured YouTube Edit Player" class="hidden w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+                <iframe id="inlineCinemaFrame" title="Featured YouTube Edit Player" class="hidden absolute inset-0 w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
               </div>
 
               <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/35 bg-abyss-black/75">
                 <div class="flex flex-col gap-1 min-w-0">
                   <div class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-ember-arrow shadow-[0_0_8px_#e8472b] shrink-0" aria-hidden="true"></span>
-                    <h3 id="inlineCinemaTitle" class="font-headline text-title-lg text-on-surface line-clamp-1">The Chaser — Promo Cut (Prime Video)</h3>
+                    <h3 id="inlineCinemaTitle" class="font-headline text-title-md text-on-surface line-clamp-1">The Chaser — Promo Cut (Prime Video)</h3>
                   </div>
                   <p id="inlineCinemaMeta" class="font-label text-label-sm text-ice-glow/85">IOF - Tamil · Published YouTube Edit</p>
                 </div>
@@ -1659,6 +1661,10 @@
       inlineCinemaTitle.textContent = item.title;
       inlineCinemaMeta.textContent = `${item.channel} · Published YouTube Edit`;
       inlineCinemaExtLink.href = item.url;
+      inlineCinemaPosterImg.onerror = () => {
+        inlineCinemaPosterImg.onerror = null;
+        inlineCinemaPosterImg.src = `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`;
+      };
       inlineCinemaPosterImg.src = `https://i.ytimg.com/vi/${item.id}/maxresdefault.jpg`;
       inlineCinemaPosterImg.alt = item.title;
 
@@ -1670,15 +1676,20 @@
       });
 
       if (autoplay) {
+        if (window.location.protocol === 'file:') {
+          inlineCinemaMeta.textContent = `${item.channel} · Previewing via file:// (YouTube blocks embeds without http/https — opening on YouTube)`;
+          window.open(item.url, '_blank', 'noopener,noreferrer');
+          return;
+        }
         inlineCinemaPosterBtn.classList.add('hidden');
         inlineCinemaFrame.classList.remove('hidden');
-        inlineCinemaFrame.src = `https://www.youtube.com/embed/${item.id}?autoplay=1&rel=0`;
+        inlineCinemaFrame.src = `https://www.youtube.com/embed/${item.id}?autoplay=1&rel=0&playsinline=1`;
         const stageRect = inlineCinemaStage.getBoundingClientRect();
         if (stageRect.top < 72 || stageRect.top > window.innerHeight * 0.75) {
           inlineCinemaStage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
       } else {
-        inlineCinemaFrame.src = '';
+        inlineCinemaFrame.removeAttribute('src');
         inlineCinemaFrame.classList.add('hidden');
         inlineCinemaPosterBtn.classList.remove('hidden');
       }
@@ -1699,21 +1710,21 @@
       media.className = 'aspect-video w-full relative overflow-hidden bg-abyss-black';
 
       const img = document.createElement('img');
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`;
+      };
       img.src = `https://i.ytimg.com/vi/${item.id}/maxresdefault.jpg`;
       img.alt = item.title;
       img.decoding = 'async';
-      img.className = 'w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300';
+      img.className = 'absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300';
 
       const overlay = document.createElement('div');
       overlay.className = 'absolute inset-0 bg-gradient-to-t from-abyss-black/85 via-abyss-black/10 to-transparent flex items-center justify-center';
 
       const playPill = document.createElement('span');
       playPill.className = 'w-12 h-12 rounded-full bg-abyss-black/75 border border-ice-glow/50 text-frost-blue flex items-center justify-center shadow-[0_0_24px_rgba(25,81,252,0.65)] group-hover:scale-110 group-hover:bg-electric-blue/90 transition-transform duration-state-change';
-      const playIcon = document.createElement('span');
-      playIcon.className = 'material-symbols-outlined text-[24px]';
-      playIcon.setAttribute('aria-hidden', 'true');
-      playIcon.textContent = 'play_arrow';
-      playPill.appendChild(playIcon);
+      playPill.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>';
       overlay.appendChild(playPill);
       media.append(img, overlay);
 
