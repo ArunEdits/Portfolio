@@ -193,6 +193,21 @@
       transform: translateX(3px);
     }
 
+    /* Hide header (Home button + Contact) when scrolled past landing page */
+    #siteHeader {
+      transition: opacity 360ms cubic-bezier(0.16, 1, 0.3, 1), transform 360ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0s;
+    }
+    #siteHeader.is-past-hero {
+      opacity: 0;
+      transform: translateY(-18px);
+      pointer-events: none;
+      visibility: hidden;
+      transition: opacity 360ms cubic-bezier(0.16, 1, 0.3, 1), transform 360ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 360ms;
+    }
+    #siteHeader.is-past-hero * {
+      pointer-events: none !important;
+    }
+
     /* Hero entrance */
     @keyframes heroFadeUp {
       from {
@@ -325,13 +340,21 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .dust-particle, .marquee-track, .hero-enter {
+      .dust-particle, .marquee-track, .hero-enter, .scroll-cue-chevron {
         animation: none !important;
       }
       .reveal-pending {
         opacity: 1;
         transform: none;
       }
+    }
+
+    @keyframes scrollCuePulse {
+      0%, 100% { transform: translateY(0); opacity: 0.45; }
+      50% { transform: translateY(3px); opacity: 1; }
+    }
+    .scroll-cue-chevron {
+      animation: scrollCuePulse 2s ease-in-out infinite;
     }
   </style>
 </head>
@@ -351,8 +374,8 @@
     <span class="dust-particle absolute top-[86%] left-[68%] w-1 h-1 rounded-full bg-frost-blue/55 shadow-[0_0_8px_#6cb8ff]" style="--dur: 6.8s; --delay: 2.6s;"></span>
   </div>
 
-  <!-- Right-Aligned Bare Navigation Header (collapses into CTA button on scroll) -->
-  <header class="fixed top-5 sm:top-7 inset-x-0 z-50 px-5 sm:px-10 pointer-events-none">
+  <!-- Right-Aligned Bare Navigation Header (hides past landing page) -->
+  <header id="siteHeader" class="fixed top-5 sm:top-7 inset-x-0 z-50 px-5 sm:px-10 pointer-events-none">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
       <a href="#home" class="pointer-events-auto inline-flex items-center gap-2 text-frost-blue font-headline text-title-lg tracking-tight hover:text-ice-glow transition-colors duration-state-change">
         <span class="w-2 h-2 rounded-full bg-electric-blue shadow-[0_0_8px_#3781fc]" aria-hidden="true"></span>
@@ -397,28 +420,42 @@
 
   <main class="relative z-10 min-h-screen">
 
-    <!-- HERO SECTION (E1 2001 Earth-Rise + E2 Compact Editorial Scale + H5 Eyebrow) -->
-    <section id="home" class="relative min-h-screen flex flex-col justify-center px-5 sm:px-10 pt-20 pb-[34vh] overflow-hidden">
-      <div id="heroStage" class="absolute inset-0 flex flex-col justify-center px-5 sm:px-10 pt-16 pb-[32vh]">
+    <!-- HERO SECTION (E1 2001 Earth-Rise + E2 Compact Editorial Scale + E4 Log 01/05 Orbital Sequence + H5 Eyebrow) -->
+    <section id="home" class="relative min-h-screen flex flex-col justify-center px-5 sm:px-10 pt-20 pb-[30vh] overflow-hidden">
+      <div id="heroStage" class="absolute inset-0 flex flex-col justify-center px-5 sm:px-10 pt-16 pb-[28vh]">
         <!-- Live 3D Rotating Earth-Rise & Sun Horizon Canvas (2001-inspired) -->
         <canvas id="heroGlobeCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-0" aria-hidden="true"></canvas>
 
         <!-- Seamless bottom edge melt into #02030a -->
-        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-abyss-black via-abyss-black/80 to-transparent z-[1]" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-abyss-black via-abyss-black/85 to-transparent z-[1]" aria-hidden="true"></div>
 
-        <!-- Left-Rail Minimal Hero Typography (H2 + E2 + H5) -->
+        <!-- Left-Rail Minimal Hero Typography (E4 + H2 + E2 + H5) -->
         <div id="heroContent" class="relative z-10 max-w-7xl mx-auto w-full text-left flex flex-col items-start gap-3 sm:gap-3.5">
+          <!-- E4: Log 01/05 Orbital Thread -->
+          <span class="hero-enter font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/65">
+            Log 01/05 · Orbital
+          </span>
+
           <!-- H5: Compact Single-Line Eyebrow Role Hint -->
-          <p class="hero-enter flex flex-wrap items-center gap-x-2.5 gap-y-1 font-headline text-sm sm:text-base text-frost-blue tracking-wide">
+          <p class="hero-enter hero-enter-delay-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-headline text-sm sm:text-base text-frost-blue tracking-wide">
             <span>Hi, I&#39;m <span class="text-blue-gradient">Arun</span></span>
             <span class="font-label text-[10px] sm:text-[11px] text-on-surface-variant/85 tracking-[0.16em] uppercase">· Video Editor · Designer · Digital Marketing</span>
           </p>
 
           <!-- E2: Sleeker Compact Editorial Headline Scale -->
-          <h1 class="hero-enter hero-enter-delay-1 font-display text-[30px] leading-[1.1] sm:text-[42px] md:text-[50px] tracking-[-1px] text-on-surface max-w-xl text-balance">
+          <h1 class="hero-enter hero-enter-delay-2 font-display text-[30px] leading-[1.1] sm:text-[42px] md:text-[50px] tracking-[-1px] text-on-surface max-w-xl text-balance">
             I Edit <span class="heading-accent text-blue-gradient">Stories.</span><br>I Design <span class="heading-accent text-blue-gradient">Impact.</span>
           </h1>
         </div>
+
+        <!-- Stanza27-inspired Scroll Cue (bottom-right corner) -->
+        <button id="heroScrollCue" type="button" aria-label="Scroll to portfolio sections" class="absolute bottom-5 sm:bottom-7 right-5 sm:right-10 z-10 p-2 text-frost-blue/80 hover:text-frost-blue transition-opacity duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow rounded-full">
+          <svg viewBox="0 0 22 42" width="20" height="38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="10" width="14" height="22" rx="7"></rect>
+            <path d="M11 14v4"></path>
+            <path class="scroll-cue-chevron" d="M7 36 11 40 15 36"></path>
+          </svg>
+        </button>
       </div>
     </section>
 
@@ -520,10 +557,13 @@
       <!-- EXPERIENCE TIMELINE SECTION -->
       <section id="experience" class="reveal-section relative max-w-6xl mx-auto px-5 sm:px-8 py-16 md:py-24">
         <div class="flex flex-col gap-12">
-          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
-            <span>Experience</span>
-            <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
-          </h2>
+          <div class="flex flex-col gap-2">
+            <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/60">Log 02/05 · Flight Time</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
+              <span>Experience</span>
+              <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
+            </h2>
+          </div>
 
           <div class="relative pl-8 sm:pl-12 flex flex-col gap-8">
             <!-- Glowing vertical timeline line -->
@@ -574,6 +614,7 @@
       <!-- WORK / PROJECTS SECTION -->
       <section id="work" class="reveal-section relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
         <div class="flex flex-col gap-4 mb-12">
+          <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/60">Log 03/05 · Selected Cuts</span>
           <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
             <span>Work / Projects</span>
             <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
@@ -739,6 +780,7 @@
         <div class="max-w-6xl mx-auto px-5 sm:px-8 pt-16 border-t border-outline-variant/40">
           <!-- Minimal Centered Top Bar: Filters + Strip/Grid Toggle -->
           <div class="flex flex-col items-center text-center gap-4 mb-6">
+            <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/60">Log 04/05 · Visual Archive</span>
             <h3 class="font-headline text-headline-lg-mobile md:text-headline-md text-on-surface flex items-center gap-2.5">
               <span>Thumbnails, Posters &amp; Banners</span>
               <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
@@ -844,6 +886,7 @@
       <section id="contact" class="reveal-section relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div class="lg:col-span-5 flex flex-col gap-6">
+            <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/60">Log 05/05 · Transmission</span>
             <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
               <span>Contact</span>
               <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
@@ -949,7 +992,9 @@
   </div>
 
   <script>
-    // Right-aligned nav tracking + scroll-collapse into CTA button
+    // Right-aligned nav tracking + hide Home & Contact header past landing page
+    const siteHeader = document.getElementById('siteHeader');
+    const heroSection = document.getElementById('home');
     const siteNav = document.getElementById('siteNav');
     const mobileQuickNav = document.getElementById('mobileQuickNav');
     const navLinks = document.querySelectorAll('.nav-link');
@@ -958,9 +1003,16 @@
       const collapsed = window.scrollY > 40;
       siteNav.classList.toggle('is-collapsed', collapsed);
       if (mobileQuickNav) mobileQuickNav.classList.toggle('is-collapsed', collapsed);
+
+      if (siteHeader && heroSection) {
+        const pastHero = heroSection.getBoundingClientRect().bottom <= window.innerHeight * 0.3;
+        siteHeader.classList.toggle('is-past-hero', pastHero);
+        siteHeader.setAttribute('aria-hidden', pastHero ? 'true' : 'false');
+      }
     };
     syncCollapsedNav();
     window.addEventListener('scroll', syncCollapsedNav, { passive: true });
+    window.addEventListener('resize', syncCollapsedNav, { passive: true });
 
     function setActiveNav(id) {
       navLinks.forEach((link) => {
@@ -1701,6 +1753,7 @@
       const heroSec = document.getElementById('home');
       const heroStage = document.getElementById('heroStage');
       const heroContent = document.getElementById('heroContent');
+      const heroScrollCue = document.getElementById('heroScrollCue');
       const canvas = document.getElementById('heroGlobeCanvas');
       if (!heroSec || !heroStage || !heroContent || !canvas) return;
 
@@ -1714,17 +1767,24 @@
 
       const syncHeroScroll = () => {
         const h = Math.max(420, heroSec.offsetHeight);
-        scrollProgress = Math.max(0, Math.min(1, window.scrollY / (h * 0.78)));
+        scrollProgress = Math.max(0, Math.min(1, window.scrollY / (h * 0.72)));
 
-        // Smoothly hide Hero section as viewer scrolls past #home (without collapsing layout box)
-        const contentAlpha = Math.max(0, 1 - scrollProgress * 1.45);
-        const globeAlpha = Math.max(0, 1 - Math.max(0, (scrollProgress - 0.12) / 0.88));
+        // E4: Continuous title-sequence fade & sink of Earth, Sun, and Hero typography into the Marquee
+        const contentAlpha = Math.pow(Math.max(0, 1 - scrollProgress * 1.45), 1.2);
+        const globeAlpha = Math.pow(Math.max(0, 1 - scrollProgress * 1.12), 1.35);
+        const sinkY = scrollProgress * 92;
+        const sinkScale = 1 - scrollProgress * 0.045;
         heroContent.style.opacity = contentAlpha.toFixed(3);
-        heroContent.style.transform = `translate3d(0, ${(-scrollProgress * 46).toFixed(1)}px, 0)`;
+        heroContent.style.transform = `translate3d(0, ${(-scrollProgress * 36).toFixed(1)}px, 0)`;
         canvas.style.opacity = globeAlpha.toFixed(3);
-        canvas.style.transform = `translate3d(0, ${(scrollProgress * 32).toFixed(1)}px, 0)`;
-        heroStage.style.visibility = scrollProgress >= 0.99 ? 'hidden' : 'visible';
-        heroStage.style.pointerEvents = scrollProgress >= 0.99 ? 'none' : '';
+        canvas.style.transform = `translate3d(0, ${sinkY.toFixed(1)}px, 0) scale(${sinkScale.toFixed(4)})`;
+        if (heroScrollCue) {
+          const cueAlpha = Math.max(0, 1 - scrollProgress * 3.5);
+          heroScrollCue.style.opacity = cueAlpha.toFixed(3);
+          heroScrollCue.style.pointerEvents = cueAlpha < 0.05 ? 'none' : '';
+        }
+        heroStage.style.visibility = globeAlpha <= 0.005 ? 'hidden' : 'visible';
+        heroStage.style.pointerEvents = globeAlpha <= 0.005 ? 'none' : '';
       };
 
       window.addEventListener('scroll', syncHeroScroll, { passive: true });
@@ -1797,13 +1857,13 @@
           float aspect = uRes.x / max(uRes.y, 1.0);
           uv.x *= aspect;
 
-          // Pure centered 2001 symmetry: Sun (head) directly above Earth's curved shoulders (body)
-          float camDist = mix(3.45, 2.88, clamp(aspect - 0.7, 0.0, 1.0));
+          // Pure centered 2001 symmetry: compact Sun (head) directly above smaller Earth horizon (body)
+          float camDist = mix(3.75, 3.25, clamp(aspect - 0.7, 0.0, 1.0));
           vec3 ro = vec3(0.0, 0.0, camDist);
           vec3 rd = normalize(vec3(uv.x, uv.y, -2.20));
 
-          float R = 2.02;
-          vec3 sphereCenter = vec3(0.0, -2.54, -0.35);
+          float R = 1.38;
+          vec3 sphereCenter = vec3(0.0, -1.96, -0.35);
           vec3 oc = ro - sphereCenter;
 
           float b = dot(oc, rd);
@@ -1816,12 +1876,17 @@
           float distFromCenter = length(pClosest - sphereCenter);
           float edgeGap = max(0.0, distFromCenter - R);
 
-          // Dawn of Man vertical spine alignment: Sun Head rises straight up from behind Earth's shoulders
-          vec3 apexPos = sphereCenter + vec3(0.0, R, 0.0);
-          vec3 apexDir = normalize(apexPos - ro);
-          float sunRadius = 0.048;
-          // At uSunrise=0: Sun sits behind Earth (eclipse crown); uSunrise=1: Sun Head rests tangentially atop shoulders
-          vec3 sunDir = normalize(apexDir + vec3(0.0, sunRadius * (-0.35 + uSunrise * 1.42) + uMouse.y * 0.005, 0.0));
+          // Exact visible top horizon limb of Earth (orthogonal up vector in YZ plane) so Sun clears Earth cleanly
+          vec3 toCenter = sphereCenter - ro;
+          float distC = length(toCenter);
+          vec3 centerDir = toCenter / distC;
+          float sinTheta = clamp(R / distC, 0.0, 0.99);
+          float cosTheta = sqrt(1.0 - sinTheta * sinTheta);
+          vec3 upLimb = normalize(vec3(0.0, -centerDir.z, centerDir.y));
+          vec3 limbDir = normalize(cosTheta * centerDir + sinTheta * upLimb);
+          float sunRadius = 0.034;
+          // At uSunrise=0: Sun peeks from behind Earth; uSunrise=1: Sun floats clearly above Earth with visible separation
+          vec3 sunDir = normalize(limbDir + vec3(0.0, sunRadius * (-0.55 + uSunrise * 2.25) + uMouse.y * 0.003, 0.0));
           float sunDist = length(rd - sunDir);
 
           vec3 col = vec3(0.0078, 0.0118, 0.0392); // #02030a abyss black
@@ -1864,7 +1929,7 @@
 
             vec3 silverCloud = vec3(0.86, 0.93, 1.0);
             vec3 rayleighBlue = mix(vec3(0.098, 0.318, 0.988), vec3(0.424, 0.722, 1.0), fresnel);
-            float sunProx = exp(-sunDist * 10.5);
+            float sunProx = exp(-sunDist * 14.0);
             vec3 warmKiss = vec3(1.0, 0.54, 0.28);
 
             vec3 litSurface = mix(earthBase * 1.5, silverCloud, cloudBands * 0.88);
@@ -1876,19 +1941,32 @@
             // Warm solar bloom kissing Earth's shoulders right beneath the centered Sun Head
             col += mix(silverCloud, warmKiss, 0.62) * sunProx * (0.32 + cloudBands * 0.26 + fresnel * 0.45) * upperArc;
           } else {
+            // 0. Subtle crisp starfield in deep space (fades near Sun glare & Earth atmosphere)
+            vec3 starDir = normalize(rd + vec3(uMouse.x * 0.012, uMouse.y * 0.012, 0.0));
+            vec3 starGrid = floor(starDir * 145.0);
+            vec3 starCell = fract(starDir * 145.0) - 0.5;
+            float starSeed = hash(starGrid);
+            float starMask = step(0.988, starSeed);
+            float starDist = length(starCell);
+            float starPin = smoothstep(0.32, 0.02, starDist) * starMask;
+            float twinkle = 0.68 + 0.32 * sin(uRotZ * 18.0 + starSeed * 90.0);
+            float skyClear = smoothstep(0.02, 0.18, edgeGap) * smoothstep(0.06, 0.24, sunDist);
+            vec3 starTint = mix(vec3(0.75, 0.88, 1.0), vec3(1.0, 0.92, 0.84), fract(starSeed * 27.3));
+            col += starTint * starPin * twinkle * skyClear * 0.82;
+
             // 1. Razor-thin Rayleigh blue atmosphere halo hugging Earth's outer shoulders
             vec3 skyDir = normalize(pClosest - sphereCenter);
             float topMask = smoothstep(-0.06, 0.52, skyDir.y);
-            float atmoSharp = exp(-edgeGap * 46.0) * 0.92;
-            float atmoSoft = exp(-edgeGap * 13.0) * 0.36;
+            float atmoSharp = exp(-edgeGap * 54.0) * 0.90;
+            float atmoSoft = exp(-edgeGap * 16.0) * 0.32;
             vec3 blueHalo = mix(vec3(0.098, 0.318, 0.988), vec3(0.55, 0.80, 1.0), clamp(atmoSharp, 0.0, 1.0));
             col += blueHalo * (atmoSharp + atmoSoft) * topMask;
 
             // 2. Centered 2001 Sun Head + symmetrical amber-peach corona
             float sunDisc = smoothstep(sunRadius * 1.06, sunRadius * 0.86, sunDist);
-            float sunCoreGlow = exp(-sunDist * 38.0) * 1.40;
-            float sunMidCorona = exp(-sunDist * 13.0) * 0.72;
-            float sunWideCorona = exp(-sunDist * 4.2) * 0.26;
+            float sunCoreGlow = exp(-sunDist * 56.0) * 1.35;
+            float sunMidCorona = exp(-sunDist * 20.0) * 0.65;
+            float sunWideCorona = exp(-sunDist * 7.0) * 0.22;
 
             vec3 sunWhite = vec3(1.0, 0.99, 0.96);
             vec3 sunGold = vec3(1.0, 0.86, 0.62);
@@ -1902,7 +1980,7 @@
           }
 
           // Subtle bloom glare spilling across the horizon neck where Sun Head meets Earth Body
-          float seamGlare = exp(-sunDist * 15.0) * 0.24;
+          float seamGlare = exp(-sunDist * 22.0) * 0.22;
           col += vec3(1.0, 0.60, 0.34) * seamGlare;
 
           // Fade cleanly at bottom edge into #02030a abyss black
@@ -1987,11 +2065,11 @@
         targetRotY = scrollProgress * 0.95 + idleRoll;
         currentRotY += (targetRotY - currentRotY) * 0.09;
 
-        // Dawn of Man vertical rise: Sun Head rises straight up out of eclipse to rest on Earth's shoulders
+        // Smooth sunrise: Sun rises from behind the horizon and gently sinks with Earth on scroll
         const loadSunrise = reduceMotion ? 1.0 : Math.min(1.0, elapsed / 3.4);
         const easedSunrise = 1.0 - Math.pow(1.0 - loadSunrise, 3.0);
-        const subtleBreath = reduceMotion ? 0 : Math.sin(elapsed * 0.55) * 0.03;
-        const targetSunrise = easedSunrise * 0.98 + subtleBreath + scrollProgress * 0.95;
+        const subtleBreath = reduceMotion ? 0 : Math.sin(elapsed * 0.55) * 0.025;
+        const targetSunrise = Math.max(easedSunrise, 0) * 1.0 + (loadSunrise >= 1.0 ? subtleBreath : 0) - scrollProgress * 0.42;
         currentSunrise += (targetSunrise - currentSunrise) * 0.07;
 
         smoothMouseX += (mouseNx - smoothMouseX) * 0.07;
@@ -2004,6 +2082,18 @@
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       requestAnimationFrame(renderGlobe);
+    })();
+
+    // Hero Scroll Cue action
+    (function initHeroScrollCue() {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const scrollCue = document.getElementById('heroScrollCue');
+      const nextTarget = document.getElementById('innerFlowContainer');
+      if (scrollCue && nextTarget) {
+        scrollCue.addEventListener('click', () => {
+          nextTarget.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+        });
+      }
     })();
   </script>
 </body>
