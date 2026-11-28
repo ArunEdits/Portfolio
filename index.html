@@ -811,29 +811,42 @@
       border-color: rgba(108, 184, 255, 0.75);
       box-shadow: 0 0 14px rgba(55, 129, 252, 0.45);
     }
-    /* ── Inline 35mm Sprocket Showcase (scoped under #sprocketContainer) ── */
+    /* ── Out-of-Box 35mm Sprocket Showcase (B1 + B2 + B5, scoped under #sprocketContainer) ── */
     #sprocketContainer {
       position: relative;
       width: 100%;
-      height: 660px;
+      height: 680px;
       overflow: hidden;
-      border-radius: 12px;
-      background: rgba(3, 25, 91, 0.22);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(108, 184, 255, 0.25);
-      box-shadow: 0 24px 70px rgba(2, 3, 10, 0.78), 0 0 42px rgba(25, 81, 252, 0.16), inset 0 1px 1px rgba(203, 233, 253, 0.14);
     }
     #sprocketContainer .sp-stage {
       position: relative;
       width: 100%;
       height: 100%;
-      background:
-        radial-gradient(circle at 6% 50%, rgba(25, 81, 252, 0.28) 0%, rgba(11, 44, 177, 0.12) 38%, transparent 66%),
-        radial-gradient(circle at 82% 20%, rgba(55, 129, 252, 0.08) 0%, transparent 45%);
+      background: transparent;
       overflow: hidden;
       user-select: none;
       perspective: 1100px;
+    }
+    /* B2: Top & bottom fade mask matching .odyssey-starfield so the 790px wheel melts into #02030a */
+    #sprocketContainer .sp-wheel-atmosphere {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+    }
+    #sprocketContainer .sp-hud-rail {
+      position: static;
+      width: 100%;
+      max-width: 72rem;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 2rem;
+      pointer-events: none;
+    }
+    @media (max-width: 639px) {
+      #sprocketContainer .sp-hud-rail { padding: 0 1.25rem; }
     }
     #sprocketContainer .sp-top-bar {
       position: relative;
@@ -841,7 +854,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 20px 28px 0;
+      padding: 16px 0 0;
+      pointer-events: auto;
     }
     #sprocketContainer .sp-brand-mark {
       display: flex;
@@ -880,7 +894,7 @@
     /* Editorial Panel */
     #sprocketContainer .sp-editorial-panel {
       position: absolute;
-      right: 36px;
+      right: max(2rem, calc(50% - 34rem));
       top: 50%;
       transform: translateY(-50%);
       z-index: 25;
@@ -998,7 +1012,7 @@
     }
     #sprocketContainer .sp-arc-card {
       position: absolute;
-      left: 335px;
+      left: clamp(290px, 27vw, 430px);
       top: 50%;
       width: 274px;
       margin-top: -112px;
@@ -1159,12 +1173,12 @@
     /* Projector Beams */
     #sprocketContainer .sp-beam {
       position: absolute;
-      left: 215px; top: 50%;
+      left: 245px; top: 50%;
       width: 560px; height: 520px;
       transform: translateY(-50%);
       background:
         radial-gradient(ellipse 68% 46% at 12% 50%, rgba(108,184,255,0.24) 0%, rgba(25,81,252,0.14) 38%, transparent 74%),
-        linear-gradient(to right, rgba(55,129,252,0.28) 0%, rgba(55,129,252,0.08) 58%, transparent 100%);
+        linear-gradient(to right, rgba(55,129,252,0.28) 0%, rgba(55,129,252,0.08) 54%, transparent 96%);
       clip-path: polygon(0% 42%, 0% 58%, 100% 96%, 100% 4%);
       filter: blur(8px);
       z-index: 6;
@@ -1172,10 +1186,10 @@
     }
     #sprocketContainer .sp-beam-core {
       position: absolute;
-      left: 215px; top: 50%;
+      left: 245px; top: 50%;
       width: 440px; height: 320px;
       transform: translateY(-50%);
-      background: linear-gradient(to right, rgba(203,233,253,0.24) 0%, rgba(108,184,255,0.06) 58%, transparent 100%);
+      background: linear-gradient(to right, rgba(203,233,253,0.24) 0%, rgba(108,184,255,0.06) 54%, transparent 95%);
       clip-path: polygon(0% 44%, 0% 56%, 100% 88%, 100% 12%);
       filter: blur(10px);
       z-index: 7;
@@ -1196,15 +1210,16 @@
     #sprocketContainer .sp-beam-core.sp-pulsing {
       animation: spBeamPulse 520ms cubic-bezier(0.22,1,0.36,1) forwards;
     }
-    /* 3D Sprocket Reel */
+    /* 3D Sprocket Reel bleeding off left viewport edge */
     #sprocketContainer .sp-reel-wrap {
       position: absolute;
-      left: -555px; top: 50%;
+      left: -525px; top: 50%;
       width: 790px; height: 790px;
       margin-top: -395px;
       z-index: 10;
       perspective: 950px;
       transform-style: preserve-3d;
+      pointer-events: none;
     }
     #sprocketContainer .sp-reel-wheel {
       position: relative;
@@ -1215,6 +1230,7 @@
       cursor: grab;
       touch-action: none;
       outline: none;
+      pointer-events: auto;
     }
     #sprocketContainer .sp-reel-wheel:active { cursor: grabbing; }
     #sprocketContainer .sp-reel-wheel:focus-visible { box-shadow: 0 0 0 2px #6cb8ff; }
@@ -1274,7 +1290,7 @@
     /* Bottom Controls */
     #sprocketContainer .sp-bottom-controls {
       position: absolute;
-      bottom: 20px; left: 24px;
+      bottom: 24px; left: max(2rem, calc(50% - 34rem));
       z-index: 30;
       display: flex;
       align-items: center;
@@ -1310,7 +1326,7 @@
     /* Scroll-hint badge */
     #sprocketContainer .sp-scroll-hint {
       position: absolute;
-      bottom: 20px; right: 36px;
+      bottom: 24px; right: max(2rem, calc(50% - 34rem));
       z-index: 30;
       display: flex;
       align-items: center;
@@ -1327,11 +1343,17 @@
       transition: opacity 400ms ease;
     }
     /* Responsive */
+    @media (max-width: 1120px) {
+      #sprocketContainer .sp-reel-wrap { left: -575px; }
+      #sprocketContainer .sp-beam,
+      #sprocketContainer .sp-beam-core { left: 195px; }
+      #sprocketContainer .sp-arc-card { left: 255px; width: 256px; }
+    }
     @media (max-width: 920px) {
       #sprocketContainer { height: 580px; }
-      #sprocketContainer .sp-reel-wrap { left: -620px; }
+      #sprocketContainer .sp-reel-wrap { left: -610px; }
       #sprocketContainer .sp-beam,
-      #sprocketContainer .sp-beam-core { left: 150px; }
+      #sprocketContainer .sp-beam-core { left: 160px; }
       #sprocketContainer .sp-arc-card {
         left: 220px; width: 244px;
         transform-origin: -420px 50%;
@@ -1347,19 +1369,26 @@
       #sprocketContainer .sp-stage {
         height: auto;
         min-height: 580px;
+      }
+      #sprocketContainer .sp-hud-rail {
+        position: relative;
+        height: auto;
+        min-height: 580px;
+        padding: 0;
         display: flex;
         flex-direction: column;
       }
-      #sprocketContainer .sp-top-bar { padding: 14px 16px 0; }
-      #sprocketContainer .sp-reel-wrap { left: -660px; opacity: 0.28; pointer-events: none; }
+      #sprocketContainer .sp-top-bar { padding: 14px 18px 0; }
+      #sprocketContainer .sp-reel-wrap { left: -660px; opacity: 0.3; pointer-events: none; }
+      #sprocketContainer .sp-reel-wheel { pointer-events: none; }
       #sprocketContainer .sp-beam,
-      #sprocketContainer .sp-beam-core { left: 70px; opacity: 0.4; }
+      #sprocketContainer .sp-beam-core { left: 70px; opacity: 0.42; }
       #sprocketContainer .sp-editorial-panel {
         position: relative;
         top: auto; right: auto;
         transform: none;
         width: 100%;
-        padding: 14px 16px 8px;
+        padding: 14px 18px 8px;
       }
       #sprocketContainer .sp-heading { font-size: 24px; }
       #sprocketContainer .sp-heading br { display: none; }
@@ -1692,131 +1721,14 @@
               </button>
             </div>
           </div>
+        </div>
 
-          <!-- TAB 1: TRAILERS & REELS (Toggled between 35mm Sprocket Showcase & Classic Inline Cinema Stage) -->
-          <div id="workTabVideos" role="tabpanel" aria-labelledby="tabBtnVideos" class="flex flex-col gap-10">
-            <!-- ── Inline 35mm Projector Sprocket Video Showcase ── -->
-            <div id="sprocketContainer" class="hidden">
-              <div class="sp-stage" id="spStage">
-                <!-- Top Bar -->
-                <div class="sp-top-bar">
-                  <div class="sp-brand-mark">
-                    <span class="sp-brand-dot" aria-hidden="true"></span>
-                    <span id="spCutIndicator" class="sp-brand-label">CUT 01 / 05 <span>//</span> 35MM GATE</span>
-                  </div>
-                  <div class="sp-reel-pill">
-                    <span>REEL</span>
-                    <span id="spTopCounter" class="sp-reel-fps">24 FPS · PROMO</span>
-                  </div>
-                </div>
+        <!-- TAB 1: TRAILERS & REELS (Toggled between Full-Bleed 35mm Sprocket & Classic Inline Cinema Stage) -->
+        <div id="workTabVideos" role="tabpanel" aria-labelledby="tabBtnVideos" class="flex flex-col gap-10">
+          <!-- B1 + B2 + B5: Out-of-box full-bleed 35mm Sprocket Showcase mount (populated by js/reel-sprocket.js) -->
+          <div id="sprocketContainer" class="hidden w-full"></div>
 
-                <!-- Right Editorial Panel -->
-                <div class="sp-editorial-panel">
-                  <div class="sp-kicker-row">
-                    <span class="sp-kicker-line" aria-hidden="true"></span>
-                    <span id="spVertIndex" class="sp-kicker">IOF · PRIME VIDEO</span>
-                  </div>
-                  <h3 class="sp-heading">FEATURED<br><span class="heading-accent text-blue-gradient" style="text-transform: none;">Video Reel</span></h3>
-                  <p class="sp-sub">"Spin the 35mm sprocket to switch cuts."</p>
-                  <div class="sp-quote-box">
-                    <span class="sp-quote-bar" aria-hidden="true"></span>
-                    <p id="spActiveQuote" class="sp-quote">"Rhythm-driven theatrical cuts engineered for retention."</p>
-                  </div>
-                  <div class="sp-jump-wrap">
-                    <span class="sp-jump-label">Jump to cut</span>
-                    <div id="spCutDots" class="sp-cut-dots" role="group" aria-label="Jump to video cut"></div>
-                  </div>
-                  <p class="sp-hint">Drag sprocket, scroll page, use ↑↓ arrows, or click any cut</p>
-                </div>
-
-                <!-- Projector Beams -->
-                <div class="sp-beam" id="spBeam" aria-hidden="true"></div>
-                <div class="sp-beam-core" id="spBeamCore" aria-hidden="true"></div>
-
-                <!-- Arc Cards Container -->
-                <div id="spArcContainer" class="sp-arc-container"></div>
-
-                <!-- 3D Sprocket Reel -->
-                <div class="sp-reel-wrap">
-                  <div class="sp-reel-wheel" id="spReelWheel"
-                       role="slider" aria-label="Drag 35mm projector sprocket to switch videos"
-                       aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" tabindex="0">
-                    <div class="sp-drum-depth" aria-hidden="true"></div>
-                    <div class="sp-teeth-ring" aria-hidden="true"></div>
-                    <div class="sp-gate-marker" aria-hidden="true"></div>
-                    <div class="sp-lamp-core" aria-hidden="true"></div>
-                    <div class="sp-rotor" id="spRotor">
-                      <svg viewBox="0 0 800 800" aria-hidden="true">
-                        <defs>
-                          <radialGradient id="spMetal" cx="76%" cy="48%" r="76%">
-                            <stop offset="0%" stop-color="#2c3e73"></stop>
-                            <stop offset="40%" stop-color="#111a36"></stop>
-                            <stop offset="82%" stop-color="#070c1c"></stop>
-                            <stop offset="100%" stop-color="#030612"></stop>
-                          </radialGradient>
-                          <mask id="spCenterHole">
-                            <rect width="800" height="800" fill="white"></rect>
-                            <circle cx="400" cy="400" r="236" fill="black"></circle>
-                          </mask>
-                        </defs>
-                        <circle cx="400" cy="400" r="392" fill="url(#spMetal)" mask="url(#spCenterHole)"></circle>
-                        <circle cx="400" cy="400" r="392" fill="none" stroke="#6cb8ff" stroke-opacity="0.5" stroke-width="3.5"></circle>
-                        <circle cx="400" cy="400" r="348" fill="none" stroke="#3781fc" stroke-opacity="0.32" stroke-width="1.5"></circle>
-                        <circle cx="400" cy="400" r="244" fill="none" stroke="#6cb8ff" stroke-opacity="0.55" stroke-width="3"></circle>
-                        <g transform="rotate(90 400 400)">
-                          <g fill="#02030a" stroke="#6cb8ff" stroke-opacity="0.65" stroke-width="1.5">
-                            <rect x="392" y="24" width="16" height="22" rx="3" transform="rotate(-72 400 400)"></rect>
-                            <rect x="392" y="24" width="16" height="22" rx="3" transform="rotate(-54 400 400)"></rect>
-                            <rect x="392" y="24" width="16" height="22" rx="3" transform="rotate(-36 400 400)"></rect>
-                            <rect x="392" y="24" width="16" height="22" rx="3" transform="rotate(-18 400 400)"></rect>
-                            <rect x="392" y="24" width="16" height="22" rx="3" transform="rotate(0 400 400)"></rect>
-                            <rect x="392" y="24" width="16" height="22" rx="3" transform="rotate(18 400 400)"></rect>
-                            <rect x="392" y="24" width="16" height="22" rx="3" transform="rotate(36 400 400)"></rect>
-                            <rect x="392" y="24" width="16" height="22" rx="3" transform="rotate(54 400 400)"></rect>
-                            <rect x="392" y="24" width="16" height="22" rx="3" transform="rotate(72 400 400)"></rect>
-                          </g>
-                          <g stroke="#9fb3d9" stroke-opacity="0.55" stroke-width="2">
-                            <line x1="400" y1="68" x2="400" y2="82" transform="rotate(-54 400 400)"></line>
-                            <line x1="400" y1="68" x2="400" y2="86" stroke="#6cb8ff" stroke-width="2.5" transform="rotate(-36 400 400)"></line>
-                            <line x1="400" y1="68" x2="400" y2="86" stroke="#6cb8ff" stroke-width="2.5" transform="rotate(-18 400 400)"></line>
-                            <line x1="400" y1="68" x2="400" y2="86" stroke="#6cb8ff" stroke-width="2.5" transform="rotate(0 400 400)"></line>
-                            <line x1="400" y1="68" x2="400" y2="86" stroke="#6cb8ff" stroke-width="2.5" transform="rotate(18 400 400)"></line>
-                            <line x1="400" y1="68" x2="400" y2="86" stroke="#6cb8ff" stroke-width="2.5" transform="rotate(36 400 400)"></line>
-                            <line x1="400" y1="68" x2="400" y2="82" transform="rotate(54 400 400)"></line>
-                          </g>
-                          <g font-family="JetBrains Mono, monospace" font-weight="700" text-anchor="middle">
-                            <text x="400" y="108" fill="#9fb3d9" font-size="15" transform="rotate(-36 400 400)">5219</text>
-                            <text x="400" y="108" fill="#cbe9fd" font-size="16" transform="rotate(-18 400 400)">35MM</text>
-                            <text x="400" y="108" fill="#6cb8ff" font-size="18" transform="rotate(0 400 400)">GATE</text>
-                            <text x="400" y="108" fill="#cbe9fd" font-size="16" transform="rotate(18 400 400)">24FPS</text>
-                            <text x="400" y="108" fill="#9fb3d9" font-size="15" transform="rotate(36 400 400)">SYNC</text>
-                          </g>
-                          <g stroke="#3781fc" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round">
-                            <line x1="400" y1="156" x2="400" y2="244" transform="rotate(-36 400 400)"></line>
-                            <line x1="400" y1="156" x2="400" y2="244" transform="rotate(0 400 400)"></line>
-                            <line x1="400" y1="156" x2="400" y2="244" transform="rotate(36 400 400)"></line>
-                          </g>
-                        </g>
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Bottom Controls -->
-                <div class="sp-bottom-controls">
-                  <button id="spPrevBtn" type="button" aria-label="Previous video" class="sp-step-btn">↑</button>
-                  <span class="sp-film-pill">35MM · 24FPS</span>
-                  <button id="spNextBtn" type="button" aria-label="Next video" class="sp-step-btn">↓</button>
-                </div>
-
-                <!-- Scroll wheel hint badge -->
-                <div class="sp-scroll-hint" aria-hidden="true">
-                  <svg width="12" height="18" viewBox="0 0 12 18" fill="none"><rect x="1" y="1" width="10" height="16" rx="5" stroke="currentColor" stroke-width="1.2"/><line x1="6" y1="4" x2="6" y2="7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
-                  Scroll to switch cut
-                </div>
-              </div>
-            </div>
-
+          <div class="max-w-6xl mx-auto px-5 sm:px-8 w-full flex flex-col gap-10">
             <!-- C2: Featured Inline Cinema Player Stage (Classic mode) -->
             <div id="inlineCinemaStage" class="w-full max-w-2xl mx-auto rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/30">
               <div class="aspect-video w-full relative overflow-hidden bg-abyss-black">
@@ -1880,9 +1792,11 @@
               <div id="reelsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
             </div>
           </div>
+        </div>
 
-          <!-- TAB 3: OTT & COMMERCIAL (No text-only popup modals) -->
-          <div id="workTabServices" role="tabpanel" aria-labelledby="tabBtnServices" class="hidden">
+        <!-- TAB 3: OTT & COMMERCIAL (No text-only popup modals) -->
+        <div id="workTabServices" role="tabpanel" aria-labelledby="tabBtnServices" class="hidden">
+          <div class="max-w-6xl mx-auto px-5 sm:px-8">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7 items-stretch">
               <article class="h-full rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/25 shadow-[0_18px_48px_rgba(2,3,10,0.8),inset_0_1px_1px_rgba(203,233,253,0.22)] hover:border-ice-glow/65 hover:shadow-[0_24px_60px_rgba(25,81,252,0.32),inset_0_1px_1px_rgba(203,233,253,0.4)] transition-[border-color,box-shadow] duration-state-change flex flex-col">
                 <div class="aspect-video w-full relative overflow-hidden bg-abyss-black">
@@ -2117,6 +2031,7 @@
     </div>
   </div>
 
+  <script src="js/reel-sprocket.js"></script>
   <script>
     // Header: collapse nav links on scroll, hide on scroll-down / reveal on scroll-up,
     // and morph Home + Contact into glass pills whenever they sit over page content.
@@ -2424,7 +2339,7 @@
       },
     ];
 
-    // ── Inline 35mm Sprocket Showcase ──────────────────────────────────────
+    // ── Out-of-Box 35mm Sprocket Showcase (js/reel-sprocket.js — B1 + B2 + B5) ──
     // Flip USE_SPROCKET_REEL true ↔ false, or override via ?reel=classic / ?reel=sprocket
     const USE_SPROCKET_REEL = true;
     const reelModeParam = new URLSearchParams(window.location.search).get('reel');
@@ -2432,326 +2347,26 @@
       ? false
       : (reelModeParam === 'sprocket' ? true : USE_SPROCKET_REEL);
 
-    const sprocketContainer = document.getElementById('sprocketContainer');
-    const classicStageEl    = document.getElementById('inlineCinemaStage');
+    const sprocketContainer  = document.getElementById('sprocketContainer');
+    const classicStageEl     = document.getElementById('inlineCinemaStage');
     const classicGridSection = document.getElementById('youtubeCardsSection');
 
     if (sprocketContainer) {
       sprocketContainer.classList.toggle('hidden', !isSprocketReelActive);
-      if (classicStageEl)    classicStageEl.classList.toggle('hidden', isSprocketReelActive);
+      if (classicStageEl)     classicStageEl.classList.toggle('hidden', isSprocketReelActive);
       if (classicGridSection) classicGridSection.classList.toggle('hidden', isSprocketReelActive);
     }
 
-    // ── Sprocket showcase IIFE (spring-physics + passive scroll wheel) ──────
-    if (isSprocketReelActive && sprocketContainer) {
-      (() => {
-        const spStories = youtubeWorks;
-        const spCount   = spStories.length;
-
-        const spArcContainer = document.getElementById('spArcContainer');
-        const spCutIndicator = document.getElementById('spCutIndicator');
-        const spActiveQuote  = document.getElementById('spActiveQuote');
-        const spVertIndex    = document.getElementById('spVertIndex');
-        const spTopCounter   = document.getElementById('spTopCounter');
-        const spReelWheel    = document.getElementById('spReelWheel');
-        const spRotor        = document.getElementById('spRotor');
-        const spPrevBtn      = document.getElementById('spPrevBtn');
-        const spNextBtn      = document.getElementById('spNextBtn');
-        const spBeamEl       = document.getElementById('spBeam');
-        const spBeamCoreEl   = document.getElementById('spBeamCore');
-        const spMobileMq     = window.matchMedia('(max-width: 739px)');
-        const spReducedMq    = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-        const SP_SPRING_K = 150;
-        const SP_SPRING_C = 22;
-        const DEG_PER_CUT = 24;
-
-        let spActiveIdx    = -1;
-        let spOrbitPos     = 0;
-        let spOrbitTarget  = 0;
-        let spOrbitVel     = 0;
-        let spRotorAngle   = 0;
-        let spRotorTarget  = 0;
-        let spRotorVel     = 0;
-        let spDragging     = false;
-        let spDragStartY   = 0;
-        let spDragLastPos  = 0;
-        let spDragLastTs   = 0;
-        let spDragVel      = 0;
-        let spWheelTimer   = null;
-        let spInView       = false;
-        let spLastTs       = 0;
-        let spAnimRunning  = false;
-
-        function wrapCutIndex(i) {
-          return ((i % spCount) + spCount) % spCount;
-        }
-
-        function spTriggerBeamPulse() {
-          [spBeamEl, spBeamCoreEl].forEach((node) => {
-            if (!node) return;
-            node.classList.remove('sp-pulsing');
-            void node.offsetWidth;
-            node.classList.add('sp-pulsing');
-          });
-        }
-
-        const spCardEls = spStories.map((item, idx) => {
-          const el = document.createElement('button');
-          el.type = 'button';
-          el.className = 'sp-arc-card';
-          el.setAttribute('aria-label', `${item.title} (${item.role}) — select or play`);
-          el.style.cssText = 'background:transparent;border:0;padding:0;text-align:left;';
-          const thumbSrc    = `https://i.ytimg.com/vi/${item.id}/maxresdefault.jpg`;
-          const fallbackSrc = `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`;
-          el.innerHTML = `
-            <div class="sp-arc-card-inner">
-              <div class="sp-thumb-box">
-                <img src="${thumbSrc}" alt="${item.title}" class="sp-thumb-img" draggable="false">
-                <div class="sp-scrim"></div>
-                <div class="sp-preview-hud">
-                  <span class="sp-eq-wrap"><span class="sp-eq-bar"></span><span class="sp-eq-bar"></span><span class="sp-eq-bar"></span></span>
-                  <span class="sp-hud-label">PREVIEW</span>
-                </div>
-                <span class="sp-ratio-tag">16:9</span>
-              </div>
-              <div class="sp-card-meta">
-                <div class="sp-card-rule"></div>
-                <div class="sp-card-footer">
-                  <div class="sp-card-text">
-                    <div class="sp-card-title">${item.title}</div>
-                    <div class="sp-card-role">${item.role}</div>
-                  </div>
-                  <span class="sp-play-pill">
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-                    <span>Play</span>
-                  </span>
-                </div>
-              </div>
-            </div>`;
-          const img = el.querySelector('img');
-          img.addEventListener('error', () => { if (img.src !== fallbackSrc) img.src = fallbackSrc; }, { once: true });
-          el.addEventListener('click', () => {
-            if (idx === spActiveIdx) {
-              openVideoModal(item.title, `${item.role} · ${item.desc}`, item.id, item.url, el);
-            } else {
-              spGoToIndex(idx);
-            }
-          });
-          spArcContainer.appendChild(el);
-          return el;
-        });
-
-        const spCutDots = document.getElementById('spCutDots');
-        const spDotEls = spStories.map((item, idx) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = item.shortName || item.title;
-          btn.className = 'sp-cut-btn';
-          btn.setAttribute('aria-label', `Jump to ${item.title}`);
-          btn.addEventListener('click', () => spGoToIndex(idx));
-          spCutDots.appendChild(btn);
-          return btn;
-        });
-
-        function spUpdateMeta(idx, withPulse) {
-          if (idx === spActiveIdx) return;
-          const hadActive = spActiveIdx >= 0;
-          spActiveIdx = idx;
-          const item = spStories[idx];
-          if (spCutIndicator) {
-            spCutIndicator.innerHTML = `CUT 0${idx + 1} / 0${spCount} <span>//</span> 35MM GATE`;
-          }
-          spActiveQuote.textContent = item.quote;
-          spVertIndex.textContent = item.role.toUpperCase();
-          spTopCounter.textContent = item.meta;
-          spReelWheel.setAttribute('aria-valuenow', String(idx + 1));
-          spDotEls.forEach((btn, dotIdx) => btn.classList.toggle('sp-is-current', dotIdx === idx));
-          if (hadActive && withPulse) spTriggerBeamPulse();
-        }
-
-        function spLayoutAt(pos) {
-          const isMobile = spMobileMq.matches;
-          spCardEls.forEach((el, idx) => {
-            let offset = (((idx - pos) % spCount) + spCount) % spCount;
-            if (offset > spCount / 2) offset -= spCount;
-            const abs = Math.abs(offset);
-            if (isMobile) {
-              const tx = offset * 108;
-              const scale = 1 - Math.min(1, abs) * 0.18;
-              const opacity = Math.max(0, 1 - abs * 0.65);
-              el.style.transform = `translate3d(${tx.toFixed(2)}%, 0, 0) scale(${scale.toFixed(4)})`;
-              el.style.opacity = opacity.toFixed(3);
-              el.style.filter = 'none';
-              el.style.pointerEvents = abs <= 1.2 ? 'auto' : 'none';
-              el.style.zIndex = String(20 - Math.round(abs));
-              el.classList.toggle('sp-is-active', abs < 0.4);
-              return;
-            }
-            const angle   = offset * 21;
-            const scale   = abs <= 1 ? (1 - abs * 0.15) : Math.max(0.7, 0.85 - (abs - 1) * 0.13);
-            const zPush   = abs <= 1 ? (45 - abs * 55) : (-10 - (abs - 1) * 45);
-            const rotX    = offset * 8;
-            const opacity = abs <= 1 ? (1 - abs * 0.35) : Math.max(0.28, 0.65 - (abs - 1) * 0.33);
-            const blurPx  = abs < 0.25 ? 0 : Math.min(0.9, abs * 0.38);
-
-            el.style.transform = `rotate(${angle.toFixed(2)}deg) translateZ(${zPush.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
-            el.style.opacity = opacity.toFixed(3);
-            el.style.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
-            el.style.pointerEvents = 'auto';
-            el.style.zIndex = String(20 - Math.round(abs));
-            el.classList.toggle('sp-is-active', abs < 0.4);
-          });
-          spRotor.style.transform = `translateZ(0px) rotate(${spRotorAngle.toFixed(2)}deg)`;
-        }
-
-        function spStartLoop() {
-          if (spAnimRunning) return;
-          spAnimRunning = true;
-          spLastTs = 0;
-          requestAnimationFrame(spTick);
-        }
-
-        function spTick(ts) {
-          if (!spAnimRunning) return;
-          const dt = spLastTs ? Math.min((ts - spLastTs) / 1000, 0.04) : 0.016;
-          spLastTs = ts;
-
-          if (!spDragging) {
-            if (spReducedMq.matches) {
-              spOrbitPos = spOrbitTarget;
-              spOrbitVel = 0;
-              spRotorAngle = spRotorTarget;
-              spRotorVel = 0;
-            } else {
-              const orbitAccel = SP_SPRING_K * (spOrbitTarget - spOrbitPos) - SP_SPRING_C * spOrbitVel;
-              spOrbitVel += orbitAccel * dt;
-              spOrbitPos += spOrbitVel * dt;
-
-              const rotorAccel = SP_SPRING_K * (spRotorTarget - spRotorAngle) - SP_SPRING_C * spRotorVel;
-              spRotorVel += rotorAccel * dt;
-              spRotorAngle += spRotorVel * dt;
-            }
-          }
-
-          spUpdateMeta(wrapCutIndex(Math.round(spOrbitPos)), true);
-          spLayoutAt(spOrbitPos);
-
-          const settled = !spDragging
-            && Math.abs(spOrbitTarget - spOrbitPos) < 0.0008
-            && Math.abs(spOrbitVel) < 0.002
-            && Math.abs(spRotorTarget - spRotorAngle) < 0.02
-            && Math.abs(spRotorVel) < 0.05;
-
-          if (settled) {
-            spOrbitPos = spOrbitTarget;
-            spOrbitVel = 0;
-            spRotorAngle = spRotorTarget;
-            spRotorVel = 0;
-            spLayoutAt(spOrbitPos);
-            spAnimRunning = false;
-            return;
-          }
-          requestAnimationFrame(spTick);
-        }
-
-        function spStep(direction) {
-          clearTimeout(spWheelTimer);
-          spOrbitTarget = Math.round(spOrbitTarget) + direction;
-          spRotorTarget = spOrbitTarget * DEG_PER_CUT;
-          spStartLoop();
-        }
-
-        function spGoToIndex(targetIdx) {
-          clearTimeout(spWheelTimer);
-          const curMod = wrapCutIndex(Math.round(spOrbitTarget));
-          let diff = targetIdx - curMod;
-          if (diff > spCount / 2) diff -= spCount;
-          if (diff < -spCount / 2) diff += spCount;
-          spOrbitTarget = Math.round(spOrbitTarget) + diff;
-          spRotorTarget = spOrbitTarget * DEG_PER_CUT;
-          spStartLoop();
-        }
-
-        spPrevBtn.addEventListener('click', () => spStep(-1));
-        spNextBtn.addEventListener('click', () => spStep(1));
-
-        // Drag 3D sprocket with inertia
-        spReelWheel.addEventListener('pointerdown', (e) => {
-          clearTimeout(spWheelTimer);
-          spDragging = true;
-          spDragStartY = e.clientY;
-          spDragLastPos = spOrbitPos;
-          spDragLastTs = performance.now();
-          spDragVel = 0;
-          spReelWheel.setPointerCapture(e.pointerId);
-          spStartLoop();
-        });
-        spReelWheel.addEventListener('pointermove', (e) => {
-          if (!spDragging) return;
-          const dy = e.clientY - spDragStartY;
-          spDragStartY = e.clientY;
-          spOrbitPos += dy / 120;
-          spOrbitTarget = spOrbitPos;
-          spRotorAngle = spOrbitPos * DEG_PER_CUT;
-          spRotorTarget = spRotorAngle;
-          const now = performance.now();
-          const dt = (now - spDragLastTs) / 1000;
-          if (dt > 0.004) {
-            spDragVel = spDragVel * 0.55 + ((spOrbitPos - spDragLastPos) / dt) * 0.45;
-            spDragLastPos = spOrbitPos;
-            spDragLastTs = now;
-          }
-        });
-        const spEndDrag = () => {
-          if (!spDragging) return;
-          spDragging = false;
-          spOrbitVel = Math.max(-7, Math.min(7, spDragVel));
-          spRotorVel = spOrbitVel * DEG_PER_CUT;
-          spOrbitTarget = Math.round(spOrbitPos + spOrbitVel * 0.14);
-          spRotorTarget = spOrbitTarget * DEG_PER_CUT;
-          spStartLoop();
-        };
-        spReelWheel.addEventListener('pointerup', spEndDrag);
-        spReelWheel.addEventListener('pointercancel', spEndDrag);
-
-        // Keyboard control
-        spReelWheel.addEventListener('keydown', (e) => {
-          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); spStep(1); }
-          if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   { e.preventDefault(); spStep(-1); }
-        });
-
-        // ── Passive scroll-wheel fluid control (no hijack) ────────────────
-        new IntersectionObserver((entries) => {
-          spInView = entries[0].isIntersecting;
-        }, { threshold: 0.12 }).observe(sprocketContainer);
-
-        let spWheelStart = 0;
-        window.addEventListener('wheel', (e) => {
-          if (!spInView || activeWorkTab !== 'videos' || spReducedMq.matches) return;
-          if (!modal.classList.contains('hidden')) return;
-          if (!spWheelTimer) spWheelStart = Math.round(spOrbitTarget);
-          const raw = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-          const clamped = Math.max(-140, Math.min(140, raw));
-          spOrbitTarget += clamped * 0.006;
-          spRotorTarget = spOrbitTarget * DEG_PER_CUT;
-          spStartLoop();
-          clearTimeout(spWheelTimer);
-          spWheelTimer = setTimeout(() => {
-            spWheelTimer = null;
-            const drift = spOrbitTarget - spWheelStart;
-            spOrbitTarget = Math.abs(drift) >= 0.25 && Math.abs(drift) < 0.5
-              ? spWheelStart + Math.sign(drift)
-              : Math.round(spOrbitTarget);
-            spRotorTarget = spOrbitTarget * DEG_PER_CUT;
-            spStartLoop();
-          }, 220);
-        }, { passive: true }); // MUST stay passive — never call e.preventDefault()
-
-        spMobileMq.addEventListener('change', () => spLayoutAt(spOrbitPos));
-        spUpdateMeta(0, false);
-        spLayoutAt(0);
-      })();
+    if (isSprocketReelActive && sprocketContainer && typeof window.initSprocketReel === 'function') {
+      window.initSprocketReel({
+        container: sprocketContainer,
+        stories: youtubeWorks,
+        getActiveWorkTab: () => activeWorkTab,
+        isModalOpen: () => !modal.classList.contains('hidden'),
+        onPlayCut: (item, triggerEl) => {
+          openVideoModal(item.title, `${item.role} · ${item.desc}`, item.id, item.url, triggerEl);
+        },
+      });
     }
 
     const reelWorks = [
