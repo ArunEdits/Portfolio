@@ -114,7 +114,7 @@
               <span class="sp-jump-label">Jump to cut</span>
               <div id="spCutDots" class="sp-cut-dots" role="group" aria-label="Jump to video cut"></div>
             </div>
-            <p class="sp-hint">Drag sprocket, scroll page, use ↑↓ arrows, or click any cut</p>
+            <p class="sp-hint">Hover wheel or cuts &amp; scroll · Drag sprocket · Click any cut</p>
           </div>
 
           <div id="spArcContainer" class="sp-arc-container"></div>
@@ -127,13 +127,14 @@
 
           <div class="sp-scroll-hint" aria-hidden="true">
             <svg width="12" height="18" viewBox="0 0 12 18" fill="none"><rect x="1" y="1" width="10" height="16" rx="5" stroke="currentColor" stroke-width="1.2"/><line x1="6" y1="4" x2="6" y2="7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
-            Scroll to switch cut
+            Scroll over wheel or cuts
           </div>
         </div>
       </div>
     `;
 
     const spCount = stories.length;
+    const spStage        = container.querySelector('#spStage');
     const spArcContainer = container.querySelector('#spArcContainer');
     const spCutIndicator = container.querySelector('#spCutIndicator');
     const spActiveQuote  = container.querySelector('#spActiveQuote');
@@ -146,33 +147,37 @@
     const spBeamEl       = container.querySelector('#spBeam');
     const spBeamCoreEl   = container.querySelector('#spBeamCore');
     const spCutDots      = container.querySelector('#spCutDots');
-    const spMobileMq     = window.matchMedia('(max-width: 739px)');
+    const spMobileMq     = window.matchMedia('(max-width: 767px)');
     const spReducedMq    = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const SP_SPRING_K = 150;
     const SP_SPRING_C = 22;
     const DEG_PER_CUT = 24;
 
-    let spActiveIdx   = -1;
-    let spOrbitPos    = 0;
-    let spOrbitTarget = 0;
-    let spOrbitVel    = 0;
-    let spRotorAngle  = 0;
-    let spRotorTarget = 0;
-    let spRotorVel    = 0;
-    let spDragging    = false;
-    let spDragStartY  = 0;
-    let spDragLastPos = 0;
-    let spDragLastTs  = 0;
-    let spDragVel     = 0;
-    let spWheelTimer  = null;
-    let spWheelStart  = 0;
-    let spInView      = false;
-    let spLastTs      = 0;
-    let spAnimRunning = false;
+    let spActiveIdx    = -1;
+    let spOrbitPos     = 0;
+    let spOrbitTarget  = 0;
+    let spOrbitVel     = 0;
+    let spRotorAngle   = 0;
+    let spRotorTarget  = 0;
+    let spRotorVel     = 0;
+    let spDragging     = false;
+    let spDragStartY   = 0;
+    let spDragLastPos  = 0;
+    let spDragLastTs   = 0;
+    let spDragVel      = 0;
+    let spWheelTimer   = null;
+    let spWheelStart   = 0;
+    let spLastTs       = 0;
+    let spAnimRunning  = false;
+    let spMobileScrollTick = false;
 
     function wrapCutIndex(i) {
       return ((i % spCount) + spCount) % spCount;
+    }
+
+    function clampCutPos(v) {
+      return Math.max(0, Math.min(spCount - 1, v));
     }
 
     function spTriggerBeamPulse() {
@@ -222,7 +227,8 @@
         if (img.src !== fallbackSrc) img.src = fallbackSrc;
       }, { once: true });
       el.addEventListener('click', () => {
-        if (idx === spActiveIdx) {
+        if (spMobileMq.matches || idx === spActiveIdx) {
+          spUpdateMeta(idx, false);
           onPlayCut(item, el);
         } else {
           spGoToIndex(idx);
@@ -262,26 +268,25 @@
     function spLayoutAt(pos) {
       const isMobile = spMobileMq.matches;
       spCardEls.forEach((el, idx) => {
+        if (isMobile) {
+          // P4: horizontal swipe strip on phones (< 768px) — reset desktop 3D transforms
+          el.style.transform = '';
+          el.style.opacity = '';
+          el.style.filter = '';
+          el.style.pointerEvents = 'auto';
+          el.style.zIndex = '';
+          el.classList.toggle('sp-is-active', idx === spActiveIdx);
+          return;
+        }
         let offset = (((idx - pos) % spCount) + spCount) % spCount;
         if (offset > spCount / 2) offset -= spCount;
         const abs = Math.abs(offset);
-        if (isMobile) {
-          const tx = offset * 108;
-          const scale = 1 - Math.min(1, abs) * 0.18;
-          const opacity = Math.max(0, 1 - abs * 0.65);
-          el.style.transform = `translate3d(${tx.toFixed(2)}%, 0, 0) scale(${scale.toFixed(4)})`;
-          el.style.opacity = opacity.toFixed(3);
-          el.style.filter = 'none';
-          el.style.pointerEvents = abs <= 1.2 ? 'auto' : 'none';
-          el.style.zIndex = String(20 - Math.round(abs));
-          el.classList.toggle('sp-is-active', abs < 0.4);
-          return;
-        }
-        const angle   = offset * 21;
-        const scale   = abs <= 1 ? (1 - abs * 0.15) : Math.max(0.7, 0.85 - (abs - 1) * 0.13);
+        // F3: tightened arc (16.5deg) + tapered outer opacity so ±2 cards fade softly before any edge
+        const angle   = offset * 16.5;
+        const scale   = abs <= 1 ? (1 - abs * 0.15) : Math.max(0.7, 0.85 - (abs - 1) * 0.15);
         const zPush   = abs <= 1 ? (45 - abs * 55) : (-10 - (abs - 1) * 45);
-        const rotX    = offset * 8;
-        const opacity = abs <= 1 ? (1 - abs * 0.35) : Math.max(0.28, 0.65 - (abs - 1) * 0.33);
+        const rotX    = offset * 7;
+        const opacity = abs <= 1 ? (1 - abs * 0.38) : Math.max(0.18, 0.62 - (abs - 1) * 0.42);
         const blurPx  = abs < 0.25 ? 0 : Math.min(0.9, abs * 0.38);
 
         el.style.transform = `rotate(${angle.toFixed(2)}deg) translateZ(${zPush.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
@@ -292,6 +297,15 @@
         el.classList.toggle('sp-is-active', abs < 0.4);
       });
       spRotor.style.transform = `translateZ(0px) rotate(${spRotorAngle.toFixed(2)}deg)`;
+    }
+
+    function spScrollMobileTo(targetIdx) {
+      const card = spCardEls[targetIdx];
+      if (!card) return;
+      const targetLeft = card.offsetLeft - (spArcContainer.clientWidth - card.clientWidth) / 2;
+      spArcContainer.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+      spUpdateMeta(targetIdx, false);
+      spCardEls.forEach((el, idx) => el.classList.toggle('sp-is-active', idx === targetIdx));
     }
 
     function spStartLoop() {
@@ -345,21 +359,25 @@
     }
 
     function spStep(direction) {
+      if (spMobileMq.matches) {
+        spScrollMobileTo(wrapCutIndex(spActiveIdx + direction));
+        return;
+      }
       clearTimeout(spWheelTimer);
       spWheelTimer = null;
-      spOrbitTarget = Math.round(spOrbitTarget) + direction;
+      spOrbitTarget = wrapCutIndex(Math.round(spOrbitTarget) + direction);
       spRotorTarget = spOrbitTarget * DEG_PER_CUT;
       spStartLoop();
     }
 
     function spGoToIndex(targetIdx) {
+      if (spMobileMq.matches) {
+        spScrollMobileTo(wrapCutIndex(targetIdx));
+        return;
+      }
       clearTimeout(spWheelTimer);
       spWheelTimer = null;
-      const curMod = wrapCutIndex(Math.round(spOrbitTarget));
-      let diff = targetIdx - curMod;
-      if (diff > spCount / 2) diff -= spCount;
-      if (diff < -spCount / 2) diff += spCount;
-      spOrbitTarget = Math.round(spOrbitTarget) + diff;
+      spOrbitTarget = clampCutPos(targetIdx);
       spRotorTarget = spOrbitTarget * DEG_PER_CUT;
       spStartLoop();
     }
@@ -369,6 +387,7 @@
 
     // Drag 3D sprocket with inertia
     spReelWheel.addEventListener('pointerdown', (e) => {
+      if (spMobileMq.matches) return;
       clearTimeout(spWheelTimer);
       spWheelTimer = null;
       spDragging = true;
@@ -383,7 +402,7 @@
       if (!spDragging) return;
       const dy = e.clientY - spDragStartY;
       spDragStartY = e.clientY;
-      spOrbitPos += dy / 120;
+      spOrbitPos = clampCutPos(spOrbitPos + dy / 120);
       spOrbitTarget = spOrbitPos;
       spRotorAngle = spOrbitPos * DEG_PER_CUT;
       spRotorTarget = spRotorAngle;
@@ -400,7 +419,7 @@
       spDragging = false;
       spOrbitVel = Math.max(-7, Math.min(7, spDragVel));
       spRotorVel = spOrbitVel * DEG_PER_CUT;
-      spOrbitTarget = Math.round(spOrbitPos + spOrbitVel * 0.14);
+      spOrbitTarget = clampCutPos(Math.round(spOrbitPos + spOrbitVel * 0.14));
       spRotorTarget = spOrbitTarget * DEG_PER_CUT;
       spStartLoop();
     };
@@ -413,37 +432,68 @@
       if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   { e.preventDefault(); spStep(-1); }
     });
 
-    // Passive scroll-wheel fluid control (never hijacks page scroll)
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver((entries) => {
-        spInView = entries[0].isIntersecting;
-      }, { threshold: 0.12 }).observe(container);
-    } else {
-      spInView = true;
-    }
+    // Mobile horizontal swipe strip sync (< 768px)
+    spArcContainer.addEventListener('scroll', () => {
+      if (!spMobileMq.matches || spMobileScrollTick) return;
+      spMobileScrollTick = true;
+      requestAnimationFrame(() => {
+        spMobileScrollTick = false;
+        const center = spArcContainer.scrollLeft + spArcContainer.clientWidth / 2;
+        let closestIdx = spActiveIdx;
+        let minDist = Infinity;
+        spCardEls.forEach((el, idx) => {
+          const cardCenter = el.offsetLeft + el.clientWidth / 2;
+          const d = Math.abs(cardCenter - center);
+          if (d < minDist) {
+            minDist = d;
+            closestIdx = idx;
+          }
+        });
+        if (closestIdx >= 0 && closestIdx !== spActiveIdx) {
+          spUpdateMeta(closestIdx, false);
+          spCardEls.forEach((el, idx) => el.classList.toggle('sp-is-active', idx === closestIdx));
+        }
+      });
+    }, { passive: true });
 
-    window.addEventListener('wheel', (e) => {
-      if (!spInView || getActiveWorkTab() !== 'videos' || spReducedMq.matches) return;
-      if (isModalOpen()) return;
-      if (!spWheelTimer) spWheelStart = Math.round(spOrbitTarget);
+    // F2: Rotate ONLY when cursor is over 35mm wheel or video tiles, and release at Cut 01 / Cut 05 bounds
+    spStage.addEventListener('wheel', (e) => {
+      if (spMobileMq.matches || spReducedMq.matches || isModalOpen()) return;
+      const onWheelOrTiles = Boolean(e.target.closest('#spReelWheel, .sp-arc-card'));
+      if (!onWheelOrTiles) return;
+
       const raw = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (raw < 0 && spOrbitTarget <= 0.02) return;
+      if (raw > 0 && spOrbitTarget >= spCount - 1 - 0.02) return;
+
+      e.preventDefault();
+      if (!spWheelTimer) spWheelStart = Math.round(spOrbitTarget);
       const clamped = Math.max(-140, Math.min(140, raw));
-      spOrbitTarget += clamped * 0.006;
+      spOrbitTarget = clampCutPos(spOrbitTarget + clamped * 0.006);
       spRotorTarget = spOrbitTarget * DEG_PER_CUT;
       spStartLoop();
+
       clearTimeout(spWheelTimer);
       spWheelTimer = setTimeout(() => {
         spWheelTimer = null;
         const drift = spOrbitTarget - spWheelStart;
-        spOrbitTarget = Math.abs(drift) >= 0.25 && Math.abs(drift) < 0.5
-          ? spWheelStart + Math.sign(drift)
-          : Math.round(spOrbitTarget);
+        spOrbitTarget = clampCutPos(
+          Math.abs(drift) >= 0.25 && Math.abs(drift) < 0.5
+            ? spWheelStart + Math.sign(drift)
+            : Math.round(spOrbitTarget)
+        );
         spRotorTarget = spOrbitTarget * DEG_PER_CUT;
         spStartLoop();
-      }, 220);
-    }, { passive: true });
+      }, 200);
+    }, { passive: false });
 
-    spMobileMq.addEventListener('change', () => spLayoutAt(spOrbitPos));
+    spMobileMq.addEventListener('change', () => {
+      spOrbitPos = clampCutPos(spActiveIdx);
+      spOrbitTarget = spOrbitPos;
+      spRotorAngle = spOrbitPos * DEG_PER_CUT;
+      spRotorTarget = spRotorAngle;
+      spLayoutAt(spOrbitPos);
+    });
     spUpdateMeta(0, false);
     spLayoutAt(0);
   };
