@@ -808,6 +808,20 @@
       border-color: rgba(108, 184, 255, 0.75);
       box-shadow: 0 0 14px rgba(55, 129, 252, 0.45);
     }
+    #sprocketReelWrap {
+      box-shadow: 0 24px 70px rgba(2, 3, 10, 0.85), 0 0 42px rgba(25, 81, 252, 0.22);
+    }
+    #sprocketReelFrame {
+      width: 100%;
+      height: 680px;
+      display: block;
+      border: 0;
+    }
+    @media (max-width: 739px) {
+      #sprocketReelFrame {
+        height: 620px;
+      }
+    }
   </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-electric-blue/40 selection:text-frost-blue">
@@ -1103,9 +1117,14 @@
             </div>
           </div>
 
-          <!-- TAB 1: TRAILERS & REELS (C2 Inline Cinema Stage + Grid) -->
+          <!-- TAB 1: TRAILERS & REELS (Toggled between 35mm Sprocket Showcase & Classic Inline Cinema Stage) -->
           <div id="workTabVideos" role="tabpanel" aria-labelledby="tabBtnVideos" class="flex flex-col gap-10">
-            <!-- C2: Featured Inline Cinema Player Stage -->
+            <!-- Isolated 35mm Projector Sprocket Video Showcase (images/video_reel_sprocket.html) -->
+            <div id="sprocketReelWrap" class="hidden w-full rounded-xl overflow-hidden bg-abyss-black border border-ice-glow/30">
+              <iframe id="sprocketReelFrame" data-src="images/video_reel_sprocket.html" title="35mm Projector Sprocket Video Showcase" loading="lazy"></iframe>
+            </div>
+
+            <!-- C2: Featured Inline Cinema Player Stage (Classic mode) -->
             <div id="inlineCinemaStage" class="w-full max-w-2xl mx-auto rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/30">
               <div class="aspect-video w-full relative overflow-hidden bg-abyss-black">
                 <button id="inlineCinemaPosterBtn" type="button" aria-label="Play featured YouTube edit" class="group absolute inset-0 w-full h-full block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
@@ -1145,7 +1164,7 @@
             </div>
 
             <!-- YouTube Promos & Features Selector Grid -->
-            <div class="flex flex-col gap-5">
+            <div id="youtubeCardsSection" class="flex flex-col gap-5">
               <div class="flex items-center justify-between gap-4">
                 <h4 class="font-headline text-title-lg text-frost-blue flex items-center gap-2">
                   <span class="material-symbols-outlined text-[20px] text-ice-glow" aria-hidden="true">smart_display</span>
@@ -1379,11 +1398,14 @@
   </footer>
 
 
-  <!-- Artwork Lightbox Modal -->
+  <!-- Artwork & Video Showcase Modal -->
   <div id="projectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-abyss-black/85 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="w-full max-w-3xl rounded-xl overflow-hidden bg-surface-container/95 border border-ice-glow/35 shadow-[0_24px_80px_rgba(2,3,10,0.95),0_0_40px_rgba(25,81,252,0.28)]">
       <div class="w-full max-h-[70vh] relative overflow-hidden bg-abyss-black flex items-center justify-center">
         <img id="modalImage" src="" alt="" class="w-full max-h-[70vh] object-contain">
+        <div id="modalVideoWrap" class="hidden w-full aspect-video relative bg-abyss-black">
+          <iframe id="modalVideoFrame" title="YouTube Showcase Player" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
       </div>
       <div class="p-6 flex flex-col gap-3">
         <div class="flex items-start justify-between gap-4">
@@ -1392,7 +1414,12 @@
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
           </button>
         </div>
-        <p id="modalDesc" class="font-body text-body-md text-on-surface-variant"></p>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p id="modalDesc" class="font-body text-body-md text-on-surface-variant"></p>
+          <a id="modalExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cobalt-blue/40 border border-ice-glow/35 font-label text-label-sm text-frost-blue hover:bg-electric-blue/70 hover:border-frost-blue/70 transition-colors shrink-0">
+            Watch on YouTube ↗
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -1574,11 +1601,14 @@
       }
     }
 
-    // Artwork Lightbox modal
+    // Artwork & Video Showcase modal
     const modal = document.getElementById('projectModal');
     const modalTitle = document.getElementById('modalTitle');
     const modalDesc = document.getElementById('modalDesc');
     const modalImage = document.getElementById('modalImage');
+    const modalVideoWrap = document.getElementById('modalVideoWrap');
+    const modalVideoFrame = document.getElementById('modalVideoFrame');
+    const modalExternalLink = document.getElementById('modalExternalLink');
     const modalCloseBtn = document.getElementById('modalCloseBtn');
     let lastFocusedEl = null;
 
@@ -1586,6 +1616,10 @@
       lastFocusedEl = triggerEl || document.activeElement;
       modalTitle.textContent = title;
       modalDesc.textContent = desc;
+      modalVideoFrame.removeAttribute('src');
+      modalVideoWrap.classList.add('hidden');
+      modalExternalLink.classList.add('hidden');
+      modalImage.classList.remove('hidden');
       modalImage.src = imgSrc;
       modalImage.alt = title;
       modal.classList.remove('hidden');
@@ -1593,8 +1627,35 @@
       modalCloseBtn.focus();
     }
 
+    function openVideoModal(title, desc, videoId, externalUrl, triggerEl) {
+      lastFocusedEl = triggerEl || document.activeElement;
+      modalTitle.textContent = title;
+      modalDesc.textContent = window.location.protocol === 'file:'
+        ? `${desc} · Local file:// blocks YouTube embeds — preview via http://localhost or click Watch on YouTube ↗`
+        : desc;
+      modalImage.classList.add('hidden');
+      modalImage.removeAttribute('src');
+      modalVideoWrap.classList.remove('hidden');
+      if (window.location.protocol !== 'file:') {
+        modalVideoFrame.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&playsinline=1`;
+      } else {
+        modalVideoFrame.removeAttribute('src');
+      }
+      if (externalUrl) {
+        modalExternalLink.href = externalUrl;
+        modalExternalLink.classList.remove('hidden');
+      } else {
+        modalExternalLink.classList.add('hidden');
+      }
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      modalCloseBtn.focus();
+    }
+
     function closeProjectModal() {
       modal.classList.add('hidden');
+      modalVideoFrame.removeAttribute('src');
+      modalVideoWrap.classList.add('hidden');
       document.body.style.overflow = '';
       if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
         lastFocusedEl.focus();
@@ -1610,6 +1671,44 @@
         closeProjectModal();
       }
     });
+
+    // Video Edits & Reels toggle:
+    // Flip USE_SPROCKET_REEL true <-> false anytime (or override in URL with ?reel=classic / ?reel=sprocket).
+    const USE_SPROCKET_REEL = true;
+    const reelModeParam = new URLSearchParams(window.location.search).get('reel');
+    const isSprocketReelActive = reelModeParam === 'classic'
+      ? false
+      : (reelModeParam === 'sprocket' ? true : USE_SPROCKET_REEL);
+
+    const sprocketReelWrap = document.getElementById('sprocketReelWrap');
+    const sprocketReelFrame = document.getElementById('sprocketReelFrame');
+    const classicStageEl = document.getElementById('inlineCinemaStage');
+    const classicGridSection = document.getElementById('youtubeCardsSection');
+
+    if (sprocketReelWrap && sprocketReelFrame) {
+      sprocketReelWrap.classList.toggle('hidden', !isSprocketReelActive);
+      if (classicStageEl) classicStageEl.classList.toggle('hidden', isSprocketReelActive);
+      if (classicGridSection) classicGridSection.classList.toggle('hidden', isSprocketReelActive);
+
+      if (isSprocketReelActive) {
+        sprocketReelFrame.src = sprocketReelFrame.dataset.src || 'images/video_reel_sprocket.html';
+      } else {
+        sprocketReelFrame.removeAttribute('src');
+      }
+
+      window.addEventListener('message', (e) => {
+        if (!isSprocketReelActive || e.source !== sprocketReelFrame.contentWindow) return;
+        const payload = e.data;
+        if (!payload || payload.type !== 'sprocket:playVideo' || !payload.videoId) return;
+        openVideoModal(
+          payload.title || 'Featured Edit',
+          `${payload.role || 'Published YouTube Edit'} · ${payload.desc || ''}`.trim(),
+          payload.videoId,
+          payload.url || `https://youtu.be/${payload.videoId}`,
+          sprocketReelFrame
+        );
+      });
+    }
 
     // Video Edits & Reels (YouTube + Instagram)
     const youtubeWorks = [
