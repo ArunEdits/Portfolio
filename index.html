@@ -819,6 +819,32 @@
     .work-scroll-section {
       scroll-margin-top: 5.5rem;
     }
+    .about-visual-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: rgba(11, 44, 177, 0.38);
+      border: 1px solid rgba(108, 184, 255, 0.35);
+      color: rgba(203, 233, 253, 0.88);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+    .about-visual-switch:hover {
+      background: rgba(25, 81, 252, 0.65);
+      border-color: rgba(108, 184, 255, 0.75);
+      color: #ffffff;
+    }
+    .about-visual-switch.is-keycap {
+      background: rgba(25, 81, 252, 0.72);
+      border-color: rgba(108, 184, 255, 0.8);
+      color: #ffffff;
+    }
     /* ── Out-of-Box 35mm Sprocket Showcase (B1 + B2 + B5 + F1 + F3 + P4) ── */
     #sprocketContainer {
       position: relative;
@@ -1616,17 +1642,20 @@
               Arun · Film, OTT &amp; Digital Visuals
             </p>
 
-            <!-- Tactile Contact-Sheet / Polaroid-Inspired Dark Card (steady container for crisp iframe hover) -->
+            <!-- Tactile Contact-Sheet / Polaroid-Inspired Dark Card (steady container for crisp hover/iframe) -->
             <div class="group relative mt-2 block w-full max-w-[350px] p-3 pb-4 rounded-xl -rotate-2 bg-surface-container/95 border border-ice-glow/30 shadow-[0_22px_56px_rgba(2,3,10,0.9),0_0_32px_rgba(25,81,252,0.18),inset_0_1px_1px_rgba(203,233,253,0.18)] hover:border-ice-glow/65 hover:shadow-[0_26px_64px_rgba(25,81,252,0.32)] transition-[border-color,box-shadow] duration-state-change">
               <div class="flex items-center justify-between pb-2.5 px-1 font-mono text-[11px] tracking-widest text-ice-glow/75 uppercase">
                 <span class="inline-flex items-center gap-1.5">
                   <span class="w-1.5 h-1.5 rounded-full bg-ember-arrow shadow-[0_0_8px_#e8472b]" aria-hidden="true"></span>
                   <span>CUT 01 // EDIT BAY</span>
                 </span>
-                <span class="text-on-surface-variant/75">24 FPS</span>
+                <button id="aboutVisualToggle" type="button" role="switch" aria-checked="false" aria-label="Toggle between photo and 3D Keycap Cluster" class="about-visual-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+                  <span id="aboutVisualToggleLabel">Keycap ⇄</span>
+                </button>
               </div>
               <div class="rounded-lg overflow-hidden bg-abyss-black border border-ice-glow/15">
-                <iframe src="images/edit_keycap_cluster_3d.html" title="Interactive 3D Edit Keycap Cluster" class="w-full h-[380px] block border-0" loading="lazy"></iframe>
+                <img id="aboutAstronautImg" src="images/about_astronaut.jpg" alt="Astronaut in deep crimson frame — Edit Bay visual" class="w-full h-[380px] block object-cover" style="object-position: 50% 35%;">
+                <iframe id="aboutKeycapFrame" data-src="images/edit_keycap_cluster_3d.html" title="Interactive 3D Edit Keycap Cluster" class="hidden w-full h-[380px] block border-0" loading="lazy"></iframe>
               </div>
               <div class="flex items-center justify-between pt-3 px-1">
                 <span class="font-headline text-sm text-on-surface tracking-tight">Premiere · DaVinci · After FX</span>
@@ -2341,6 +2370,42 @@
         closeProjectModal();
       }
     });
+
+    // About Edit Bay card visual toggle:
+    // Flip USE_KEYCAP_CLUSTER false <-> true anytime (or override in URL with ?about=keycap / ?about=photo).
+    const USE_KEYCAP_CLUSTER = false;
+    const aboutModeParam = new URLSearchParams(window.location.search).get('about');
+    let isKeycapActive = aboutModeParam === 'keycap'
+      ? true
+      : (aboutModeParam === 'photo' ? false : USE_KEYCAP_CLUSTER);
+
+    const aboutAstronautImg = document.getElementById('aboutAstronautImg');
+    const aboutKeycapFrame = document.getElementById('aboutKeycapFrame');
+    const aboutVisualToggle = document.getElementById('aboutVisualToggle');
+    const aboutVisualToggleLabel = document.getElementById('aboutVisualToggleLabel');
+
+    function syncAboutVisual(showKeycap) {
+      isKeycapActive = Boolean(showKeycap);
+      if (aboutAstronautImg) aboutAstronautImg.classList.toggle('hidden', isKeycapActive);
+      if (aboutKeycapFrame) {
+        aboutKeycapFrame.classList.toggle('hidden', !isKeycapActive);
+        if (isKeycapActive && !aboutKeycapFrame.getAttribute('src')) {
+          aboutKeycapFrame.src = aboutKeycapFrame.dataset.src || 'images/edit_keycap_cluster_3d.html';
+        }
+      }
+      if (aboutVisualToggle) {
+        aboutVisualToggle.setAttribute('aria-checked', String(isKeycapActive));
+        aboutVisualToggle.classList.toggle('is-keycap', isKeycapActive);
+      }
+      if (aboutVisualToggleLabel) {
+        aboutVisualToggleLabel.textContent = isKeycapActive ? 'Photo ⇄' : 'Keycap ⇄';
+      }
+    }
+
+    syncAboutVisual(isKeycapActive);
+    if (aboutVisualToggle) {
+      aboutVisualToggle.addEventListener('click', () => syncAboutVisual(!isKeycapActive));
+    }
 
     // Video Edits & Reels (YouTube + Instagram) — single source of truth
     const youtubeWorks = [
