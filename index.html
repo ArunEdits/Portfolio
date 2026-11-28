@@ -357,6 +357,7 @@
       animation: scrollCuePulse 2s ease-in-out infinite;
     }
   </style>
+  <link rel="stylesheet" href="astronaut/astronaut.css">
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-electric-blue/40 selection:text-frost-blue">
 
@@ -964,6 +965,9 @@
       <p class="font-mono text-mono-sm text-ice-glow/75">Chennai · Film · OTT · YouTube</p>
     </div>
   </footer>
+
+  <!-- Astronaut story: moon scene at the very bottom (built by astronaut/astronaut.js) -->
+  <div data-astronaut="moon"></div>
 
   <!-- Project & Cinema Player Modal -->
   <div id="projectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-abyss-black/85 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -2096,5 +2100,6 @@
       }
     })();
   </script>
+  <script src="astronaut/astronaut.js" defer></script>
 </body>
 </html>
