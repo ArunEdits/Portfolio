@@ -411,15 +411,18 @@
       .filter-scroll { -webkit-mask-image: none; mask-image: none; }
     }
 
-    /* Scroll reveal */
-    .reveal-section {
-      transition: opacity 650ms cubic-bezier(0.16, 1, 0.3, 1), transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    /* Kinetic reveal: headings, Log kickers, and display quotes only (early, once) */
+    .reveal-text {
+      transition:
+        opacity 520ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+        transform 580ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+      will-change: opacity, transform;
     }
-    .reveal-pending {
+    .reveal-text.is-pending {
       opacity: 0;
-      transform: translateY(20px);
+      transform: translateY(14px);
     }
-    .reveal-visible {
+    .reveal-text.is-revealed {
       opacity: 1;
       transform: translateY(0);
     }
@@ -740,9 +743,12 @@
       .dust-particle, .marquee-track, .hero-enter, .scroll-cue-chevron, .global-starfield::after, .orbit-divider > span {
         animation: none !important;
       }
-      .reveal-pending {
-        opacity: 1;
-        transform: none;
+      .hero-enter,
+      .reveal-text,
+      .reveal-text.is-pending {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
       }
     }
 
@@ -1631,10 +1637,10 @@
       </section>
 
       <!-- ABOUT ME SECTION (Editorial Split + Contact-Sheet Card) -->
-      <section id="about" class="reveal-section relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28 overflow-visible">
+      <section id="about" class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28 overflow-visible">
         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div class="lg:col-span-5 flex flex-col gap-5">
-            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
+            <h2 class="reveal-text font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
               <span>About Me</span>
               <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
             </h2>
@@ -1667,7 +1673,7 @@
           <!-- Editorial 2-Beat Narrative Split -->
           <div class="lg:col-span-7 flex flex-col gap-6 p-6 sm:p-9 rounded-xl bg-deep-navy/30 backdrop-blur-xl border border-ice-glow/20 shadow-[0_16px_48px_rgba(2,3,10,0.65),inset_0_1px_1px_rgba(203,233,253,0.16)]">
             <!-- Beat 1: Positioning Manifesto with Expressive Script Accent -->
-            <p class="font-display text-2xl sm:text-3xl leading-[1.2] tracking-tight text-on-surface text-balance">
+            <p class="reveal-text font-display text-2xl sm:text-3xl leading-[1.2] tracking-tight text-on-surface text-balance" style="--reveal-delay: 60ms;">
               From <span class="heading-accent text-blue-gradient">on-set cuts</span> to theatrical trailers &amp; high-CTR screens.
             </p>
 
@@ -1697,13 +1703,13 @@
 
       <!-- EXPERIENCE TIMELINE SECTION -->
       <!-- Galactic Odyssey chronology: Moon → Earth → Sun alignment, comet traces the axis on scroll -->
-      <section id="experience" class="reveal-section relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
+      <section id="experience" class="relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
         <div class="odyssey-starfield" aria-hidden="true"><div class="odyssey-nebula"></div></div>
 
         <div class="relative z-10 flex flex-col gap-14 md:gap-20">
           <div class="flex flex-col gap-2">
-            <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 02/04 · Flight Time</span>
-            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
+            <span class="reveal-text font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 02/04 · Flight Time</span>
+            <h2 class="reveal-text font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5" style="--reveal-delay: 60ms;">
               <span>Experience</span>
               <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
             </h2>
@@ -1761,12 +1767,12 @@
       </section>
 
       <!-- UNIFIED WORK & GALLERY SHOWCASE HUB (C1 + C2 + C3) -->
-      <section id="work" class="reveal-section relative py-20 md:py-28">
+      <section id="work" class="relative py-20 md:py-28">
         <div class="max-w-6xl mx-auto px-5 sm:px-8">
           <div class="work-hub-header">
             <div class="flex flex-col gap-3">
-              <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 03/04 · Selected Cuts</span>
-              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
+              <span class="reveal-text font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 03/04 · Selected Cuts</span>
+              <h2 class="reveal-text font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5" style="--reveal-delay: 60ms;">
                 <span>Work / Projects</span>
                 <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
               </h2>
@@ -1867,7 +1873,7 @@
             <div class="orbit-divider mb-12" aria-hidden="true"><span></span></div>
             <div class="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant/40 pb-4">
               <div class="flex items-center justify-between gap-3 sm:gap-6 w-full flex-wrap">
-                <h3 class="font-headline text-title-lg md:text-headline-md text-on-surface flex items-center gap-2 shrink-0">
+                <h3 class="reveal-text font-headline text-title-lg md:text-headline-md text-on-surface flex items-center gap-2 shrink-0">
                   <span>Thumbnails &amp; Posters</span>
                   <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
                 </h3>
@@ -1940,7 +1946,7 @@
         <div id="workTabServices" class="work-scroll-section pt-20 md:pt-24">
           <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col gap-8">
             <div class="orbit-divider mb-4" aria-hidden="true"><span></span></div>
-            <h3 class="font-headline text-title-lg md:text-headline-md text-on-surface flex items-center gap-2">
+            <h3 class="reveal-text font-headline text-title-lg md:text-headline-md text-on-surface flex items-center gap-2">
               <span>OTT &amp; Commercial</span>
               <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
             </h3>
@@ -1998,15 +2004,15 @@
       </section>
 
       <!-- CONTACT SECTION -->
-      <section id="contact" class="reveal-section relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
+      <section id="contact" class="relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div class="lg:col-span-5 flex flex-col gap-6">
-            <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 04/04 · Transmission</span>
-            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
+            <span class="reveal-text font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 04/04 · Transmission</span>
+            <h2 class="reveal-text font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5" style="--reveal-delay: 60ms;">
               <span>Contact</span>
               <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
             </h2>
-            <p class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+            <p class="reveal-text font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance" style="--reveal-delay: 120ms;">
               Let&#39;s Create Something <span class="heading-accent text-blue-gradient">Unforgettable.</span>
             </p>
             <p class="font-body text-body-md text-on-surface-variant">
@@ -2276,28 +2282,6 @@
         const el = document.getElementById(id);
         if (el) navObserver.observe(el);
       });
-
-      // Scroll-triggered reveal animations
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!prefersReducedMotion) {
-        const revealObserver = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.remove('reveal-pending');
-              entry.target.classList.add('reveal-visible');
-              revealObserver.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.01 });
-
-        document.querySelectorAll('.reveal-section').forEach((section) => {
-          const rect = section.getBoundingClientRect();
-          if (rect.top > window.innerHeight * 0.92) {
-            section.classList.add('reveal-pending');
-          }
-          revealObserver.observe(section);
-        });
-      }
     }
 
     // Artwork & Video Showcase modal
@@ -2495,6 +2479,70 @@
         },
       });
     }
+
+    // Targeted kinetic text reveals: headings, Log kickers, and display quotes only.
+    // Triggers early (~100px before viewport), unobserves once revealed, and bypasses movement under reduced motion.
+    (() => {
+      const revealEls = Array.from(document.querySelectorAll('.reveal-text'));
+      if (!revealEls.length) return;
+      const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      const revealNow = (el) => {
+        el.classList.remove('is-pending');
+        el.classList.add('is-revealed');
+      };
+
+      const revealAllImmediately = () => {
+        revealEls.forEach(revealNow);
+      };
+
+      if (reducedMotionMq.matches || !('IntersectionObserver' in window)) {
+        revealAllImmediately();
+        return;
+      }
+
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 100) {
+            revealNow(entry.target);
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '0px 0px 100px 0px', threshold: 0 });
+
+      revealEls.forEach((el) => {
+        if (el.getBoundingClientRect().top <= window.innerHeight + 100) {
+          revealNow(el);
+        } else {
+          el.classList.add('is-pending');
+          revealObserver.observe(el);
+        }
+      });
+
+      const sweepPending = () => {
+        if (reducedMotionMq.matches) {
+          revealObserver.disconnect();
+          revealAllImmediately();
+          return;
+        }
+        revealEls.forEach((el) => {
+          if (!el.classList.contains('is-pending')) return;
+          if (el.getBoundingClientRect().top <= window.innerHeight + 100) {
+            revealNow(el);
+            revealObserver.unobserve(el);
+          }
+        });
+      };
+
+      window.addEventListener('scroll', sweepPending, { passive: true });
+      window.addEventListener('hashchange', sweepPending);
+      reducedMotionMq.addEventListener('change', () => {
+        if (reducedMotionMq.matches) {
+          revealObserver.disconnect();
+          revealAllImmediately();
+        }
+      });
+    })();
 
     const reelWorks = [
       {

@@ -104,7 +104,7 @@
               <span class="sp-kicker-line" aria-hidden="true"></span>
               <span id="spVertIndex" class="sp-kicker">IOF · PRIME VIDEO</span>
             </div>
-            <h3 class="sp-heading">FEATURED <br><span class="heading-accent text-blue-gradient" style="text-transform: none;">Video Reel</span></h3>
+            <h3 class="sp-heading reveal-text">FEATURED <br><span class="heading-accent text-blue-gradient" style="text-transform: none;">Video Reel</span></h3>
             <p class="sp-sub">"Spin the 35mm sprocket to switch cuts."</p>
             <div class="sp-quote-box">
               <span class="sp-quote-bar" aria-hidden="true"></span>
