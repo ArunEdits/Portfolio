@@ -163,6 +163,7 @@
     let spRotorVel     = 0;
     let spDragging     = false;
     let spDragStartY   = 0;
+    let spDragRawPos   = 0;
     let spDragLastPos  = 0;
     let spDragLastTs   = 0;
     let spDragVel      = 0;
@@ -178,6 +179,26 @@
 
     function clampCutPos(v) {
       return Math.max(0, Math.min(spCount - 1, v));
+    }
+
+    // AD3: Progressive rubber-band resistance at boundary edges
+    function rubberbandPos(pos, min, max, span = 1.6, constant = 0.55) {
+      if (pos < min) {
+        const over = pos - min;
+        return min + (over * span * constant) / (span + constant * Math.abs(over));
+      }
+      if (pos > max) {
+        const over = pos - max;
+        return max + (over * span * constant) / (span + constant * Math.abs(over));
+      }
+      return pos;
+    }
+
+    // AD3: Exponential momentum projection (Apple Fluid Interfaces deceleration formula)
+    function projectEndpoint(currentPos, velocityUnitsPerSec, unitPx = 120, decel = 0.994) {
+      const vPx = velocityUnitsPerSec * unitPx;
+      const projectedPx = (vPx / 1000) * decel / (1 - decel);
+      return currentPos + projectedPx / unitPx;
     }
 
     function spTriggerBeamPulse() {
@@ -284,12 +305,11 @@
         // F3: tightened arc (16.5deg) + tapered outer opacity so ±2 cards fade softly before any edge
         const angle   = offset * 16.5;
         const scale   = abs <= 1 ? (1 - abs * 0.15) : Math.max(0.7, 0.85 - (abs - 1) * 0.15);
-        const zPush   = abs <= 1 ? (45 - abs * 55) : (-10 - (abs - 1) * 45);
         const rotX    = offset * 7;
         const opacity = abs <= 1 ? (1 - abs * 0.38) : Math.max(0.18, 0.62 - (abs - 1) * 0.42);
         const blurPx  = abs < 0.25 ? 0 : Math.min(0.9, abs * 0.38);
 
-        el.style.transform = `rotate(${angle.toFixed(2)}deg) translateZ(${zPush.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        el.style.transform = `rotate(${angle.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
         el.style.opacity = opacity.toFixed(3);
         el.style.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
         el.style.pointerEvents = 'auto';
@@ -337,7 +357,7 @@
         }
       }
 
-      spUpdateMeta(wrapCutIndex(Math.round(spOrbitPos)), true);
+      spUpdateMeta(clampCutPos(Math.round(spOrbitPos)), true);
       spLayoutAt(spOrbitPos);
 
       const settled = !spDragging
@@ -385,13 +405,14 @@
     spPrevBtn.addEventListener('click', () => spStep(-1));
     spNextBtn.addEventListener('click', () => spStep(1));
 
-    // Drag 3D sprocket with inertia
+    // Drag 3D sprocket with rubber-band bounds & momentum velocity handoff
     spReelWheel.addEventListener('pointerdown', (e) => {
       if (spMobileMq.matches) return;
       clearTimeout(spWheelTimer);
       spWheelTimer = null;
       spDragging = true;
       spDragStartY = e.clientY;
+      spDragRawPos = spOrbitPos;
       spDragLastPos = spOrbitPos;
       spDragLastTs = performance.now();
       spDragVel = 0;
@@ -402,7 +423,8 @@
       if (!spDragging) return;
       const dy = e.clientY - spDragStartY;
       spDragStartY = e.clientY;
-      spOrbitPos = clampCutPos(spOrbitPos + dy / 120);
+      spDragRawPos += dy / 120;
+      spOrbitPos = rubberbandPos(spDragRawPos, 0, spCount - 1);
       spOrbitTarget = spOrbitPos;
       spRotorAngle = spOrbitPos * DEG_PER_CUT;
       spRotorTarget = spRotorAngle;
@@ -419,7 +441,7 @@
       spDragging = false;
       spOrbitVel = Math.max(-7, Math.min(7, spDragVel));
       spRotorVel = spOrbitVel * DEG_PER_CUT;
-      spOrbitTarget = clampCutPos(Math.round(spOrbitPos + spOrbitVel * 0.14));
+      spOrbitTarget = clampCutPos(Math.round(projectEndpoint(spOrbitPos, spOrbitVel, 120, 0.994)));
       spRotorTarget = spOrbitTarget * DEG_PER_CUT;
       spStartLoop();
     };
