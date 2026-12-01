@@ -478,7 +478,7 @@
       });
     }, { passive: true });
 
-    // Armed only by a real pointer move onto the wheel or tiles after the page has stopped scrolling;
+    // Armed by a pointer move onto the wheel or tiles, or by scrolling over them once the page is still;
     // page scrolling (and leaving the stage) disarms it.
     let spArmed = false;
     let spLastPageScroll = 0;
@@ -497,8 +497,10 @@
       if (spMobileMq.matches || spReducedMq.matches || isModalOpen()) return;
       const onWheelOrTiles = Boolean(e.target.closest('#spReelWheel, .sp-arc-card'));
       if (!onWheelOrTiles) return;
-      // only when the visitor has moved the pointer onto the wheel: scrolling past it never gets caught
-      if (!spArmed) return;
+      // Scrolling over the wheel turns it once the page has settled (or the pointer was moved onto it),
+      // so a page that is still gliding past never gets caught
+      if (!spArmed && performance.now() - spLastPageScroll < 300) return;
+      spArmed = true;
 
       const raw = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
       if (raw < 0 && spOrbitTarget <= 0.02) return;
