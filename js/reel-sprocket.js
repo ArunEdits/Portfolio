@@ -150,8 +150,8 @@
     const spMobileMq     = window.matchMedia('(max-width: 767px)');
     const spReducedMq    = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    const SP_SPRING_K = 150;
-    const SP_SPRING_C = 22;
+    const SP_SPRING_K = 120;   // critically damped (C ≈ 2√K): glides into each cut without wobble
+    const SP_SPRING_C = 21;
     const DEG_PER_CUT = 24;
 
     let spActiveIdx    = -1;
@@ -307,11 +307,9 @@
         const scale   = abs <= 1 ? (1 - abs * 0.15) : Math.max(0.7, 0.85 - (abs - 1) * 0.15);
         const rotX    = offset * 7;
         const opacity = abs <= 1 ? (1 - abs * 0.38) : Math.max(0.18, 0.62 - (abs - 1) * 0.42);
-        const blurPx  = abs < 0.25 ? 0 : Math.min(0.9, abs * 0.38);
 
-        el.style.transform = `rotate(${angle.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        el.style.transform = `translateZ(0) rotate(${angle.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
         el.style.opacity = opacity.toFixed(3);
-        el.style.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
         el.style.pointerEvents = 'auto';
         el.style.zIndex = String(20 - Math.round(abs));
         el.classList.toggle('sp-is-active', abs < 0.4);
@@ -484,7 +482,7 @@
     let spLastPageScroll = 0;
     window.addEventListener('scroll', () => {
       spLastPageScroll = performance.now();
-      if (!spWheelTimer) spArmed = false;
+      if (performance.now() - spLastWheel > 300) spArmed = false;
     }, { passive: true });
     spStage.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' || performance.now() - spLastPageScroll < 250) return;
@@ -492,7 +490,14 @@
     });
     spStage.addEventListener('pointerleave', () => { spArmed = false; });
 
-    // F2: Rotate ONLY when cursor is over 35mm wheel or video tiles, and release at Cut 01 / Cut 05 bounds
+    // F2: Rotate ONLY when cursor is over 35mm wheel or video tiles, and release at Cut 01 / Cut 05 bounds.
+    // Each scroll gesture moves exactly one whole cut; the spring then glides there (no half-way targets
+    // that snap back). Mouse notches step at once; trackpad deltas add up until they reach one step.
+    const SP_STEP_PX = 60;        // scroll distance that turns one cut
+    const SP_STEP_GAP = 420;      // ms between cuts while scrolling on: each glide finishes before the next
+    let spAcc = 0;
+    let spLastWheel = 0;
+    let spLastStep = 0;
     spStage.addEventListener('wheel', (e) => {
       if (spMobileMq.matches || spReducedMq.matches || isModalOpen()) return;
       const onWheelOrTiles = Boolean(e.target.closest('#spReelWheel, .sp-arc-card'));
@@ -502,29 +507,28 @@
       if (!spArmed && performance.now() - spLastPageScroll < 300) return;
       spArmed = true;
 
+      const now = performance.now();
       const raw = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-      if (raw < 0 && spOrbitTarget <= 0.02) return;
-      if (raw > 0 && spOrbitTarget >= spCount - 1 - 0.02) return;
-
+      if (!raw) return;
+      const dir = Math.sign(raw);
+      const goal = Math.round(spOrbitTarget);
+      if ((dir < 0 && goal <= 0) || (dir > 0 && goal >= spCount - 1)) {
+        // at Cut 01 / Cut 05 the page scrolls on, but not with the leftover momentum of the last turn
+        if (now - spLastStep < 450) e.preventDefault();
+        return;
+      }
       e.preventDefault();
-      if (!spWheelTimer) spWheelStart = Math.round(spOrbitTarget);
-      const clamped = Math.max(-140, Math.min(140, raw));
-      spOrbitTarget = clampCutPos(spOrbitTarget + clamped * 0.006);
-      spRotorTarget = spOrbitTarget * DEG_PER_CUT;
-      spStartLoop();
-
-      clearTimeout(spWheelTimer);
-      spWheelTimer = setTimeout(() => {
-        spWheelTimer = null;
-        const drift = spOrbitTarget - spWheelStart;
-        spOrbitTarget = clampCutPos(
-          Math.abs(drift) >= 0.25 && Math.abs(drift) < 0.5
-            ? spWheelStart + Math.sign(drift)
-            : Math.round(spOrbitTarget)
-        );
+      const px = raw * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+      if (now - spLastWheel > 220 || Math.sign(spAcc) !== dir) spAcc = 0;   // a new gesture
+      spLastWheel = now;
+      spAcc += px;
+      if (Math.abs(spAcc) >= SP_STEP_PX && now - spLastStep >= SP_STEP_GAP) {
+        spAcc = 0;
+        spLastStep = now;
+        spOrbitTarget = clampCutPos(goal + dir);
         spRotorTarget = spOrbitTarget * DEG_PER_CUT;
         spStartLoop();
-      }, 200);
+      }
     }, { passive: false });
 
     spMobileMq.addEventListener('change', () => {
