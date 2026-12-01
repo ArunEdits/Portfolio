@@ -174,7 +174,8 @@
     if (reduce) setAll(1);
     else {
       tickers.push(() => {
-        let p = window.FilmScenes && sid ? window.FilmScenes.progress(sid) : null;
+        // phones (About taller than the screen, not held): the lines come into focus as they scroll in
+        let p = window.FilmScenes && sid && window.innerWidth >= 768 ? window.FilmScenes.progress(sid) : null;
         if (p == null) {
           // no film scroll: run on the list's own position (bottom of screen → upper third)
           const r = reel.getBoundingClientRect();

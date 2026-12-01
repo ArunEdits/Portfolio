@@ -66,10 +66,12 @@
       // Taller than the screen (About on phones): open onto its top, then glide down through the
       // rest as the visitor scrolls (the frame pans up by panPx), then hold as usual
       under.zoomPx = zoomPx;
-      under.panPx = Math.max(0, fh - vh);
-      if (under.panPx) {
+      // Taller than the screen (About on phones): pinned on its top only while the zoom plays, then it
+      // scrolls on natively (no script moves it, so it never lags the finger)
+      under.panPx = 0;
+      if (fh > vh * 1.05) {
         under.frame.style.top = '0px';
-        under.holdPx += under.panPx;
+        under.holdPx = 0;
       }
       under.holdPx += zoomPx;
       under.el.style.marginTop = `${-(statement.frame.offsetHeight + zoomPx)}px`;
