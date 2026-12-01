@@ -105,7 +105,7 @@
       pointer-events: none;
     }
 
-    /* Header: stays available site-wide; slides away on scroll-down, returns on scroll-up */
+    /* Header: slides away on scroll-down and stays away; it returns only near the top of the page */
     #siteHeader {
       transition: opacity 360ms cubic-bezier(0.16, 1, 0.3, 1), transform 420ms cubic-bezier(0.16, 1, 0.3, 1), visibility 0s 0s;
     }
@@ -207,6 +207,13 @@
       font-style: italic;
       font-display: swap;
     }
+    /* Hero title: Hubot Sans Expanded Bold (GitHub, SIL Open Font License — fonts/HubotSans-OFL.txt) */
+    @font-face {
+      font-family: "Hubot Sans Expanded";
+      src: url("fonts/HubotSansExpanded-Bold.woff2") format("woff2"), url("fonts/HubotSansExpanded-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-display: swap;
+    }
     /* Display fonts (files in fonts/) */
     @font-face {
       font-family: "Star Jedi Hollow";
@@ -247,12 +254,12 @@
       top: 24%;
       margin: 0;
       text-align: center;
-      font-family: "Star Jedi Hollow", "Star Jedi", "Jost", sans-serif;
-      font-weight: 400;
-      font-size: clamp(36px, min(5.6vw, 9vh), 80px);   /* height cap keeps it clear of the sun */
+      font-family: "Hubot Sans Expanded", "Jost", sans-serif;
+      font-weight: 700;
+      font-size: clamp(32px, min(5.2vw, 8.5vh), 76px);   /* height cap keeps it clear of the sun */
       line-height: 1;
-      letter-spacing: 0.06em;
-      text-transform: lowercase;   /* Star Jedi draws its plain capitals on the lowercase keys (uppercase = swash logo letters) */
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
       color: #ffffff;
     }
     #heroContent .hero-slate {
@@ -265,10 +272,6 @@
     }
     @media (min-width: 640px) {
       #heroContent .hero-slate { left: 40px; bottom: 49px; }
-    }
-    /* Phones: thin outline strokes get weak at small sizes, so use the solid face */
-    @media (max-width: 639px) {
-      #heroContent .hero-hello { font-family: "Star Jedi", "Jost", sans-serif; }
     }
     /* Section titles (About Me, Experience, Work / Projects, Thumbnails & Posters, OTT & Commercial) */
     .section-title {
@@ -3020,13 +3023,19 @@
           s.el.style.height = `${fh + s.holdPx}px`;
         });
         if (statement && statement.holdPx) {
+          // the first scroll types "I'm Arun" (TYPE), then the name rests a moment (REST),
+          // and only then does the statement begin: its phases are measured after this lead-in
+          statement.typePx = Math.round(vh * 0.32);
+          statement.prePx = statement.typePx + Math.round(vh * 0.1);
+          statement.holdPx += statement.prePx;
+          statement.el.style.height = `${statement.frame.offsetHeight + statement.holdPx}px`;
           // the zoom still starts where it did; the words arrive sooner and the dark comes after they lock
-          PH.zoom = Math.min(0.8, (vh * 1.45) / statement.holdPx);
+          PH.zoom = Math.min(0.8, (vh * 1.45) / stHold());
         }
         if (statement && under && mask) {
           // About starts sticking exactly when the zoom starts, under the statement's frame,
           // and its own hold is lengthened by the zoom so it still holds as long afterwards.
-          const zoomPx = Math.round(statement.holdPx * (1 - PH.zoom));
+          const zoomPx = Math.round(stHold() * (1 - PH.zoom));
           const fh = under.frame.offsetHeight;
           under.holdPx += zoomPx;
           under.el.style.marginTop = `${-(statement.frame.offsetHeight + zoomPx)}px`;
@@ -3057,7 +3066,7 @@
           const d = Math.hypot(x - cx, y - cy);
           if (!best || d < best.d) best = { d, x, y, w: r.width * (isT ? 0.3 : 0.55) };
         });
-        if (statement && statement.holdPx) PH.darkEnd = (vh * 0.5) / statement.holdPx;
+        if (statement && statement.holdPx) PH.darkEnd = (vh * 0.5) / stHold();
         textBox = { top: t.top, bottom: t.bottom };
         if (best) {
           maskText.style.transformOrigin = `${(best.x - t.left).toFixed(1)}px ${(best.y - t.top).toFixed(1)}px`;
@@ -3074,8 +3083,8 @@
       const clamp01 = (x) => Math.max(0, Math.min(1, x));
       function updateStatement() {
         if (!statement || !mask || !statement.holdPx) return;
-        const off = heldOffset(statement);
-        const p = Math.min(1, off / statement.holdPx);
+        const off = stOff();
+        const p = Math.min(1, off / stHold());
         const on = off > 0.5 && p < 1;
         // the words are windows onto the sun and Earth from the start; the black closes in around them
         const dark = smooth(clamp01(off / (vh * 0.5)));
@@ -3117,6 +3126,9 @@
       const heldOffset = (s) => (s && s.frame
         ? Math.max(0, s.frame.getBoundingClientRect().top - s.el.getBoundingClientRect().top)
         : 0);
+      // the statement's own offset and length, after the typing lead-in
+      const stOff = () => Math.max(0, heldOffset(statement) - (statement.prePx || 0));
+      const stHold = () => statement.holdPx - (statement.prePx || 0);
       const sceneOf = (node) => scenes.find((s) => s.el.contains(node));
       const progress = (id) => {
         const s = scenes.find((x) => x.id === id);
@@ -3188,13 +3200,14 @@
         // statement phases for the hero script: offset (px held), rise (0–1), zoom start/progress
         statementPhase: () => {
           if (!active || !statement || !statement.holdPx) return null;
-          const off = heldOffset(statement);
-          const p = Math.min(1, off / statement.holdPx);
-          return { off, vh, p, frame: smooth(clamp01(off / (vh * 0.5))), textTop: textBox.top, textBottom: textBox.bottom, zoomAt: PH.zoom, zoom: clamp01((p - PH.zoom) / (1 - PH.zoom)) };
+          const off = stOff();
+          const p = Math.min(1, off / stHold());
+          const typed = clamp01(heldOffset(statement) / (statement.typePx || 1));
+          return { off, vh, p, typed, frame: smooth(clamp01(off / (vh * 0.5))), textTop: textBox.top, textBottom: textBox.bottom, zoomAt: PH.zoom, zoom: clamp01((p - PH.zoom) / (1 - PH.zoom)) };
         },
         // y where the statement can be read (for the hero's scroll cue)
         statementReadY: () => (active && statement
-          ? Math.round(statement.el.getBoundingClientRect().top + window.scrollY + statement.holdPx * (PH.darkEnd + PH.zoom) / 2)
+          ? Math.round(statement.el.getBoundingClientRect().top + window.scrollY + (statement.prePx || 0) + stHold() * (PH.darkEnd + PH.zoom) / 2)
           : null),
         heldOffset: (node) => heldOffset(sceneOf(node)),
         holdLength: (node) => { const s = sceneOf(node); return s && active ? s.holdPx : 0; },
@@ -3283,13 +3296,12 @@
       siteNav.classList.toggle('is-collapsed', collapsed);
       if (mobileQuickNav) mobileQuickNav.classList.toggle('is-collapsed', collapsed);
 
-      // Slide away while reading downward; come back on any upward scroll.
+      // Slide away once you scroll down and stay away (scrolling back up does not bring it back);
+      // it returns only near the top of the page, or when a keyboard user tabs into it.
       if (y < 120 || siteHeader.contains(document.activeElement)) {
         siteHeader.classList.remove('is-scroll-hidden');
       } else if (delta > 6) {
         siteHeader.classList.add('is-scroll-hidden');
-      } else if (delta < -4) {
-        siteHeader.classList.remove('is-scroll-hidden');
       }
 
       const overContent = isOverContent(homeLink) || isOverContent(navCtaBtn);
@@ -5139,23 +5151,51 @@
 
       const START = 3400; // same as the sunrise in initHeroGlobe
       const t0 = performance.now();
+      let blinkTimer = 0;
+
+      // the name types itself: one letter at a time, a beat at the space
+      let typing = false;
       function typeNext() {
         chars[shown].classList.add('is-on');
         shown += 1;
         placeCaret();
         if (shown < chars.length) {
           const ch = chars[shown - 1].textContent;
-          const pause = ch === ' ' ? 170 : 95 + Math.random() * 60; // a beat at the space
+          const pause = ch === ' ' ? 170 : 95 + Math.random() * 60;
           setTimeout(typeNext, pause);
         } else {
           caret.classList.add('is-blinking');
         }
       }
-      setTimeout(() => {
+      function startTyping(delay) {
+        if (typing) return;
+        typing = true;
+        clearTimeout(blinkTimer);
         placeCaret();
         caret.classList.add('is-on');
-        setTimeout(typeNext, 140);
-      }, Math.max(0, START - (performance.now() - t0)));
+        caret.classList.remove('is-blinking');
+        setTimeout(typeNext, delay);
+      }
+
+      const film = window.FilmScenes;
+      if (film && film.active && film.statementPhase && film.statementPhase()) {
+        // Film scroll: only the blinking cursor waits after the sunrise; the visitor's first scroll
+        // (wheel, swipe, keys or scrollbar) sets the name typing on its own
+        blinkTimer = setTimeout(() => {
+          if (typing) return;
+          placeCaret();
+          caret.classList.add('is-on', 'is-blinking');
+        }, Math.max(0, START - (performance.now() - t0)));
+        const kick = () => {
+          startTyping(60);
+          ['wheel', 'touchmove', 'keydown', 'scroll'].forEach((ev) => window.removeEventListener(ev, kick));
+        };
+        ['wheel', 'touchmove', 'keydown', 'scroll'].forEach((ev) => window.addEventListener(ev, kick, { passive: true }));
+        if (window.scrollY > 0) kick();
+      } else {
+        // no film scroll: the name types itself after the sunrise
+        setTimeout(() => startTyping(140), Math.max(0, START - (performance.now() - t0)));
+      }
 
       window.addEventListener('resize', placeCaret, { passive: true });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeCaret);
