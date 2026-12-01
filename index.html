@@ -275,10 +275,10 @@
     }
     /* Section titles (About Me, Experience, Work / Projects, Thumbnails & Posters, OTT & Commercial) */
     .section-title {
-      font-family: "Star Jedi", "Jost", sans-serif;
-      font-weight: 400;            /* one weight only: no faked bold */
-      letter-spacing: 0.04em;
-      text-transform: lowercase;   /* Star Jedi draws its plain capitals on the lowercase keys */
+      font-family: "Hubot Sans Expanded", "Jost", sans-serif;   /* the headline face; Star Jedi is kept for the statement only */
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
     }
     /* Statement between the hero and About.
        Film scroll on: #statementMask plays it as a mask; the plain section is kept for screen readers only.
@@ -484,7 +484,8 @@
       justify-content: flex-end;
       text-align: center;
       padding-top: 96px;
-      padding-bottom: clamp(8px, 3vh, 40px);
+      /* the extra 26px keeps the email clear of the big name rising behind the Moon */
+      padding-bottom: calc(clamp(8px, 3vh, 40px) + 26px);
     }
     .end-ground { position: relative; }
     .end-credits {
@@ -526,13 +527,14 @@
     @keyframes contactRec { 0% { opacity: 1; } 100% { opacity: 0.25; } }
     .contact-title {
       margin-top: clamp(12px, 2.5vh, 36px);
-      font-family: "Star Jedi Hollow", "Star Jedi", "Jost", sans-serif;   /* hollow Star Wars lettering, like the hero greeting */
-      font-weight: 400;
-      font-size: clamp(40px, min(9vw, 13vh), 136px);     /* Star Jedi is wide: a little smaller than before */
-      line-height: 1;
-      letter-spacing: 0.04em;
-      text-transform: lowercase;   /* Star Jedi draws its plain capitals on the lowercase keys (uppercase = swash logo letters) */
-      color: #f4f7ff;
+      font-family: "Hubot Sans Expanded", "Jost", sans-serif;   /* outlined headline face */
+      font-weight: 700;
+      font-size: clamp(38px, min(8.4vw, 12vh), 128px);
+      line-height: 1.02;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: transparent;
+      -webkit-text-stroke: max(1.5px, 0.016em) #f4f7ff;
       text-wrap: balance;
       max-width: 11ch;
     }
@@ -2070,23 +2072,14 @@
     @media (min-width: 768px) { .work-chapter-head { margin-top: 56px; } }
 
 
-    /* Contact: the email reads as the page's final button */
+    /* Contact: the email as plain text (no pill), the same size as before; underline on hover */
     .contact-mail {
       display: inline-flex;
       align-items: center;
-      min-height: 52px;
-      padding: 0.5em 1.25em;
-      border-radius: 9999px;
-      border: 1px solid rgba(108, 184, 255, 0.5);
-      background: rgba(11, 44, 177, 0.35);
-      box-shadow: 0 0 30px rgba(55, 129, 252, 0.22);
+      min-height: 44px;          /* still an easy tap target */
       font-size: clamp(16px, 1.7vw, 24px);
       letter-spacing: -0.01em;
-      text-decoration: none;
-      transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     }
-    .contact-mail:hover { color: #ffffff; background: rgba(25, 81, 252, 0.65); border-color: #cbe9fd; box-shadow: 0 0 40px rgba(55, 129, 252, 0.55); }
-    .contact-mail:focus-visible { border-radius: 9999px; }
 
     /* Readability floor: no text under 12px, labels at ~90% strength */
     html .text-\[11px\] { font-size: 12px; }
@@ -2170,7 +2163,40 @@
       /* Contact: the slate sits centred in its space instead of leaving an empty screen above it */
       .contact-slate { justify-content: center; padding-top: 72px; }
     }
-  </style>
+  
+    /* ================= Design pass 2 (critique follow-up) ================= */
+    /* Readable body copy: regular weight and a brighter grey on navy */
+    .text-body-lg { font-weight: 400; }
+    .text-on-surface-variant { color: #b8c6e2; }
+    /* Less gap between the thumbnails strip and OTT & Commercial */
+    #workTabServices { padding-top: 32px; }
+    @media (min-width: 768px) { #workTabServices { padding-top: 40px; } }
+    /* Featured reel: one counter, no extra badges or how-to hints */
+    #sprocketContainer .sp-reel-pill,
+    #sprocketContainer .sp-sub,
+    #sprocketContainer .sp-hint,
+    #sprocketContainer .sp-film-pill,
+    #sprocketContainer .sp-scroll-hint { display: none !important; }
+    #sprocketContainer .sp-bottom-controls { gap: 10px; }
+    /* Featured reel: the trailer is the hero, the wheel steps back.
+       Wheel centre sits at x = -205px (left -600 + 395); cards pivot around it. */
+    @media (min-width: 1121px) {
+      #sprocketContainer { --sp-card-left: clamp(300px, 26vw, 420px); }
+      #sprocketContainer .sp-reel-wrap { left: -600px; }
+      #sprocketContainer .sp-beam,
+      #sprocketContainer .sp-beam-core { left: 170px; }
+      #sprocketContainer .sp-arc-card {
+        left: var(--sp-card-left);
+        width: clamp(380px, 31vw, 460px);
+        margin-top: -150px;
+        transform-origin: calc(-1 * (var(--sp-card-left) + 205px)) 50%;
+      }
+      #sprocketContainer .sp-arc-card .sp-arc-card-inner { padding: 10px 10px 14px; }
+    }
+    @media (min-width: 1121px) and (max-height: 760px) {
+      #sprocketContainer .sp-arc-card { width: 360px; margin-top: -130px; }
+    }
+</style>
   <link rel="stylesheet" href="astronaut/astronaut.css">
   <style>
     /* ================= Inspired pass (SweetTape + worksruthi) =================
@@ -2207,9 +2233,10 @@
       top: calc(100% - 0.42em);
       transform: translate3d(var(--fs-gx, 0px), 0, 0);
       white-space: nowrap;
-      font-family: "Star Jedi", "Jost", sans-serif;
-      text-transform: lowercase;
-      font-size: clamp(90px, 17vw, 260px);
+      font-family: "Hubot Sans Expanded", "Jost", sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: clamp(80px, 14vw, 220px);
       line-height: 1;
       color: transparent;
       -webkit-text-stroke: 1px rgba(108, 184, 255, 0.14);
@@ -2303,7 +2330,7 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
     }
-    .fs-end strong { font: 400 clamp(34px, 4vw, 54px)/1 "Star Jedi", "Jost", sans-serif; text-transform: lowercase; letter-spacing: 0.04em; color: #fff; }
+    .fs-end strong { font: 700 clamp(34px, 4vw, 54px)/1 "Hubot Sans Expanded", "Jost", sans-serif; letter-spacing: 0.02em; color: #fff; }
     .fs-end::after { display: none; }
     .fs-meta {
       display: flex;
@@ -2338,12 +2365,12 @@
     }
     .skill-reel > span > span:first-child { display: none; }
     .skill-reel > span > span:last-child {
-      font-family: "Star Jedi", "Jost", sans-serif !important;
-      text-transform: lowercase;
-      font-weight: 400 !important;
-      font-size: clamp(24px, 2.9vw, 42px) !important;
-      line-height: 1.18 !important;
-      letter-spacing: 0.04em !important;
+      font-family: "Hubot Sans Expanded", "Jost", sans-serif !important;
+      text-transform: uppercase;
+      font-weight: 700 !important;
+      font-size: clamp(22px, 2.6vw, 38px) !important;
+      line-height: 1.2 !important;
+      letter-spacing: 0.02em !important;
       color: #f4f7ff;
     }
     .skill-reel > span:nth-child(even) > span:last-child { color: #6cb8ff; }
@@ -2381,19 +2408,27 @@
     @media (max-width: 767px) { .ott-b > article, .ott-b > article:nth-child(2) { --from: 0%; } }
 
     /* ---- 6. Giant faint name rising behind the Moon horizon ---- */
+    /* The name rises from behind the Moon's horizon as the page ends (--rise 0→1, set on scroll) */
     .end-watermark {
+      --rise: 1;
       position: absolute;
       left: 50%;
-      bottom: 34%;
-      transform: translateX(-50%);
+      /* lifted 50px so the N clears the Moon's hill on the right; the padding lets the fill reach
+         the bottom of the letters (Star Jedi draws them below its line box) */
+      bottom: calc(34% + 50px - 0.08em);
+      padding-bottom: 0.08em;
+      transform: translate(-50%, calc((1 - var(--rise)) * 75%));
+      opacity: calc(0.25 + 0.75 * var(--rise));
       z-index: 3;
       white-space: nowrap;
-      font-family: "Star Jedi", "Jost", sans-serif;
-      text-transform: lowercase;
-      font-size: clamp(120px, 30vw, 520px);
+      font-family: "Hubot Sans Expanded", "Jost", sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: clamp(110px, 26vw, 460px);
       line-height: 0.8;
-      letter-spacing: 0.04em;
-      background: linear-gradient(180deg, rgba(203, 233, 253, 0.13), rgba(203, 233, 253, 0.02) 75%);
+      letter-spacing: 0.02em;
+      will-change: transform, opacity;
+      background: linear-gradient(180deg, rgba(203, 233, 253, 0.06), rgba(203, 233, 253, 0.01) 75%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -2582,7 +2617,7 @@
 
       <!-- EXPERIENCE TIMELINE SECTION -->
       <!-- Galactic Odyssey chronology: Moon → Earth → Sun alignment, comet traces the axis on scroll -->
-      <div class="film-scene" data-film-scene="02" data-film-title="Experience" data-film-hold="0.75" data-film-in="fade"><div class="film-frame" data-film-frame>
+      <div class="film-scene" data-film-scene="02" data-film-title="Experience" data-film-hold="0.45" data-film-in="fade"><div class="film-frame" data-film-frame>
       <section id="experience" class="relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
         <div class="odyssey-starfield" aria-hidden="true"><div class="odyssey-nebula"></div></div>
 
@@ -2717,11 +2752,6 @@
 
         <!-- SECTION 1: TRAILERS & REELS (Toggled between Full-Bleed 35mm Sprocket & Classic Inline Cinema Stage) -->
         <div id="workTabVideos" class="work-scroll-section flex flex-col gap-10">
-          <div class="max-w-6xl mx-auto px-5 sm:px-8 w-full work-chapter-head">
-            <h3 class="section-title reveal-text font-headline text-title-lg md:text-headline-md text-on-surface flex items-center gap-2">
-              <span>Trailers <span class="title-amp">&amp;</span> Reels</span>
-            </h3>
-          </div>
           <!-- B1 + B2 + B5: Out-of-box full-bleed 35mm Sprocket Showcase mount (populated by js/reel-sprocket.js) -->
           <div id="sprocketContainer" class="hidden w-full"></div>
 
@@ -5515,6 +5545,19 @@
         wm.setAttribute('aria-hidden', 'true');
         wm.textContent = 'Arun';
         ground.prepend(wm);
+        // rises from behind the horizon over the last stretch of the page (stays risen with reduced motion)
+        if (!reduce) {
+          let wmTick = false;
+          const wmSync = () => {
+            wmTick = false;
+            const r = ground.getBoundingClientRect();
+            const t = clamp01((window.innerHeight - r.top) / (r.height * 0.95));
+            wm.style.setProperty('--rise', smooth(t).toFixed(3));
+          };
+          window.addEventListener('scroll', () => { if (!wmTick) { wmTick = true; requestAnimationFrame(wmSync); } }, { passive: true });
+          window.addEventListener('resize', wmSync, { passive: true });
+          wmSync();
+        }
       }
 
       /* ---------- 7. Smooth scroll (Lenis, MIT — darkroomengineering/lenis) ---------- */

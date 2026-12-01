@@ -91,7 +91,7 @@
           <div class="sp-top-bar">
             <div class="sp-brand-mark">
               <span class="sp-brand-dot" aria-hidden="true"></span>
-              <span id="spCutIndicator" class="sp-brand-label">CUT 01 / 0${stories.length} <span>//</span> 35MM GATE</span>
+              <span id="spCutIndicator" class="sp-brand-label">CUT 01 / 0${stories.length}</span>
             </div>
             <div class="sp-reel-pill">
               <span>REEL</span>
@@ -276,7 +276,7 @@
       spActiveIdx = idx;
       const item = stories[idx];
       if (spCutIndicator) {
-        spCutIndicator.innerHTML = `CUT 0${idx + 1} / 0${spCount} <span>//</span> 35MM GATE`;
+        spCutIndicator.innerHTML = `CUT 0${idx + 1} / 0${spCount}`;
       }
       spActiveQuote.textContent = item.quote;
       spVertIndex.textContent = item.role.toUpperCase();
