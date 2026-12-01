@@ -58,18 +58,22 @@
   animation: contactRec 1.6s steps(2, jump-none) infinite;
 }
 @keyframes contactRec { 0% { opacity: 1; } 100% { opacity: 0.25; } }
+/* Star Jedi (fonts/StarJedi.*) is loaded for this one title only; the rest of the site is Jost + JetBrains Mono */
+@font-face {
+  font-family: "Star Jedi";
+  src: url("../../fonts/StarJedi.woff2") format("woff2"), url("../../fonts/StarJedi.ttf") format("truetype");
+  font-display: swap;
+}
 .contact-title {
   margin-top: clamp(12px, 2.5vh, 36px);
-  font-family: "Jost", sans-serif;   /* outlined headline */
-  font-weight: 700;
-  font-size: clamp(38px, min(8.4vw, 12vh), 128px);
-  line-height: 1.02;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: transparent;
-  -webkit-text-stroke: max(1.5px, 0.016em) #f4f7ff;
-  text-wrap: balance;
-  max-width: 11ch;
+  font-family: "Star Jedi", "Jost", sans-serif;   /* the statement's Star Wars lettering, solid */
+  font-weight: 400;
+  font-size: clamp(32px, min(7vw, 10.5vh), 112px);
+  line-height: 1.08;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;   /* Star Jedi draws its plain capitals on the lowercase keys */
+  color: #f4f7ff;
+  white-space: nowrap;         /* two lines, broken by the <br> */
 }
 .contact-dot {
   display: inline-block;
