@@ -2168,6 +2168,7 @@
       .contact-slate { justify-content: center; padding-top: 72px; }
     }
   </style>
+  <link rel="stylesheet" href="astronaut/astronaut.css">
   <style>
     /* ================= Inspired pass (SweetTape + worksruthi) =================
        1 film strip (horizontal scroll)  2 blur list  3 orbit marquee  4 horizon edges
@@ -2376,32 +2377,32 @@
     .ott-b > article:hover { border-color: rgba(203, 233, 253, 0.75); }
     @media (max-width: 767px) { .ott-b > article, .ott-b > article:nth-child(2) { --from: 0%; } }
 
+    /* ---- 6. Giant faint name rising behind the Moon horizon ---- */
+    .end-watermark {
+      position: absolute;
+      left: 50%;
+      bottom: 34%;
+      transform: translateX(-50%);
+      z-index: 3;
+      white-space: nowrap;
+      font-family: "Star Jedi", "Jost", sans-serif;
+      text-transform: lowercase;
+      font-size: clamp(120px, 30vw, 520px);
+      line-height: 0.8;
+      letter-spacing: 0.04em;
+      background: linear-gradient(180deg, rgba(203, 233, 253, 0.13), rgba(203, 233, 253, 0.02) 75%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      pointer-events: none;
+      user-select: none;
+    }
     @media (prefers-reduced-motion: reduce) {
       .skill-reel > span { opacity: 1; filter: none; transform: none; }
       .ott-b > article { transform: none; opacity: 1; }
       .ott-b > article .aspect-video > img { clip-path: none; }
     }
-    /* ---- End scene: static astronaut on the Moon (images/end/), Earth rising behind "Let's Create" ---- */
-    :root { --astro-moon-scene-h: clamp(260px, 36vw, 520px); }
-    @media (max-width: 767px) { :root { --astro-moon-scene-h: 300px; } }
-    .end-scene { position: relative; height: var(--astro-moon-scene-h); z-index: 4; }
-    /* original render (tools/render-end-scene.py); its sky is transparent, so the site's starfield shows through */
-    .end-moon {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; object-position: 50% 12%;
-      -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
-      mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
-    }
-    .end-earth {
-      position: absolute; right: 9%; bottom: calc(100% + 9vh);
-      width: clamp(140px, 16vw, 280px); height: auto;
-      pointer-events: none;
-    }
-    @media (max-width: 767px) {
-      .end-moon { object-position: 50% 30%; }
-      .end-earth { right: 6%; bottom: calc(100% + 44vh); width: 110px; }
-    }
-</style>
+  </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-electric-blue/40 selection:text-frost-blue">
 
@@ -3202,13 +3203,9 @@
   </script>
 
 
-  <!-- End scene: an original still (tools/render-end-scene.py) of a tiny astronaut resting on the Moon, Earth in the sky above "Let's Create".
-       (The animated astronaut module in astronaut/ is no longer loaded; its files are kept.) -->
+  <!-- Astronaut story module (astronaut/README.md): the moon scene is built here -->
   <div class="end-ground">
-    <div class="end-scene" aria-hidden="true">
-      <img class="end-earth" src="images/end/earth.webp" alt="" decoding="async" loading="lazy">
-      <img class="end-moon" src="images/end/moon-ground.webp" alt="" decoding="async" loading="lazy">
-    </div>
+    <div data-astronaut="moon"></div>
     <footer class="end-credits px-5 sm:px-8">
       <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-4 text-center sm:text-left">
         <p class="font-label text-label-sm">© 2026 Arun. Video Editor, Graphic Designer &amp; Digital Marketing Executive.</p>
@@ -5470,6 +5467,16 @@
         });
       }
 
+      /* ---------- 6. Giant faint name rising behind the Moon horizon ---------- */
+      const ground = document.querySelector('.end-ground');
+      if (ground && !ground.querySelector('.end-watermark')) {
+        const wm = document.createElement('div');
+        wm.className = 'end-watermark';
+        wm.setAttribute('aria-hidden', 'true');
+        wm.textContent = 'Arun';
+        ground.prepend(wm);
+      }
+
       /* ---------- 7. Smooth scroll (Lenis, MIT — darkroomengineering/lenis) ---------- */
       if (!reduce && typeof window.Lenis === 'function') {
         const lenis = new window.Lenis({
@@ -5495,5 +5502,6 @@
       requestTick();
     })();
   </script>
+  <script src="astronaut/astronaut.js" defer></script>
 </body>
 </html>
