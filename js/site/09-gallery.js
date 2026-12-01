@@ -58,7 +58,7 @@ const filterActiveClasses = ['bg-cobalt-blue/65', 'text-frost-blue', 'border-ice
 const filterInactiveClasses = ['text-on-surface-variant', 'border-transparent', 'hover:text-frost-blue'];
 
 let activeGalleryFilter = 'all';
-let galleryViewMode = 'strip';
+let galleryViewMode = 'wall';   // 'wall': js/site/19-poster-wall.js shows every piece; 'strip' brings back the carousel / film strip
 
 function getItemAspect(item) {
   if (item.naturalAspect) return item.naturalAspect;

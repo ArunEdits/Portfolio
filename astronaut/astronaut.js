@@ -597,6 +597,8 @@
     // true: he stays at the station's handrail beside About for good (no slip, no cameo, no landing;
     // the Moon's chair stays empty). false: the full story plays.
     stayAtStation: true,
+    // false: the astronaut and his tether are hidden (the station and the Moon scene stay). true: he shows.
+    showAstronaut: false,
     autoSlip: 4,                     // s the station has been in view: the slip also starts on its own
     slipVelocity: [-27, 19],         // px/s slow drift after the slip (page space; the tug slows him further)
     slipMaxTime: 7,                  // s safety cap before the hook lets go regardless
@@ -1095,6 +1097,7 @@
    * DOM: overlay (rope + particles + figure)
    * ===================================================================== */
   function buildOverlay() {
+    if (!CONFIG.showAstronaut) document.documentElement.classList.add('astro-no-figure');
     const overlay = document.createElement('div');
     overlay.id = 'astro-overlay';
     overlay.setAttribute('aria-hidden', 'true');

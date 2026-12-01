@@ -243,3 +243,8 @@
 @media (prefers-reduced-motion: reduce) {
   .astro-figure { transition: none; }
 }
+
+/* CONFIG.showAstronaut = false: no astronaut and no tether (the station and the Moon scene stay) */
+.astro-no-figure .astro-figure,
+.astro-no-figure #astro-rope,
+.astro-no-figure #astro-page { display: none !important; }
