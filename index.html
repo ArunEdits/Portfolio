@@ -2431,6 +2431,63 @@
       .ott-b > article .aspect-video > img { clip-path: none; }
     }
   </style>
+<style>
+    /* ---- Worked With: monitor wall. Every client on one screen bank; tiles power on as it scrolls in ---- */
+    .ww { padding: clamp(84px, 10vw, 150px) 0 clamp(72px, 9vw, 130px); background: radial-gradient(120% 80% at 50% 110%, rgba(11, 44, 177, 0.22), transparent 65%); }
+    .ww-wall { -webkit-mask-image: none; mask-image: none; }
+    .ww-title { margin-bottom: clamp(26px, 3vw, 40px); }
+    .ww-group { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; font-family: ui-monospace, "JetBrains Mono", monospace; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(214, 230, 255, 0.72); }
+    .ww-group::after { content: ""; flex: 1; height: 1px; align-self: center; background: linear-gradient(to right, rgba(108, 184, 255, 0.35), transparent); }
+    .ww-count { color: #6cb8ff; }
+    .ww-grid { list-style: none; margin: 0 0 clamp(28px, 4vw, 44px); padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 16px); }
+    .ww-grid:last-child { margin-bottom: 0; }
+    .ww-tile.client-logo, .ww-stat {
+      position: relative; height: auto; padding: 0; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(110% 90% at 50% 38%, rgba(36, 72, 160, 0.30), rgba(5, 9, 24, 0.92) 72%);
+      border: 1px solid rgba(108, 184, 255, 0.16);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 10px 30px -18px rgba(0, 0, 0, 0.9);
+      transition: border-color 260ms ease, transform 260ms ease, box-shadow 260ms ease;
+    }
+    /* scanlines + glass glare */
+    .ww-tile::before, .ww-stat::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+      background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+                  linear-gradient(160deg, rgba(255, 255, 255, 0.06), transparent 40%);
+    }
+    .ww-tile img { height: calc(clamp(30px, 3.6vw, 54px) * var(--logo-k, 1)); max-width: 68%; object-fit: contain; opacity: 0.62; margin-top: -6%; }
+    .ww-ch { position: absolute; top: 9px; left: 11px; font: 500 12px/1 ui-monospace, "JetBrains Mono", monospace; letter-spacing: 0.16em; color: rgba(108, 184, 255, 0.6); }
+    .ww-ch::before { content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 6px; border-radius: 50%; background: #6cb8ff; box-shadow: 0 0 6px #6cb8ff; vertical-align: 1px; }
+    .ww-name { position: absolute; left: 0; right: 0; bottom: 9px; padding: 0 10px; text-align: center; font-size: 12px; line-height: 1.2; letter-spacing: 0.04em; color: rgba(214, 230, 255, 0.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 260ms ease; }
+    .ww-tile:hover { border-color: rgba(108, 184, 255, 0.55); transform: translateY(-3px); box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.4), 0 0 28px -6px rgba(108, 184, 255, 0.45); }
+    .ww-tile:hover .ww-name { color: #fff; }
+    .ww-stat { flex-direction: column; gap: 6px; border-color: rgba(108, 184, 255, 0.32); background: radial-gradient(110% 90% at 50% 40%, rgba(11, 44, 177, 0.45), rgba(5, 9, 24, 0.92) 75%); }
+    .ww-stat-num { font-size: clamp(34px, 4.2vw, 60px); line-height: 1; color: #fff; text-shadow: 0 0 24px rgba(108, 184, 255, 0.6); }
+    .ww-stat-label { text-align: center; padding: 0 8px; font: 500 12px/1.2 ui-monospace, "JetBrains Mono", monospace; letter-spacing: 0.2em; text-transform: uppercase; color: #6cb8ff; }
+
+    /* power-on: each screen opens from a bright line, one after another */
+    .ww-js .ww-tile, .ww-js .ww-stat { clip-path: inset(50% 50% 50% 50%); }
+    .ww-js.is-on .ww-tile, .ww-js.is-on .ww-stat { animation: wwPowerOn 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i) * 70ms); }
+    @keyframes wwPowerOn {
+      0%   { clip-path: inset(49.6% 50% 49.6% 50%); filter: brightness(3); }
+      35%  { clip-path: inset(49.6% 0 49.6% 0); filter: brightness(2.4); }
+      100% { clip-path: inset(0 0 0 0); filter: brightness(1); }
+    }
+    /* the power-on animation would otherwise be replaced by the flash animation on the img only, so they never clash */
+
+    @media (max-width: 767px) {
+      .ww-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ww-ch { display: none; }
+      .ww-tile img { height: calc(clamp(30px, 8vw, 40px) * var(--logo-k, 1)); margin-top: -10%; }
+      .ww-name { font-size: 12px; bottom: 7px; white-space: normal; line-height: 1.15; }
+      .ww-stat-label { letter-spacing: 0.12em; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ww-js .ww-tile, .ww-js .ww-stat { clip-path: none; animation: none !important; }
+      .ww-tile:hover { transform: none; }
+    }
+
+</style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-electric-blue/40 selection:text-frost-blue">
 
@@ -2671,41 +2728,31 @@
       </section>
       </div></div>
 
-      <!-- DOCKED STUDIO & OTT MARQUEE (after Experience) -->
-      <section aria-label="Studios and OTT Platforms" class="relative py-8 md:py-10 border-y border-outline-variant/40 bg-deep-navy/25 backdrop-blur-sm overflow-hidden">
-        <div class="max-w-6xl mx-auto px-5 sm:px-8 mb-5 flex items-center justify-between gap-4">
-          <p class="font-label text-label-sm uppercase tracking-widest text-ice-glow/85">
+      <!-- WORKED WITH: monitor wall (after Experience) -->
+      <section aria-label="Studios and OTT Platforms" class="ww relative overflow-hidden">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+          <p class="font-label text-label-sm uppercase tracking-widest text-ice-glow/85 ww-title">
             Worked With · Studios &amp; OTT
           </p>
-          <span class="font-mono text-[11px] text-on-surface-variant/75 hidden sm:inline">50+ Delivered Releases</span>
-        </div>
-
-        <div class="marquee-wrap client-logos-wrap relative w-full overflow-hidden">
-          <div class="marquee-track client-logos-track">
-            <!-- Set 1 -->
-            <span class="client-logo" style="--logo-k:1.05"><img src="images/clients/lyca-productions.webp" alt="Lyca Productions" title="Lyca Productions" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.82"><img src="images/clients/aha.webp" alt="aha" title="aha" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.95"><img src="images/clients/divo.webp" alt="Divo Movies" title="Divo Movies" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.95"><img src="images/clients/rkfi.webp" alt="Raaj Kamal Films International" title="Raaj Kamal Films International" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.95"><img src="images/clients/indo-overseas-films.webp" alt="Indo Overseas Films" title="Indo Overseas Films" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.8"><img src="images/clients/prime-video.webp" alt="Prime Video" title="Prime Video" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.62"><img src="images/clients/mx-player.webp" alt="MX Player" title="MX Player" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:1.05"><img src="images/clients/sathya-jyothi-films.webp" alt="Sathya Jyothi Films" title="Sathya Jyothi Films" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:1.0"><img src="images/clients/ags-entertainment.webp" alt="AGS Entertainment" title="AGS Entertainment" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.88"><img src="images/clients/passion-studios.webp" alt="Passion Studios" title="Passion Studios" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:1.15"><img src="images/clients/thirupathi-brothers.webp" alt="Thirupathi Brothers" title="Thirupathi Brothers" decoding="async" draggable="false"></span>
-            <!-- Set 2 (seamless loop) -->
-            <span class="client-logo" style="--logo-k:1.05" aria-hidden="true"><img src="images/clients/lyca-productions.webp" alt="" title="Lyca Productions" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.82" aria-hidden="true"><img src="images/clients/aha.webp" alt="" title="aha" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.95" aria-hidden="true"><img src="images/clients/divo.webp" alt="" title="Divo Movies" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.95" aria-hidden="true"><img src="images/clients/rkfi.webp" alt="" title="Raaj Kamal Films International" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.95" aria-hidden="true"><img src="images/clients/indo-overseas-films.webp" alt="" title="Indo Overseas Films" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.8" aria-hidden="true"><img src="images/clients/prime-video.webp" alt="" title="Prime Video" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.62" aria-hidden="true"><img src="images/clients/mx-player.webp" alt="" title="MX Player" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:1.05" aria-hidden="true"><img src="images/clients/sathya-jyothi-films.webp" alt="" title="Sathya Jyothi Films" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:1.0" aria-hidden="true"><img src="images/clients/ags-entertainment.webp" alt="" title="AGS Entertainment" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.88" aria-hidden="true"><img src="images/clients/passion-studios.webp" alt="" title="Passion Studios" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:1.15" aria-hidden="true"><img src="images/clients/thirupathi-brothers.webp" alt="" title="Thirupathi Brothers" decoding="async" draggable="false"></span>
+          <div class="client-logos-wrap ww-wall">
+            <p class="ww-group"><span>Studios</span><span class="ww-count">08</span></p>
+            <ul class="ww-grid" role="list">
+            <li class="client-logo ww-tile" style="--logo-k:1.05;--i:0"><span class="ww-ch" aria-hidden="true">CH 01</span><img src="images/clients/lyca-productions.webp" alt="Lyca Productions" title="Lyca Productions" decoding="async" draggable="false"><span class="ww-name" aria-hidden="true">Lyca Productions</span></li>
+            <li class="client-logo ww-tile" style="--logo-k:1.0;--i:1"><span class="ww-ch" aria-hidden="true">CH 02</span><img src="images/clients/ags-entertainment.webp" alt="AGS Entertainment" title="AGS Entertainment" decoding="async" draggable="false"><span class="ww-name" aria-hidden="true">AGS Entertainment</span></li>
+            <li class="client-logo ww-tile" style="--logo-k:0.95;--i:2"><span class="ww-ch" aria-hidden="true">CH 03</span><img src="images/clients/rkfi.webp" alt="Raaj Kamal Films International" title="Raaj Kamal Films International" decoding="async" draggable="false"><span class="ww-name" aria-hidden="true">Raaj Kamal Films International</span></li>
+            <li class="client-logo ww-tile" style="--logo-k:1.05;--i:3"><span class="ww-ch" aria-hidden="true">CH 04</span><img src="images/clients/sathya-jyothi-films.webp" alt="Sathya Jyothi Films" title="Sathya Jyothi Films" decoding="async" draggable="false"><span class="ww-name" aria-hidden="true">Sathya Jyothi Films</span></li>
+            <li class="client-logo ww-tile" style="--logo-k:0.95;--i:4"><span class="ww-ch" aria-hidden="true">CH 05</span><img src="images/clients/divo.webp" alt="Divo Movies" title="Divo Movies" decoding="async" draggable="false"><span class="ww-name" aria-hidden="true">Divo Movies</span></li>
+            <li class="client-logo ww-tile" style="--logo-k:0.95;--i:5"><span class="ww-ch" aria-hidden="true">CH 06</span><img src="images/clients/indo-overseas-films.webp" alt="Indo Overseas Films" title="Indo Overseas Films" decoding="async" draggable="false"><span class="ww-name" aria-hidden="true">Indo Overseas Films</span></li>
+            <li class="client-logo ww-tile" style="--logo-k:0.88;--i:6"><span class="ww-ch" aria-hidden="true">CH 07</span><img src="images/clients/passion-studios.webp" alt="Passion Studios" title="Passion Studios" decoding="async" draggable="false"><span class="ww-name" aria-hidden="true">Passion Studios</span></li>
+            <li class="client-logo ww-tile" style="--logo-k:1.15;--i:7"><span class="ww-ch" aria-hidden="true">CH 08</span><img src="images/clients/thirupathi-brothers.webp" alt="Thirupathi Brothers" title="Thirupathi Brothers" decoding="async" draggable="false"><span class="ww-name" aria-hidden="true">Thirupathi Brothers</span></li>
+            </ul>
+            <p class="ww-group"><span>OTT Platforms</span><span class="ww-count">03</span></p>
+            <ul class="ww-grid" role="list">
+            <li class="client-logo ww-tile" style="--logo-k:0.8;--i:8"><span class="ww-ch" aria-hidden="true">CH 09</span><img src="images/clients/prime-video.webp" alt="Prime Video" title="Prime Video" decoding="async" draggable="false"><span class="ww-name" aria-hidden="true">Prime Video</span></li>
+            <li class="client-logo ww-tile" style="--logo-k:0.82;--i:9"><span class="ww-ch" aria-hidden="true">CH 10</span><img src="images/clients/aha.webp" alt="aha" title="aha" decoding="async" draggable="false"><span class="ww-name" aria-hidden="true">aha</span></li>
+            <li class="client-logo ww-tile" style="--logo-k:0.62;--i:10"><span class="ww-ch" aria-hidden="true">CH 11</span><img src="images/clients/mx-player.webp" alt="MX Player" title="MX Player" decoding="async" draggable="false"><span class="ww-name" aria-hidden="true">MX Player</span></li>
+            <li class="ww-stat" style="--i:11"><span class="ww-stat-num font-headline">50+</span><span class="ww-stat-label">Delivered Releases</span></li>
+            </ul>
           </div>
         </div>
       </section>
@@ -5086,7 +5133,7 @@
       }
 
       function visibleOn(sideIdx, wr) {
-        const inset = wr.width * 0.1;           // skip the faded edges
+        const inset = wrap.classList.contains('ww-wall') ? -1 : wr.width * 0.1;           // skip the faded edges
         const mid = wr.left + wr.width / 2;
         return logos.filter((img) => {
           if (img === last || img.classList.contains('is-flash') || img.classList.contains('is-flash-double')) return false;
@@ -5474,7 +5521,15 @@
       /* ---------- 3 + 4. Orbit marquee and planet-curve horizon edges ---------- */
       const wrap = document.querySelector('.client-logos-wrap');
       const bandSec = wrap && wrap.closest('section');
-      if (wrap && bandSec) {
+      if (wrap && bandSec && wrap.classList.contains('ww-wall')) {
+        const edge = document.createElement('div');
+        edge.className = 'horizon-edge';
+        edge.setAttribute('aria-hidden', 'true');
+        bandSec.prepend(edge);
+        const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { wrap.classList.add('is-on'); io.disconnect(); } }, { threshold: 0.2 });
+        wrap.classList.add('ww-js');
+        io.observe(wrap);
+      } else if (wrap && bandSec) {
         bandSec.classList.add('orbit-on');
         const logos = Array.from(wrap.querySelectorAll('.client-logo:not([aria-hidden="true"])'));
         const NS = 'http://www.w3.org/2000/svg';
