@@ -25,6 +25,12 @@
       background-color: #02030a;
       color: #f4f7ff;
       overflow-x: clip;
+      font-optical-sizing: auto;
+    }
+    .font-display,
+    .font-headline,
+    h1, h2, h3 {
+      font-optical-sizing: auto;
     }
 
     /* Subtle architectural grid texture for inner sections */
@@ -140,10 +146,13 @@
     #siteHeader.is-over-content #homeLink {
       padding: 7px 15px 7px 13px;
       background-color: rgba(3, 9, 30, 0.58);
-      border-color: rgba(108, 184, 255, 0.3);
+      border-color: rgba(108, 184, 255, 0.34);
       box-shadow: 0 8px 28px rgba(2, 3, 10, 0.55), inset 0 1px 1px rgba(203, 233, 253, 0.16);
       -webkit-backdrop-filter: blur(14px) saturate(140%);
       backdrop-filter: blur(14px) saturate(140%);
+      color: #e2f1ff;
+      font-weight: 500;
+      letter-spacing: 0.01em;
     }
     #siteHeader.is-over-content #homeLink .home-rest {
       max-width: 0;
@@ -411,15 +420,18 @@
       .filter-scroll { -webkit-mask-image: none; mask-image: none; }
     }
 
-    /* Scroll reveal */
-    .reveal-section {
-      transition: opacity 650ms cubic-bezier(0.16, 1, 0.3, 1), transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    /* Kinetic reveal: headings, Log kickers, and display quotes only (early, once) */
+    .reveal-text {
+      transition:
+        opacity 520ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+        transform 580ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+      will-change: opacity, transform;
     }
-    .reveal-pending {
+    .reveal-text.is-pending {
       opacity: 0;
-      transform: translateY(20px);
+      transform: translateY(14px);
     }
-    .reveal-visible {
+    .reveal-text.is-revealed {
       opacity: 1;
       transform: translateY(0);
     }
@@ -740,9 +752,12 @@
       .dust-particle, .marquee-track, .hero-enter, .scroll-cue-chevron, .global-starfield::after, .orbit-divider > span {
         animation: none !important;
       }
-      .reveal-pending {
-        opacity: 1;
-        transform: none;
+      .hero-enter,
+      .reveal-text,
+      .reveal-text.is-pending {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
       }
     }
 
@@ -755,19 +770,126 @@
     }
 
     /* C1 / C2: Unified #work tab switcher & active inline YouTube card state */
+    /* AD5: Sliding jump-pill indicator & optical typography */
     .work-tab-btn {
-      color: rgba(203, 233, 253, 0.72);
+      position: relative;
+      z-index: 1;
+      color: rgba(203, 233, 253, 0.78);
+      font-weight: 500;
+      letter-spacing: 0.01em;
       border: 1px solid transparent;
-      transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+      transition: color 220ms ease;
     }
     .work-tab-btn:hover {
-      color: #cbe9fd;
+      color: #e6f2ff;
     }
     .work-tab-btn.is-active {
-      background: rgba(11, 44, 177, 0.65);
-      color: #cbe9fd;
-      border-color: rgba(108, 184, 255, 0.45);
-      box-shadow: 0 0 18px rgba(55, 129, 252, 0.35), inset 0 1px 1px rgba(203, 233, 253, 0.25);
+      color: #ffffff;
+      text-shadow: 0 0 12px rgba(203, 233, 253, 0.32);
+    }
+    .work-tab-indicator {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 0;
+      width: 0;
+      border-radius: 9999px;
+      background: rgba(11, 44, 177, 0.72);
+      border: 1px solid rgba(108, 184, 255, 0.5);
+      box-shadow: 0 0 18px rgba(55, 129, 252, 0.38), inset 0 1px 1px rgba(203, 233, 253, 0.28);
+      transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .work-hub-tabs {
+      position: relative;
+      width: fit-content;
+      max-width: 100%;
+      align-self: flex-start;
+    }
+    /* AD1: Origin-anchored modal transitions */
+    #projectModal {
+      opacity: 0;
+      transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #projectModal.is-open {
+      opacity: 1;
+    }
+    #projectModal.is-closing {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #projectModalShell {
+      transform: scale(0.94);
+      opacity: 0;
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+      will-change: transform, opacity;
+    }
+    #projectModal.is-open #projectModalShell {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+    /* AD2: Instant pointer-down press compression */
+    #navCtaBtn:active,
+    .work-tab-btn:active,
+    .gallery-filter-btn:active,
+    .work-playlist-btn:active,
+    .about-visual-switch:active,
+    #carouselPrevBtn:active,
+    #carouselNextBtn:active,
+    #modalCloseBtn:active,
+    #modalExternalLink:active,
+    #inlineCinemaPlayBtn:active,
+    #contactForm button[type="submit"]:active,
+    #sprocketContainer .sp-step-btn:active,
+    #sprocketContainer .sp-cut-btn:active {
+      transform: scale(0.95);
+      transition: transform 90ms ease-out !important;
+    }
+    #sprocketContainer .sp-arc-card:active .sp-arc-card-inner,
+    .youtube-card:active,
+    .gallery-card:active {
+      transform: scale(0.985);
+      transition: transform 90ms ease-out !important;
+    }
+    /* AD4: Accessibility fallbacks for reduced-transparency and high-contrast */
+    @media (prefers-reduced-transparency: reduce) {
+      #siteHeader.is-over-content #homeLink,
+      .work-hub-tabs,
+      .work-tab-indicator,
+      #projectModal,
+      #projectModalShell,
+      [class*="backdrop-blur"] {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+      #siteHeader.is-over-content #homeLink,
+      .work-hub-tabs,
+      #projectModalShell,
+      [class*="backdrop-blur"] {
+        background-color: #050c24 !important;
+      }
+      #projectModal {
+        background-color: rgba(2, 3, 10, 0.96) !important;
+      }
+      #sprocketContainer .sp-reel-pill,
+      #sprocketContainer .sp-cut-btn,
+      #sprocketContainer .sp-step-btn {
+        background: #071236 !important;
+      }
+    }
+    @media (prefers-contrast: more) {
+      #siteHeader.is-over-content #homeLink,
+      .work-hub-tabs,
+      #projectModalShell,
+      #sprocketContainer .sp-arc-card-inner,
+      #sprocketContainer .sp-cut-btn {
+        border-color: rgba(169, 214, 255, 0.8) !important;
+      }
+      .work-tab-btn,
+      .text-on-surface-variant {
+        color: #d6ebff !important;
+      }
     }
     .youtube-card.is-playing {
       border-color: rgba(108, 184, 255, 0.85);
@@ -788,11 +910,6 @@
         align-items: flex-end;
         justify-content: space-between;
       }
-    }
-    .work-hub-tabs {
-      width: fit-content;
-      max-width: 100%;
-      align-self: flex-start;
     }
     @media (min-width: 1024px) {
       .work-hub-tabs { align-self: flex-end; }
@@ -1053,7 +1170,6 @@
       width: 274px;
       margin-top: -112px;
       transform-origin: -495px 50%;
-      transform-style: preserve-3d;
       cursor: pointer;
       pointer-events: auto;
       will-change: transform, opacity;
@@ -1483,10 +1599,17 @@
       #sprocketContainer .sp-step-btn {
         transform: rotate(-90deg);
       }
+      #sprocketContainer .sp-step-btn:active {
+        transform: rotate(-90deg) scale(0.95);
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       #sprocketContainer .sp-arc-card,
-      #sprocketContainer .sp-rotor { transition: none !important; }
+      #sprocketContainer .sp-rotor,
+      #projectModal,
+      #projectModalShell,
+      .work-tab-indicator { transition: none !important; }
+      #projectModalShell { transform: none !important; }
       #sprocketContainer .sp-beam,
       #sprocketContainer .sp-beam-core,
       #sprocketContainer .sp-eq-bar { animation: none !important; }
@@ -1632,10 +1755,10 @@
       </section>
 
       <!-- ABOUT ME SECTION (Editorial Split + Contact-Sheet Card) -->
-      <section id="about" class="reveal-section relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28 overflow-visible">
+      <section id="about" class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28 overflow-visible">
         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div class="lg:col-span-5 flex flex-col gap-5">
-            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
+            <h2 class="reveal-text font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
               <span>About Me</span>
               <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
             </h2>
@@ -1668,7 +1791,7 @@
           <!-- Editorial 2-Beat Narrative Split -->
           <div class="lg:col-span-7 flex flex-col gap-6 p-6 sm:p-9 rounded-xl bg-deep-navy/30 backdrop-blur-xl border border-ice-glow/20 shadow-[0_16px_48px_rgba(2,3,10,0.65),inset_0_1px_1px_rgba(203,233,253,0.16)]">
             <!-- Beat 1: Positioning Manifesto with Expressive Script Accent -->
-            <p class="font-display text-2xl sm:text-3xl leading-[1.2] tracking-tight text-on-surface text-balance">
+            <p class="reveal-text font-display text-2xl sm:text-3xl leading-[1.2] tracking-tight text-on-surface text-balance" style="--reveal-delay: 60ms;">
               From <span class="heading-accent text-blue-gradient">on-set cuts</span> to theatrical trailers &amp; high-CTR screens.
             </p>
 
@@ -1698,13 +1821,13 @@
 
       <!-- EXPERIENCE TIMELINE SECTION -->
       <!-- Galactic Odyssey chronology: Moon → Earth → Sun alignment, comet traces the axis on scroll -->
-      <section id="experience" class="reveal-section relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
+      <section id="experience" class="relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
         <div class="odyssey-starfield" aria-hidden="true"><div class="odyssey-nebula"></div></div>
 
         <div class="relative z-10 flex flex-col gap-14 md:gap-20">
           <div class="flex flex-col gap-2">
-            <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 02/04 · Flight Time</span>
-            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
+            <span class="reveal-text font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 02/04 · Flight Time</span>
+            <h2 class="reveal-text font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5" style="--reveal-delay: 60ms;">
               <span>Experience</span>
               <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
             </h2>
@@ -1762,12 +1885,12 @@
       </section>
 
       <!-- UNIFIED WORK & GALLERY SHOWCASE HUB (C1 + C2 + C3) -->
-      <section id="work" class="reveal-section relative py-20 md:py-28">
+      <section id="work" class="relative py-20 md:py-28">
         <div class="max-w-6xl mx-auto px-5 sm:px-8">
           <div class="work-hub-header">
             <div class="flex flex-col gap-3">
-              <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 03/04 · Selected Cuts</span>
-              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
+              <span class="reveal-text font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 03/04 · Selected Cuts</span>
+              <h2 class="reveal-text font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5" style="--reveal-delay: 60ms;">
                 <span>Work / Projects</span>
                 <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
               </h2>
@@ -1776,8 +1899,9 @@
               </p>
             </div>
 
-            <!-- F4: 3-Section Smooth-Scroll Jump Pills -->
-            <div role="group" aria-label="Jump to portfolio work section" class="work-hub-tabs filter-scroll inline-flex flex-nowrap items-center gap-1.5 p-1.5 rounded-full bg-deep-navy/55 backdrop-blur-md border border-ice-glow/25 overflow-x-auto shrink-0">
+            <!-- F4 + AD5: 3-Section Smooth-Scroll Jump Pills with Sliding Indicator -->
+            <div id="workHubTabs" role="group" aria-label="Jump to portfolio work section" class="work-hub-tabs filter-scroll inline-flex flex-nowrap items-center gap-1.5 p-1.5 rounded-full bg-deep-navy/55 backdrop-blur-md border border-ice-glow/25 overflow-x-auto shrink-0">
+              <span id="workTabIndicator" class="work-tab-indicator" aria-hidden="true"></span>
               <button type="button" id="tabBtnVideos" aria-pressed="true" data-work-tab="videos" class="work-tab-btn is-active shrink-0 whitespace-nowrap px-4 py-2 rounded-full font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
                 Trailers &amp; Reels
               </button>
@@ -1868,7 +1992,7 @@
             <div class="orbit-divider mb-12" aria-hidden="true"><span></span></div>
             <div class="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant/40 pb-4">
               <div class="flex items-center justify-between gap-3 sm:gap-6 w-full flex-wrap">
-                <h3 class="font-headline text-title-lg md:text-headline-md text-on-surface flex items-center gap-2 shrink-0">
+                <h3 class="reveal-text font-headline text-title-lg md:text-headline-md text-on-surface flex items-center gap-2 shrink-0">
                   <span>Thumbnails &amp; Posters</span>
                   <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
                 </h3>
@@ -1941,7 +2065,7 @@
         <div id="workTabServices" class="work-scroll-section pt-20 md:pt-24">
           <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col gap-8">
             <div class="orbit-divider mb-4" aria-hidden="true"><span></span></div>
-            <h3 class="font-headline text-title-lg md:text-headline-md text-on-surface flex items-center gap-2">
+            <h3 class="reveal-text font-headline text-title-lg md:text-headline-md text-on-surface flex items-center gap-2">
               <span>OTT &amp; Commercial</span>
               <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
             </h3>
@@ -1999,15 +2123,15 @@
       </section>
 
       <!-- CONTACT SECTION -->
-      <section id="contact" class="reveal-section relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
+      <section id="contact" class="relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div class="lg:col-span-5 flex flex-col gap-6">
-            <span class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 04/04 · Transmission</span>
-            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5">
+            <span class="reveal-text font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 04/04 · Transmission</span>
+            <h2 class="reveal-text font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5" style="--reveal-delay: 60ms;">
               <span>Contact</span>
               <span class="text-ember-arrow font-normal" aria-hidden="true">↘</span>
             </h2>
-            <p class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+            <p class="reveal-text font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance" style="--reveal-delay: 120ms;">
               Let&#39;s Create Something <span class="heading-accent text-blue-gradient">Unforgettable.</span>
             </p>
             <p class="font-body text-body-md text-on-surface-variant">
@@ -2086,9 +2210,9 @@
   <div data-astronaut="moon"></div>
 
 
-  <!-- Artwork & Video Showcase Modal -->
+  <!-- Artwork & Video Showcase Modal (AD1: Origin-Anchored) -->
   <div id="projectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-abyss-black/85 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="w-full max-w-3xl rounded-xl overflow-hidden bg-surface-container/95 border border-ice-glow/35 shadow-[0_24px_80px_rgba(2,3,10,0.95),0_0_40px_rgba(25,81,252,0.28)]">
+    <div id="projectModalShell" class="w-full max-w-3xl rounded-xl overflow-hidden bg-surface-container/95 border border-ice-glow/35 shadow-[0_24px_80px_rgba(2,3,10,0.95),0_0_40px_rgba(25,81,252,0.28)]">
       <div class="w-full max-h-[70vh] relative overflow-hidden bg-abyss-black flex items-center justify-center">
         <img id="modalImage" src="" alt="" class="w-full max-h-[70vh] object-contain">
         <div id="modalVideoWrap" class="hidden w-full aspect-video relative bg-abyss-black">
@@ -2205,15 +2329,26 @@
       services: document.getElementById('workTabServices'),
     };
     const workTabBtns = document.querySelectorAll('[data-work-tab]');
+    const workHubTabs = document.getElementById('workHubTabs');
+    const workTabIndicator = document.getElementById('workTabIndicator');
+
+    function syncWorkTabIndicator(activeBtn) {
+      if (!workTabIndicator || !activeBtn) return;
+      workTabIndicator.style.width = `${activeBtn.offsetWidth}px`;
+      workTabIndicator.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+    }
 
     function setActiveWorkTab(tabName, shouldScroll = true) {
       if (!workTabPanels[tabName]) return;
       activeWorkTab = tabName;
+      let activeBtnEl = null;
       workTabBtns.forEach((btn) => {
         const isSelected = btn.dataset.workTab === tabName;
         btn.classList.toggle('is-active', isSelected);
         btn.setAttribute('aria-pressed', String(isSelected));
+        if (isSelected) activeBtnEl = btn;
       });
+      syncWorkTabIndicator(activeBtnEl);
       if (shouldScroll) {
         workTabPanels[tabName].scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -2227,6 +2362,15 @@
       } else {
         setActiveNav('work');
       }
+    }
+
+    syncWorkTabIndicator(document.querySelector('[data-work-tab].is-active'));
+    window.addEventListener('resize', () => syncWorkTabIndicator(document.querySelector('[data-work-tab].is-active')), { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => syncWorkTabIndicator(document.querySelector('[data-work-tab].is-active')));
+    }
+    if (workHubTabs) {
+      workHubTabs.addEventListener('scroll', () => syncWorkTabIndicator(document.querySelector('[data-work-tab].is-active')), { passive: true });
     }
 
     workTabBtns.forEach((btn) => {
@@ -2280,32 +2424,11 @@
         const el = document.getElementById(id);
         if (el) navObserver.observe(el);
       });
-
-      // Scroll-triggered reveal animations
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!prefersReducedMotion) {
-        const revealObserver = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.remove('reveal-pending');
-              entry.target.classList.add('reveal-visible');
-              revealObserver.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.01 });
-
-        document.querySelectorAll('.reveal-section').forEach((section) => {
-          const rect = section.getBoundingClientRect();
-          if (rect.top > window.innerHeight * 0.92) {
-            section.classList.add('reveal-pending');
-          }
-          revealObserver.observe(section);
-        });
-      }
     }
 
-    // Artwork & Video Showcase modal
+    // Artwork & Video Showcase modal (AD1: Origin-anchored & interruptible)
     const modal = document.getElementById('projectModal');
+    const modalShell = document.getElementById('projectModalShell');
     const modalTitle = document.getElementById('modalTitle');
     const modalDesc = document.getElementById('modalDesc');
     const modalImage = document.getElementById('modalImage');
@@ -2313,10 +2436,50 @@
     const modalVideoFrame = document.getElementById('modalVideoFrame');
     const modalExternalLink = document.getElementById('modalExternalLink');
     const modalCloseBtn = document.getElementById('modalCloseBtn');
+    const modalReducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
     let lastFocusedEl = null;
+    let modalCloseTimer = null;
+
+    function getTriggerDelta(triggerEl) {
+      if (!triggerEl || typeof triggerEl.getBoundingClientRect !== 'function') return { dx: 0, dy: 24 };
+      const r = triggerEl.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) return { dx: 0, dy: 24 };
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      return {
+        dx: Math.max(-220, Math.min(220, (r.left + r.width / 2) - cx)),
+        dy: Math.max(-220, Math.min(220, (r.top + r.height / 2) - cy)),
+      };
+    }
+
+    function presentModalFromTrigger(triggerEl) {
+      clearTimeout(modalCloseTimer);
+      modalCloseTimer = null;
+      lastFocusedEl = triggerEl || document.activeElement;
+      modal.classList.remove('hidden', 'is-closing');
+      document.body.style.overflow = 'hidden';
+
+      if (modalReducedMotionMq.matches || !modalShell) {
+        if (modalShell) modalShell.style.transform = '';
+        modal.classList.add('is-open');
+        modalCloseBtn.focus();
+        return;
+      }
+
+      const { dx, dy } = getTriggerDelta(lastFocusedEl);
+      modal.classList.remove('is-open');
+      modalShell.style.transition = 'none';
+      modalShell.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.88)`;
+      modalShell.style.opacity = '0';
+      void modalShell.offsetWidth;
+      modalShell.style.transition = '';
+      modalShell.style.transform = '';
+      modalShell.style.opacity = '';
+      requestAnimationFrame(() => modal.classList.add('is-open'));
+      modalCloseBtn.focus();
+    }
 
     function openProjectModal(title, desc, imgSrc, triggerEl) {
-      lastFocusedEl = triggerEl || document.activeElement;
       modalTitle.textContent = title;
       modalDesc.textContent = desc;
       modalVideoFrame.removeAttribute('src');
@@ -2325,13 +2488,10 @@
       modalImage.classList.remove('hidden');
       modalImage.src = imgSrc;
       modalImage.alt = title;
-      modal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-      modalCloseBtn.focus();
+      presentModalFromTrigger(triggerEl);
     }
 
     function openVideoModal(title, desc, videoId, externalUrl, triggerEl) {
-      lastFocusedEl = triggerEl || document.activeElement;
       modalTitle.textContent = title;
       modalDesc.textContent = window.location.protocol === 'file:'
         ? `${desc} · Local file:// blocks YouTube embeds — preview via http://localhost or click Watch on YouTube ↗`
@@ -2350,19 +2510,34 @@
       } else {
         modalExternalLink.classList.add('hidden');
       }
-      modal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-      modalCloseBtn.focus();
+      presentModalFromTrigger(triggerEl);
     }
 
     function closeProjectModal() {
-      modal.classList.add('hidden');
+      if (modal.classList.contains('hidden')) return;
       modalVideoFrame.removeAttribute('src');
-      modalVideoWrap.classList.add('hidden');
+      modal.classList.remove('is-open');
+      modal.classList.add('is-closing');
       document.body.style.overflow = '';
-      if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
-        lastFocusedEl.focus();
+
+      const finishClose = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('is-closing');
+        modalVideoWrap.classList.add('hidden');
+        if (modalShell) modalShell.style.transform = '';
+        if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+          lastFocusedEl.focus();
+        }
+      };
+
+      if (modalReducedMotionMq.matches || !modalShell) {
+        finishClose();
+        return;
       }
+
+      const { dx, dy } = getTriggerDelta(lastFocusedEl);
+      modalShell.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.9)`;
+      modalCloseTimer = setTimeout(finishClose, 240);
     }
 
     modalCloseBtn.addEventListener('click', closeProjectModal);
@@ -2493,12 +2668,76 @@
         container: sprocketContainer,
         stories: youtubeWorks,
         getActiveWorkTab: () => activeWorkTab,
-        isModalOpen: () => !modal.classList.contains('hidden'),
+        isModalOpen: () => !modal.classList.contains('hidden') && !modal.classList.contains('is-closing'),
         onPlayCut: (item, triggerEl) => {
           openVideoModal(item.title, `${item.role} · ${item.desc}`, item.id, item.url, triggerEl);
         },
       });
     }
+
+    // Targeted kinetic text reveals: headings, Log kickers, and display quotes only.
+    // Triggers early (~100px before viewport), unobserves once revealed, and bypasses movement under reduced motion.
+    (() => {
+      const revealEls = Array.from(document.querySelectorAll('.reveal-text'));
+      if (!revealEls.length) return;
+      const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      const revealNow = (el) => {
+        el.classList.remove('is-pending');
+        el.classList.add('is-revealed');
+      };
+
+      const revealAllImmediately = () => {
+        revealEls.forEach(revealNow);
+      };
+
+      if (reducedMotionMq.matches || !('IntersectionObserver' in window)) {
+        revealAllImmediately();
+        return;
+      }
+
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 100) {
+            revealNow(entry.target);
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '0px 0px 100px 0px', threshold: 0 });
+
+      revealEls.forEach((el) => {
+        if (el.getBoundingClientRect().top <= window.innerHeight + 100) {
+          revealNow(el);
+        } else {
+          el.classList.add('is-pending');
+          revealObserver.observe(el);
+        }
+      });
+
+      const sweepPending = () => {
+        if (reducedMotionMq.matches) {
+          revealObserver.disconnect();
+          revealAllImmediately();
+          return;
+        }
+        revealEls.forEach((el) => {
+          if (!el.classList.contains('is-pending')) return;
+          if (el.getBoundingClientRect().top <= window.innerHeight + 100) {
+            revealNow(el);
+            revealObserver.unobserve(el);
+          }
+        });
+      };
+
+      window.addEventListener('scroll', sweepPending, { passive: true });
+      window.addEventListener('hashchange', sweepPending);
+      reducedMotionMq.addEventListener('change', () => {
+        if (reducedMotionMq.matches) {
+          revealObserver.disconnect();
+          revealAllImmediately();
+        }
+      });
+    })();
 
     const reelWorks = [
       {
@@ -3089,7 +3328,10 @@
       panoramicStage.classList.remove('is-dragging');
       if (dragMoved > 8) {
         velocity = Math.max(-8, Math.min(8, dragVelocity));
-        stripTarget = Math.round(stripPos + velocity * 0.22);
+        // AD3: Apple exponential deceleration projection for carousel throw landing
+        const unitPx = geom ? geom.cardW * 1.08 : 260;
+        const projPx = (velocity * unitPx / 1000) * 0.995 / (1 - 0.995);
+        stripTarget = Math.round(stripPos + projPx / unitPx);
         manualGlide = true;
       } else {
         velocity = 0;
