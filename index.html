@@ -2169,6 +2169,268 @@
     }
   </style>
   <link rel="stylesheet" href="astronaut/astronaut.css">
+  <style>
+    /* ================= Inspired pass (SweetTape + worksruthi) =================
+       1 film strip (horizontal scroll)  2 blur list  3 orbit marquee  4 horizon edges
+       5 tilted OTT collage  6 footer watermark  7 smooth scroll (Lenis)              */
+
+    /* ---- Lenis smooth scroll (from lenis/dist/lenis.css; the iframe rule is left out so embeds stay clickable) ---- */
+    html.lenis, html.lenis body { height: auto; }
+    html.lenis { scroll-behavior: auto !important; }
+    .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+    .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+
+    /* ---- 1. Thumbnails & Posters: horizontal film strip ---- */
+    .fs-sticky { position: relative; }
+    #workTabGallery.fs-on .fs-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #workTabGallery.fs-on .fs-sticky > .max-w-6xl { width: 100%; padding-bottom: 0; }
+    #workTabGallery.fs-on .fs-sticky .orbit-divider { margin-bottom: 28px; }
+    #panoramicView.fs-mode > #panoramicStage,
+    #panoramicView.fs-mode > #panoramicStage + div { display: none; }
+    .fs-strip { position: relative; padding: 26px 0 0; z-index: 0; }
+    .fs-band, .fs-meta { position: relative; z-index: 1; }
+    .fs-ghost {
+      position: absolute;
+      left: 0;
+      top: calc(100% - 0.42em);
+      transform: translate3d(var(--fs-gx, 0px), 0, 0);
+      white-space: nowrap;
+      font-family: "Star Jedi", "Jost", sans-serif;
+      text-transform: lowercase;
+      font-size: clamp(90px, 17vw, 260px);
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(108, 184, 255, 0.14);
+      pointer-events: none;
+      user-select: none;
+      will-change: transform;
+    }
+    .fs-band {
+      position: relative;
+      --fs-h: clamp(150px, min(34vh, 46vw), 330px);
+      padding: 30px 0;
+      background:
+        linear-gradient(90deg, transparent 0 8px, rgba(203, 233, 253, 0.16) 8px 20px, transparent 20px 28px) 0 9px / 28px 12px repeat-x,
+        linear-gradient(90deg, transparent 0 8px, rgba(203, 233, 253, 0.16) 8px 20px, transparent 20px 28px) 0 calc(100% - 9px) / 28px 12px repeat-x,
+        linear-gradient(180deg, rgba(2, 3, 10, 0.92), rgba(5, 12, 36, 0.92) 50%, rgba(2, 3, 10, 0.92));
+      border-top: 1px solid rgba(108, 184, 255, 0.22);
+      border-bottom: 1px solid rgba(108, 184, 255, 0.22);
+      box-shadow: 0 30px 80px rgba(2, 3, 10, 0.7);
+    }
+    .fs-track {
+      display: flex;
+      gap: 14px;
+      width: max-content;
+      padding: 0 max(20px, calc(50vw - 34rem));
+      transform: translate3d(var(--fs-x, 0px), 0, 0);
+      will-change: transform;
+    }
+    .fs-frame {
+      position: relative;
+      flex: none;
+      height: var(--fs-h);
+      aspect-ratio: var(--ar, 1.7778);
+      padding: 0;
+      border: 1px solid rgba(108, 184, 255, 0.22);
+      border-radius: 4px;
+      overflow: hidden;
+      background: #02030a;
+      cursor: pointer;
+      transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1), border-color 240ms ease, box-shadow 380ms ease;
+    }
+    .fs-frame img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+    .fs-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(2, 3, 10, 0.88), transparent 46%);
+      opacity: 0;
+      transition: opacity 260ms ease;
+    }
+    .fs-frame:hover, .fs-frame:focus-visible {
+      transform: translateY(-6px);
+      border-color: rgba(203, 233, 253, 0.8);
+      box-shadow: 0 0 34px rgba(55, 129, 252, 0.45);
+      outline: none;
+    }
+    .fs-frame:hover::after, .fs-frame:focus-visible::after { opacity: 1; }
+    .fs-cap {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 10px;
+      z-index: 1;
+      text-align: left;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 260ms ease, transform 260ms ease;
+    }
+    .fs-frame:hover .fs-cap, .fs-frame:focus-visible .fs-cap { opacity: 1; transform: none; }
+    .fs-cap b { display: block; font: 600 14px/1.25 "Jost", sans-serif; color: #f4f7ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fs-cap em { display: block; margin-top: 2px; font: 400 12px/1.3 "Jost", sans-serif; font-style: normal; color: #6cb8ff; }
+    .fs-num {
+      position: absolute;
+      left: 6px;
+      top: -24px;
+      font: 500 11px/1 "JetBrains Mono", monospace;
+      letter-spacing: 0.14em;
+      color: rgba(203, 233, 253, 0.45);
+    }
+    .fs-frame { overflow: visible; }
+    .fs-frame > .fs-clip { position: absolute; inset: 0; overflow: hidden; border-radius: 3px; }
+    .fs-end {
+      aspect-ratio: 1.1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(11, 44, 177, 0.28);
+      color: #e6f3ff;
+      font: 500 14px/1.2 "Jost", sans-serif;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .fs-end strong { font: 400 clamp(34px, 4vw, 54px)/1 "Star Jedi", "Jost", sans-serif; text-transform: lowercase; letter-spacing: 0.04em; color: #fff; }
+    .fs-end::after { display: none; }
+    .fs-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px max(20px, calc(50vw - 34rem)) 0;
+      font: 500 12px/1 "JetBrains Mono", monospace;
+      letter-spacing: 0.16em;
+      color: rgba(108, 184, 255, 0.92);
+    }
+    .fs-bar { flex: 1; height: 2px; border-radius: 2px; background: rgba(108, 184, 255, 0.16); overflow: hidden; }
+    .fs-bar > i { display: block; height: 100%; width: 100%; transform-origin: 0 50%; transform: scaleX(var(--fs-p, 0)); background: linear-gradient(90deg, #1951fc, #6cb8ff); box-shadow: 0 0 10px #3781fc; }
+    /* no film scroll (reduced motion): the strip is a normal swipe row */
+    #workTabGallery:not(.fs-on) .fs-band { overflow-x: auto; scroll-snap-type: x mandatory; }
+    #workTabGallery:not(.fs-on) .fs-frame { scroll-snap-align: center; }
+    #workTabGallery:not(.fs-on) .fs-meta { display: none; }
+
+    /* ---- 2. About: skill list that comes into focus as you scroll (worksruthi) ---- */
+    .skill-reel { display: flex !important; flex-direction: column; align-items: flex-start !important; gap: 2px !important; padding-top: 6px !important; }
+    .skill-reel > span {
+      display: block !important;
+      padding: 0 !important;
+      background: none !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      opacity: calc(0.18 + 0.82 * var(--s, 1));
+      filter: blur(calc((1 - var(--s, 1)) * 9px));
+      transform: translate3d(calc((1 - var(--s, 1)) * -14px), 0, 0);
+      will-change: filter, opacity, transform;
+    }
+    .skill-reel > span > span:first-child { display: none; }
+    .skill-reel > span > span:last-child {
+      font-family: "Star Jedi", "Jost", sans-serif !important;
+      text-transform: lowercase;
+      font-weight: 400 !important;
+      font-size: clamp(24px, 2.9vw, 42px) !important;
+      line-height: 1.18 !important;
+      letter-spacing: 0.04em !important;
+      color: #f4f7ff;
+    }
+    .skill-reel > span:nth-child(even) > span:last-child { color: #6cb8ff; }
+    .skill-reel .skill-plus { font-family: "Jost", sans-serif; font-weight: 300; margin: 0 0.04em; }
+
+    /* ---- 3. Orbit marquee: client logos travel along a curved orbit ---- */
+    .orbit-on .client-logos-wrap { height: clamp(150px, 15vw, 210px); -webkit-mask-image: none; mask-image: none; }
+    .orbit-on .client-logos-track { animation: none !important; display: block; width: 100%; height: 100%; position: relative; }
+    .orbit-on .client-logo[aria-hidden="true"] { display: none; }
+    .orbit-on .client-logo {
+      position: absolute;
+      left: 0;
+      top: 0;
+      padding: 0;
+      offset-path: var(--orbit-path);
+      offset-rotate: 0deg;
+      offset-anchor: center;
+      animation: clientOrbit var(--orbit-dur, 64s) linear infinite;
+      animation-delay: var(--orbit-delay, 0s);
+    }
+    @keyframes clientOrbit {
+      0%   { offset-distance: 0%;   opacity: 0;   transform: scale(0.74); }
+      14%  { opacity: 0.45; }
+      50%  { opacity: 1;    transform: scale(1.06); }
+      86%  { opacity: 0.45; }
+      100% { offset-distance: 100%; opacity: 0;   transform: scale(0.74); }
+    }
+    .orbit-arc { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    @media (prefers-reduced-motion: reduce) {
+      .orbit-on .client-logo { animation: none; offset-distance: var(--orbit-static, 50%); }
+    }
+
+    /* ---- 4. Planet-curve horizon edges between sections ---- */
+    .horizon-edge { position: absolute; top: 0; left: 0; right: 0; height: clamp(60px, 8vw, 130px); overflow: hidden; pointer-events: none; z-index: 0; }  /* sits in the section's top padding, never on its text */
+    .horizon-edge::before {
+      content: "";
+      position: absolute;
+      left: -40%;
+      right: -40%;
+      top: 4px;
+      height: 260%;            /* flat enough that the curve stays above the first line of text */
+      border-radius: 50%;
+      border-top: 1px solid rgba(108, 184, 255, 0.5);
+      box-shadow: 0 -2px 26px rgba(55, 129, 252, 0.4), inset 0 22px 60px rgba(25, 81, 252, 0.16);
+    }
+    .orbit-on { border-top-color: transparent !important; border-bottom-color: transparent !important; background: radial-gradient(130% 100% at 50% 120%, rgba(11, 44, 177, 0.2), transparent 62%) !important; }
+
+    /* ---- 5. OTT & Commercial: cards stay side by side (no overlap, no text behind) ---- */
+    /* Film gate — the cards glide in from the sides with scroll, pictures open like a shutter */
+    .ott-b > article {
+      transform: translate3d(calc((1 - var(--p, 1)) * var(--from, -14%)), 0, 0);
+      opacity: calc(0.15 + 0.85 * var(--p, 1));
+    }
+    .ott-b > article:nth-child(2) { --from: 14%; }
+    .ott-b > article .aspect-video > img { clip-path: inset(0 calc((1 - var(--q, 1)) * 50%) 0 calc((1 - var(--q, 1)) * 50%)); }
+    .ott-b > article .aspect-video::before {
+      content: ""; position: absolute; top: 0; bottom: 0; z-index: 2; pointer-events: none;
+      left: calc(50% - (var(--q, 1) * 50%)); right: calc(50% - (var(--q, 1) * 50%));
+      border-left: 2px solid rgba(203, 233, 253, calc(0.9 * (1 - var(--q, 1)))); border-right: 2px solid rgba(203, 233, 253, calc(0.9 * (1 - var(--q, 1))));
+      box-shadow: 0 0 24px rgba(55, 129, 252, calc(0.8 * (1 - var(--q, 1))));
+    }
+    .ott-b > article:hover { border-color: rgba(203, 233, 253, 0.75); }
+    @media (max-width: 767px) { .ott-b > article, .ott-b > article:nth-child(2) { --from: 0%; } }
+
+    /* ---- 6. Giant faint name rising behind the Moon horizon ---- */
+    .end-watermark {
+      position: absolute;
+      left: 50%;
+      bottom: 34%;
+      transform: translateX(-50%);
+      z-index: 3;
+      white-space: nowrap;
+      font-family: "Star Jedi", "Jost", sans-serif;
+      text-transform: lowercase;
+      font-size: clamp(120px, 30vw, 520px);
+      line-height: 0.8;
+      letter-spacing: 0.04em;
+      background: linear-gradient(180deg, rgba(203, 233, 253, 0.13), rgba(203, 233, 253, 0.02) 75%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      pointer-events: none;
+      user-select: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .skill-reel > span { opacity: 1; filter: none; transform: none; }
+      .ott-b > article { transform: none; opacity: 1; }
+      .ott-b > article .aspect-video > img { clip-path: none; }
+    }
+  </style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-electric-blue/40 selection:text-frost-blue">
 
@@ -5017,6 +5279,294 @@
       window.addEventListener('resize', relayout);
       window.addEventListener('load', relayout);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+    })();
+  </script>
+  <!-- Smooth scroll: Lenis 1.3.30 (MIT, darkroomengineering/lenis — js/vendor/lenis.LICENSE.txt) -->
+  <script src="js/vendor/lenis.min.js"></script>
+  <script>
+    /* Inspired pass (SweetTape + worksruthi): film strip, blur list, orbit marquee, horizon edges,
+       tilted OTT collage, footer watermark, smooth scroll. Uses the gallery globals defined above
+       (galleryItems, filteredGallery, activeGalleryFilter, setGalleryViewMode, openProjectModal).
+       Reduced motion: nothing pins, blurs or drifts. */
+    (function initInspiredPass() {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const clamp01 = (x) => Math.max(0, Math.min(1, x));
+      const smooth = (x) => x * x * (3 - 2 * x);
+      const tickers = [];
+      let ticking = false;
+      const requestTick = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { ticking = false; tickers.forEach((fn) => fn()); });
+      };
+      const pad2 = (n) => String(n).padStart(2, '0');
+
+      /* ---------- 1. Thumbnails & Posters: horizontal film strip ---------- */
+      const scene = document.getElementById('workTabGallery');
+      const view = document.getElementById('panoramicView');
+      if (scene && view && typeof galleryItems !== 'undefined') {
+        const header = scene.querySelector(':scope > .max-w-6xl');
+        const sticky = document.createElement('div');
+        sticky.className = 'fs-sticky';
+        header.before(sticky);
+        sticky.append(header, view);
+        view.classList.add('fs-mode');
+
+        const strip = document.createElement('div');
+        strip.className = 'fs-strip';
+        strip.setAttribute('role', 'region');
+        strip.setAttribute('aria-label', 'Thumbnails and posters film strip');
+        strip.innerHTML = '<div class="fs-ghost" aria-hidden="true">Thumbnails &amp; Posters</div>'
+          + '<div class="fs-band"><div class="fs-track"></div></div>'
+          + '<div class="fs-meta" aria-hidden="true"><span class="fs-count">01 / 01</span><span class="fs-bar"><i></i></span></div>';
+        view.append(strip);
+        const ghost = strip.querySelector('.fs-ghost');
+        const band = strip.querySelector('.fs-band');
+        const track = strip.querySelector('.fs-track');
+        const count = strip.querySelector('.fs-count');
+        const MAX = 10;
+        const K = 1.5; // horizontal pixels per pixel of page scroll
+        let dist = 0;
+        let frames = [];
+        let on = false;
+
+        const aspectOf = (item) => (item.aspect === 'aspect-square' ? 1 : item.aspect === 'aspect-[9/16]' ? 9 / 16 : 16 / 9);
+        function pick() {
+          const list = filteredGallery || galleryItems;
+          if (activeGalleryFilter !== 'all') return list.slice(0, MAX);
+          // a mix: take from each kind in turn
+          const groups = ['YouTube-Thumbnails', 'OTT-Posters-Square', 'OTT-Posters-Vertical', 'Channel-Banners']
+            .map((c) => list.filter((i) => i.category === c));
+          const out = [];
+          for (let round = 0; out.length < MAX && round < 40; round++) {
+            groups.forEach((g, gi) => { const n = gi === 0 ? 2 : 1; for (let k = 0; k < n && out.length < MAX; k++) { const it = g.shift(); if (it) out.push(it); } });
+          }
+          return out;
+        }
+
+        function build() {
+          const items = pick();
+          const total = (filteredGallery || galleryItems).length;
+          frames = items.map((item, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'fs-frame';
+            b.style.setProperty('--ar', aspectOf(item).toFixed(4));
+            b.setAttribute('aria-label', `${item.title} — ${item.label}`);
+            b.innerHTML = `<span class="fs-num" aria-hidden="true">▸ ${pad2(i + 1)}</span><span class="fs-clip"><img alt="" decoding="async" draggable="false"></span><span class="fs-cap"><b></b><em></em></span>`;
+            const img = b.querySelector('img');
+            img.src = item.src;
+            if (i > 3) img.loading = 'lazy';
+            b.querySelector('b').textContent = item.title;
+            b.querySelector('em').textContent = item.label;
+            b.addEventListener('click', () => openProjectModal(item.title, item.label, item.src, b));
+            b.addEventListener('focus', () => revealFrame(b));
+            return b;
+          });
+          if (total > items.length) {
+            const end = document.createElement('button');
+            end.type = 'button';
+            end.className = 'fs-frame fs-end';
+            end.innerHTML = `<span>View all</span><strong>${total}</strong><svg width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true"><rect x="1.5" y="1" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/><rect x="12.5" y="1" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/><rect x="1.5" y="8" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/><rect x="12.5" y="8" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/></svg>`;
+            end.setAttribute('aria-label', `View all ${total} in the grid`);
+            end.addEventListener('click', () => {
+              setGalleryViewMode('grid');
+              syncMode();
+              const g = document.getElementById('gridViewContainer');
+              const y = g.getBoundingClientRect().top + window.scrollY - 120;
+              if (window.lenis) window.lenis.scrollTo(y, { immediate: true }); else window.scrollTo(0, y);
+            });
+            end.addEventListener('focus', () => revealFrame(end));
+            frames.push(end);
+          }
+          track.replaceChildren(...frames);
+          layout();
+        }
+
+        function syncMode() {
+          on = !reduce && galleryViewMode === 'strip';
+          scene.classList.toggle('fs-on', on);
+          layout();
+        }
+
+        let lastH = '';
+        function layout() {
+          scene.style.height = '';
+          if (!on) { dist = 0; update(); notify(); return; }
+          dist = Math.max(0, track.scrollWidth - band.clientWidth);
+          const padTop = parseFloat(getComputedStyle(scene).paddingTop) || 0;
+          scene.style.height = `${Math.round(padTop + sticky.offsetHeight + dist / K)}px`;
+          update();
+          notify();
+        }
+        function notify() {
+          // other scroll-driven parts (film scenes, astronaut) re-measure when the page length changes
+          if (scene.style.height !== lastH) { lastH = scene.style.height; window.dispatchEvent(new Event('resize')); }
+        }
+        function progress() {
+          if (!on || !dist) return 0;
+          const padTop = parseFloat(getComputedStyle(scene).paddingTop) || 0;
+          const start = scene.getBoundingClientRect().top + padTop;
+          return clamp01(-start / (dist / K));
+        }
+        function update() {
+          const p = progress();
+          const x = -p * dist;
+          track.style.setProperty('--fs-x', `${x.toFixed(1)}px`);
+          ghost.style.setProperty('--fs-gx', `${(window.innerWidth * 0.06 - p * dist * 0.35).toFixed(1)}px`);
+          strip.style.setProperty('--fs-p', p.toFixed(4));
+          if (frames.length) {
+            const mid = band.clientWidth / 2 - x;
+            let best = 0, bd = Infinity;
+            frames.forEach((f, i) => { const d = Math.abs(f.offsetLeft + f.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+            const shown = frames[frames.length - 1].classList.contains('fs-end') ? frames.length - 1 : frames.length;
+            count.textContent = `${pad2(Math.min(best + 1, shown))} / ${pad2(shown)}`;
+          }
+        }
+        // keyboard: a focused frame that sits off screen scrolls the page so the strip brings it in
+        function revealFrame(f) {
+          if (!on) return;
+          const padTop = parseFloat(getComputedStyle(scene).paddingTop) || 0;
+          const sceneTop = scene.getBoundingClientRect().top + window.scrollY + padTop;
+          const want = clamp01((f.offsetLeft - (band.clientWidth - f.offsetWidth) / 2) / (dist || 1)) * (dist / K);
+          const y = Math.round(sceneTop + want);
+          if (window.lenis) window.lenis.scrollTo(y, { immediate: true }); else window.scrollTo(0, y);
+        }
+
+        tickers.push(update);
+        document.querySelectorAll('.gallery-filter-btn').forEach((b) => b.addEventListener('click', () => build()));
+        ['viewModeStripBtn', 'viewModeGridBtn'].forEach((id) => document.getElementById(id)?.addEventListener('click', () => syncMode()));
+        let rw = window.innerWidth;
+        window.addEventListener('resize', () => { if (window.innerWidth !== rw) { rw = window.innerWidth; layout(); } });
+        on = !reduce && galleryViewMode === 'strip';
+        scene.classList.toggle('fs-on', on);
+        build();
+      }
+
+      /* ---------- 2. About: the four stat pills become a big list that comes into focus ---------- */
+      const pill = document.querySelector('#about [data-component-id="badge-pill"]') || document.querySelector('[data-component-id="badge-pill"]');
+      const reel = pill && pill.parentElement;
+      if (reel) {
+        reel.classList.add('skill-reel');
+        // Star Jedi has no real "+": that one sign is set in Jost
+        reel.querySelectorAll(':scope > span > span:last-child').forEach((t) => {
+          if (t.textContent.includes('+')) t.innerHTML = t.textContent.replace(/[<>&]/g, '').replace('+', '<span class="skill-plus">+</span>');
+        });
+        const lines = Array.from(reel.children);
+        const aboutScene = reel.closest('[data-film-scene]');
+        const sid = aboutScene && aboutScene.dataset.filmScene;
+        const setAll = (s) => lines.forEach((l) => l.style.setProperty('--s', s));
+        if (reduce) setAll(1);
+        else {
+          tickers.push(() => {
+            let p = window.FilmScenes && sid ? window.FilmScenes.progress(sid) : null;
+            if (p == null) {
+              // no film scroll: run on the list's own position (bottom of screen → upper third)
+              const r = reel.getBoundingClientRect();
+              p = clamp01((window.innerHeight - r.top) / (window.innerHeight * 0.75)) * 0.62;
+            }
+            const f = (p / 0.6) * lines.length;
+            lines.forEach((l, i) => l.style.setProperty('--s', smooth(clamp01(f - i)).toFixed(3)));
+          });
+        }
+      }
+
+      /* ---------- 3 + 4. Orbit marquee and planet-curve horizon edges ---------- */
+      const wrap = document.querySelector('.client-logos-wrap');
+      const bandSec = wrap && wrap.closest('section');
+      if (wrap && bandSec) {
+        bandSec.classList.add('orbit-on');
+        const logos = Array.from(wrap.querySelectorAll('.client-logo:not([aria-hidden="true"])'));
+        const NS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('class', 'orbit-arc');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = '<defs><linearGradient id="orbitArcGrad" x1="0" x2="1"><stop offset="0" stop-color="#6cb8ff" stop-opacity="0"/><stop offset="0.5" stop-color="#6cb8ff" stop-opacity="0.55"/><stop offset="1" stop-color="#6cb8ff" stop-opacity="0"/></linearGradient></defs>'
+          + '<path class="orbit-glow" fill="none" stroke="url(#orbitArcGrad)" stroke-width="6" opacity="0.25" style="filter:blur(4px)"/>'
+          + '<path class="orbit-line" fill="none" stroke="url(#orbitArcGrad)" stroke-width="1"/>';
+        wrap.prepend(svg);
+        const DUR = 64;
+        function orbitLayout() {
+          const W = wrap.clientWidth;
+          const H = wrap.clientHeight;
+          const y0 = H - 22;
+          const peak = Math.max(26, H * 0.2);
+          const yc = 2 * peak - y0;
+          const x0 = -0.45 * W - 140;
+          const x2 = 1.45 * W + 140;
+          const d = `M ${x0.toFixed(0)} ${y0.toFixed(0)} Q ${(W / 2).toFixed(0)} ${yc.toFixed(0)} ${x2.toFixed(0)} ${y0.toFixed(0)}`;
+          svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+          svg.querySelectorAll('path').forEach((p) => p.setAttribute('d', d));
+          logos.forEach((el, i) => {
+            el.style.setProperty('--orbit-path', `path("${d}")`);
+            el.style.setProperty('--orbit-dur', `${DUR}s`);
+            el.style.setProperty('--orbit-delay', `${(-(i / logos.length) * DUR).toFixed(2)}s`);
+            el.style.setProperty('--orbit-static', `${(26 + ((i + 0.5) / logos.length) * 48).toFixed(1)}%`);
+          });
+        }
+        orbitLayout();
+        window.addEventListener('resize', orbitLayout);
+        const edge = document.createElement('div');
+        edge.className = 'horizon-edge';
+        edge.setAttribute('aria-hidden', 'true');
+        bandSec.prepend(edge);
+      }
+      const work = document.getElementById('work');
+      if (work) {
+        const edge = document.createElement('div');
+        edge.className = 'horizon-edge';
+        edge.setAttribute('aria-hidden', 'true');
+        work.prepend(edge);
+      }
+
+      /* ---------- 5. OTT & Commercial: film gate — cards glide in from the sides, pictures open like a shutter ---------- */
+      const ottGrid = document.querySelector('#workTabServices .grid');
+      if (ottGrid && !reduce) {
+        ottGrid.classList.add('ott-b');
+        const cards = Array.from(ottGrid.children);
+        tickers.push(() => {
+          const vh = window.innerHeight;
+          cards.forEach((card, i) => {
+            const t = (vh - card.getBoundingClientRect().top) / (vh * 0.6) - i * 0.08;
+            card.style.setProperty('--p', smooth(clamp01(t)).toFixed(3));
+            card.style.setProperty('--q', Math.min(1, smooth(clamp01(t - 0.35)) / 0.65).toFixed(3));
+          });
+        });
+      }
+
+      /* ---------- 6. Giant faint name rising behind the Moon horizon ---------- */
+      const ground = document.querySelector('.end-ground');
+      if (ground && !ground.querySelector('.end-watermark')) {
+        const wm = document.createElement('div');
+        wm.className = 'end-watermark';
+        wm.setAttribute('aria-hidden', 'true');
+        wm.textContent = 'Arun';
+        ground.prepend(wm);
+      }
+
+      /* ---------- 7. Smooth scroll (Lenis, MIT — darkroomengineering/lenis) ---------- */
+      if (!reduce && typeof window.Lenis === 'function') {
+        const lenis = new window.Lenis({
+          autoRaf: true,
+          lerp: 0.1,
+          smoothWheel: true,
+          // a wheel turn the sprocket wheel (or any other part) already used is left alone
+          virtualScroll: (data) => !(data.event && data.event.defaultPrevented),
+          prevent: (node) => Boolean(node && node.closest && node.closest('#projectModal')),
+        });
+        window.lenis = lenis;
+        const modal = document.getElementById('projectModal');
+        if (modal) {
+          new MutationObserver(() => { if (modal.classList.contains('hidden')) lenis.start(); else lenis.stop(); })
+            .observe(modal, { attributes: true, attributeFilter: ['class'] });
+        }
+        lenis.on('scroll', requestTick);
+      }
+
+      window.addEventListener('scroll', requestTick, { passive: true });
+      window.addEventListener('resize', requestTick);
+      window.addEventListener('load', requestTick);
+      requestTick();
     })();
   </script>
   <script src="astronaut/astronaut.js" defer></script>
