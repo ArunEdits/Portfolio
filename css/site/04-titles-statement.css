@@ -1,0 +1,67 @@
+/* 04-titles-statement — part of the page styles, loaded in order from index.html */
+/* Section titles (About Me, Experience, Work / Projects, Thumbnails & Posters, OTT & Commercial) */
+.section-title {
+  font-family: "Hubot Sans Expanded", "Jost", sans-serif;   /* the headline face; Star Jedi is kept for the statement only */
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+/* Statement between the hero and About.
+   Film scroll on: #statementMask plays it as a mask; the plain section is kept for screen readers only.
+   Film scroll off (reduced motion): the plain section shows as a normal centered block. */
+.statement-static {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 96px 20px;
+  text-align: center;
+}
+.statement-static-text {
+  text-transform: lowercase;
+  font-family: "Star Jedi", "Jost", sans-serif;
+  font-size: clamp(34px, 7vw, 110px);
+  line-height: 1.05;
+  color: #f4f7ff;
+}
+.film-on .statement-static {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.statement-mask { display: none; }
+.film-on .statement-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 30;                /* above the page (main is z-10), below the header (z-50) */
+  display: none;              /* shown by initFilmScenes while the statement plays */
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  mix-blend-mode: multiply;   /* white letters let the scene underneath show through */
+  pointer-events: none;
+}
+.statement-mask-text {
+  text-transform: lowercase;   /* Star Jedi: plain capitals live on the lowercase keys */
+  font-family: "Star Jedi", "Jost", sans-serif;
+  font-weight: 400;
+  font-size: clamp(40px, min(8vw, 16vh), 150px);
+  line-height: 1.04;
+  color: #ffffff;
+  text-align: center;
+  white-space: nowrap;
+}
+.sm-line { display: block; }
+@media (max-width: 639px) {
+  .statement-mask-text { font-size: clamp(36px, 13vw, 64px); }
+  .sm-line > span { display: block; }   /* 4 short lines on phones */
+}
+/* The hero frame sits above About while About waits underneath the statement */
+.film-on [data-film-statement] > .film-frame { z-index: 20; }
+.film-on #innerFlowContainer { display: flow-root; }  /* About's negative top margin must not drag the grid up */

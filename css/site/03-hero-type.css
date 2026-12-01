@@ -1,0 +1,100 @@
+/* 03-hero-type — part of the page styles, loaded in order from index.html */
+/* Hero entrance */
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-enter {
+  animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hero-enter-delay-1 { animation-delay: 100ms; }
+.hero-enter-delay-2 { animation-delay: 220ms; }
+
+/* Text font: Jost (variable weight 100–900, SIL Open Font License — fonts/Jost-OFL.txt) */
+@font-face {
+  font-family: "Jost";
+  src: url("../../fonts/Jost-Variable.woff2") format("woff2"), url("../../fonts/Jost-Variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Jost";
+  src: url("../../fonts/Jost-Italic-Variable.woff2") format("woff2"), url("../../fonts/Jost-Italic-Variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+/* Hero title: Hubot Sans Expanded Bold (GitHub, SIL Open Font License — fonts/HubotSans-OFL.txt) */
+@font-face {
+  font-family: "Hubot Sans Expanded";
+  src: url("../../fonts/HubotSansExpanded-Bold.woff2") format("woff2"), url("../../fonts/HubotSansExpanded-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+/* Display fonts (files in fonts/) */
+@font-face {
+  font-family: "Star Jedi Hollow";
+  src: url("../../fonts/StarJediHollow.woff2") format("woff2"), url("../../fonts/StarJediHollow.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Star Jedi";
+  src: url("../../fonts/StarJedi.woff2") format("woff2"), url("../../fonts/StarJedi.ttf") format("truetype");
+  font-display: swap;
+}
+/* Hero: title centered in the sky above the sun; the slate sits in the bottom-left corner */
+#heroContent.hero-layout {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+/* "I'm Arun" types in once the sun is up, then a thin cursor blinks after the last letter */
+.hero-type .ht-c { visibility: hidden; }
+.hero-type .ht-c.is-on { visibility: visible; }
+.hero-caret {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max(2px, 0.045em);
+  height: 0.8em;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+}
+.hero-caret.is-on { opacity: 1; }
+.hero-caret.is-blinking { animation: heroCaretBlink 1.05s steps(1, end) infinite; }
+@keyframes heroCaretBlink { 0% { opacity: 1; } 50% { opacity: 0; } }
+#heroContent .hero-hello {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 24%;
+  margin: 0;
+  text-align: center;
+  font-family: "Hubot Sans Expanded", "Jost", sans-serif;
+  font-weight: 700;
+  font-size: clamp(32px, min(5.2vw, 8.5vh), 76px);   /* height cap keeps it clear of the sun */
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+#heroContent .hero-slate {
+  position: absolute;
+  left: 20px;
+  bottom: 41px;            /* level with the middle of the scroll cue (bottom-right) */
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  color: rgba(108, 184, 255, 0.8);
+}
+@media (min-width: 640px) {
+  #heroContent .hero-slate { left: 40px; bottom: 49px; }
+}

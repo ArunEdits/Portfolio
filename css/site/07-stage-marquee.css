@@ -1,0 +1,59 @@
+/* 07-stage-marquee — part of the page styles, loaded in order from index.html */
+/* Minimal Hero Stage */
+#heroStage {
+  will-change: opacity, visibility;
+}
+#heroContent,
+#heroGlobeCanvas {
+  will-change: transform, opacity;
+}
+
+/* Floating dust particles */
+@keyframes floatDust {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(-22px) translateX(8px);
+    opacity: 0.75;
+  }
+}
+
+.dust-particle {
+  animation: floatDust var(--dur, 7s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+/* Layered 3D glass card stack & fan-out */
+.project-fan-card {
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 320ms ease, border-color 320ms ease, opacity 320ms ease;
+  transform-style: preserve-3d;
+}
+
+@media (min-width: 1024px) {
+  .project-fan-group:hover .project-fan-card:not(:hover) {
+    transform: translateY(4px) scale(0.985);
+    opacity: 0.88;
+  }
+  .project-fan-card:hover {
+    transform: translateY(-12px) rotateX(2deg) scale(1.025);
+    z-index: 20;
+  }
+}
+
+/* Marquee animation */
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+}
+
+.marquee-wrap:hover .marquee-track {
+  animation-play-state: paused;
+}

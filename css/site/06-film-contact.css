@@ -1,0 +1,99 @@
+/* 06-film-contact — part of the page styles, loaded in order from index.html */
+/* Film scroll: each .film-scene holds its .film-frame on screen for a while (set up by initFilmScenes) */
+.film-on .film-scene[data-film-hold] { position: relative; }
+.film-on .film-scene[data-film-hold] > .film-frame { position: sticky; top: 0; }
+
+/* Contact: one centered slate — kicker, a huge line, the email */
+/* The last screen: the contact slate fills exactly the space above the Moon scene
+   (its height comes from the astronaut module as --astro-moon-scene-h), so at the end of the
+   page the slate, the Moon, the seated astronaut and the credits all fit one screen. */
+.contact-slate {
+  height: calc(100vh - var(--astro-moon-scene-h, 0px));
+  height: calc(100svh - var(--astro-moon-scene-h, 0px));
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  padding-top: 96px;
+  /* the extra 26px keeps the email clear of the big name rising behind the Moon */
+  padding-bottom: calc(clamp(8px, 3vh, 40px) + 26px);
+}
+.end-ground { position: relative; }
+.end-credits {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  padding-top: 28px;
+  padding-bottom: 14px;
+  color: #cfd8ea;
+  background: linear-gradient(to top, rgba(2, 3, 10, 0.85), rgba(2, 3, 10, 0.55) 55%, transparent);
+}
+.end-credits p { text-shadow: 0 1px 6px rgba(2, 3, 10, 0.9); }
+@media (max-width: 639px) {
+  .end-credits { padding-top: 18px; padding-bottom: 10px; }
+  .end-credits p { font-size: 10.5px; line-height: 1.35; }
+  /* keep the credits left of the chair (it stands at ~78% on phones) */
+  .end-credits > div { align-items: flex-start; text-align: left; max-width: 62%; margin-left: 0; }
+}
+.contact-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(108, 184, 255, 0.85);
+}
+.contact-rec {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff4d3d;
+  box-shadow: 0 0 10px rgba(255, 77, 61, 0.7);
+  animation: contactRec 1.6s steps(2, jump-none) infinite;
+}
+@keyframes contactRec { 0% { opacity: 1; } 100% { opacity: 0.25; } }
+.contact-title {
+  margin-top: clamp(12px, 2.5vh, 36px);
+  font-family: "Hubot Sans Expanded", "Jost", sans-serif;   /* outlined headline face */
+  font-weight: 700;
+  font-size: clamp(38px, min(8.4vw, 12vh), 128px);
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: max(1.5px, 0.016em) #f4f7ff;
+  text-wrap: balance;
+  max-width: 11ch;
+}
+.contact-dot {
+  display: inline-block;
+  width: 0.17em;
+  height: 0.17em;
+  margin-left: 0.06em;
+  border-radius: 50%;
+  background: #3781fc;
+  box-shadow: 0 0 0.25em rgba(55, 129, 252, 0.6);
+}
+.contact-mail {
+  margin-top: clamp(16px, 4vh, 48px);
+  font-family: "Jost", sans-serif;
+  font-weight: 700;
+  font-size: clamp(17px, 2.1vw, 30px);
+  letter-spacing: -0.03em;
+  color: #f4f7ff;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: rgba(108, 184, 255, 0);
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.18em;
+  transition: color 0.3s ease, text-decoration-color 0.3s ease;
+}
+.contact-mail:hover { color: #cbe9fd; text-decoration-color: rgba(108, 184, 255, 0.8); }
+.contact-mail:focus-visible { outline: 2px solid #6cb8ff; outline-offset: 6px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .contact-rec { animation: none; } }

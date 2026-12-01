@@ -1,0 +1,127 @@
+/* 05-reels — part of the page styles, loaded in order from index.html */
+/* Instagram reels: vertical 9:16 cards */
+.reel-card { aspect-ratio: 9 / 16; }
+
+/* Instagram Reels: curved 3D fan deck of 9:16 cards */
+.reel-deck { --reel-w: clamp(132px, 15vw, 184px); }
+.reel-deck-stage {
+  position: relative;
+  width: 100%;
+  height: calc(var(--reel-w) * 16 / 9 * 1.12);
+  perspective: 900px;
+  touch-action: pan-y;
+}
+.reel-deck-glow {
+  position: absolute;
+  inset: -10% 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 55% 65% at 50% 46%, rgba(25, 81, 252, 0.24), transparent 72%);
+}
+.reel-fan-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--reel-w);
+  aspect-ratio: 9 / 16;
+  margin-left: calc(var(--reel-w) / -2);
+  margin-top: calc(var(--reel-w) * 16 / 9 / -2);
+  padding: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #02030a;
+  border: 1px solid rgba(108, 184, 255, 0.28);
+  box-shadow: 0 20px 44px rgba(2, 3, 10, 0.88);
+  transform-style: preserve-3d;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1), opacity 360ms ease, border-color 280ms ease, box-shadow 360ms ease, filter 360ms ease;
+}
+.reel-fan-card:hover { border-color: rgba(203, 233, 253, 0.85); }
+.reel-fan-card:focus-visible { outline: 2px solid #6cb8ff; outline-offset: 3px; }
+.reel-fan-card.is-active {
+  border-color: rgba(108, 184, 255, 0.95);
+  box-shadow: 0 28px 70px rgba(2, 3, 10, 0.95), 0 0 42px rgba(55, 129, 252, 0.45);
+}
+/* Designed cover (used until a real cover image is added for the reel) */
+.reel-cover-art {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 60% at var(--rc-x, 30%) 18%, var(--rc-a, rgba(55, 129, 252, 0.55)), transparent 70%),
+    radial-gradient(ellipse 80% 55% at 80% 85%, var(--rc-b, rgba(232, 71, 43, 0.35)), transparent 70%),
+    linear-gradient(180deg, #071236 0%, #02030a 100%);
+}
+.reel-cover-art::before {
+  /* faint scan lines, like a frame on a monitor */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(203, 233, 253, 0.035) 0 1px, transparent 1px 4px);
+}
+.reel-cover-num {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: calc(var(--reel-w) * 0.3);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: rgba(203, 233, 253, 0.16);
+}
+.reel-fan-card .reel-play-cue {
+  opacity: 0;
+  transform: scale(0.86);
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+.reel-fan-card.is-active .reel-play-cue { opacity: 1; transform: scale(1); }
+.reel-fan-card.is-active:hover .reel-play-cue { transform: scale(1.08); }
+/* Card overlays (written as plain CSS: the site's prebuilt stylesheet has only the utilities it already uses) */
+.reel-card-shade { position: absolute; inset: 0; background: linear-gradient(to top, #02030a 0%, rgba(2, 3, 10, 0.15) 50%, rgba(2, 3, 10, 0.35) 100%); }
+.reel-card-frame { position: absolute; inset: 12px; border: 1px solid rgba(108, 184, 255, 0.15); border-radius: 12px; pointer-events: none; }
+.reel-play-cue {
+  position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  display: flex; align-items: center; justify-content: center; border-radius: 9999px;
+  background: rgba(2, 3, 10, 0.7); border: 1px solid rgba(108, 184, 255, 0.7); color: #cbe9fd;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 0 24px rgba(25, 81, 252, 0.65); pointer-events: none;
+}
+.reel-play-cue .material-symbols-outlined { font-size: 22px; }
+.reel-card-label { position: absolute; left: 14px; right: 14px; bottom: 14px; display: block; }
+.reel-card-name { display: block; font-family: "Jost", sans-serif; font-weight: 600; font-size: 13px; color: #f4f7ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reel-card-tag { display: block; margin-top: 2px; font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: #6cb8ff; }
+.reel-deck-nav {
+  position: absolute; top: 45%; z-index: 30; width: 40px; height: 40px; transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: center; border-radius: 9999px;
+  background: rgba(2, 3, 10, 0.65); border: 1px solid rgba(108, 184, 255, 0.35); color: #cbe9fd;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 90ms ease-out;
+}
+.reel-deck-nav .material-symbols-outlined { font-size: 20px; }
+.reel-deck-nav.is-prev { left: 0; }
+.reel-deck-nav.is-next { right: 0; }
+@media (min-width: 640px) { .reel-deck-nav.is-prev { left: 16px; } .reel-deck-nav.is-next { right: 16px; } }
+.reel-deck-nav:hover { background: #1951fc; border-color: #cbe9fd; box-shadow: 0 0 20px rgba(55, 129, 252, 0.65); }
+.reel-deck-nav:focus-visible { outline: 2px solid #6cb8ff; outline-offset: 2px; }
+.reel-deck-nav:active { transform: translateY(-50%) scale(0.95); }
+.reel-deck-info { position: relative; z-index: 30; padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+@media (min-width: 640px) { .reel-deck-info { flex-direction: row; align-items: flex-end; justify-content: space-between; } }
+.reel-deck-info-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.reel-badge { padding: 2px 8px; border-radius: 6px; background: rgba(25, 81, 252, 0.85); font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 0.08em; color: #fff; white-space: nowrap; }
+.reel-deck-title { margin: 0; font-family: "Jost", sans-serif; font-weight: 600; font-size: 16px; line-height: 24px; color: #f4f7ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reel-deck-desc { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: #9fb3d9; }
+.reel-deck-ext { flex-shrink: 0; white-space: nowrap; font-size: 12px; font-weight: 500; letter-spacing: 0.4px; color: #cbe9fd; }
+.reel-deck-ext:hover { color: #6cb8ff; }
+@media (prefers-reduced-motion: reduce) {
+  .reel-fan-card, .reel-fan-card .reel-play-cue { transition: none !important; }
+}
+
+/* Reel player inside the showcase modal (9:16, Instagram's own player) */
+#projectModalShell.is-reel { max-width: 400px; }
+#modalReelWrap iframe {
+  display: block;
+  width: 100%;
+  height: min(72vh, 680px);
+  border: 0;
+  background: #fff;
+}

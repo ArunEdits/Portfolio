@@ -1,0 +1,55 @@
+/* 01-base — part of the page styles, loaded in order from index.html */
+.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+  display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+  box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+}
+
+html {
+  overflow-x: clip;
+}
+body {
+  background-color: #02030a;
+  color: #f4f7ff;
+  overflow-x: clip;
+  font-optical-sizing: auto;
+}
+.font-display,
+.font-headline,
+h1, h2, h3 {
+  font-optical-sizing: auto;
+}
+
+/* Subtle architectural grid texture for inner sections */
+.bg-grid-texture {
+  background-image:
+    linear-gradient(to right, rgba(55, 129, 252, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(55, 129, 252, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Blue gradient text for key hero words */
+.text-blue-gradient {
+  background: linear-gradient(120deg, #cbe9fd 0%, #6cb8ff 32%, #3781fc 68%, #1951fc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Expressive editorial serif-italic inline accent (LXL Creative-inspired) */
+.heading-accent {
+  font-family: "Jost", sans-serif;   /* Jost italic: one text family for the whole page */
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-size: 1em;
+  line-height: 0.95;
+  padding-right: 0.06em;
+}
+
+/* Cursor momentum interactive surface */
+[data-momentum-hover] {
+  transform: rotate(var(--rest-rot, 0deg));
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  will-change: transform;
+}
