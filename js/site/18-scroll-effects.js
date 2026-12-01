@@ -163,7 +163,7 @@
   const reel = pill && pill.parentElement;
   if (reel) {
     reel.classList.add('skill-reel');
-    // Star Jedi has no real "+": that one sign is set in Jost
+    // the "+" sign is set light
     reel.querySelectorAll(':scope > span > span:last-child').forEach((t) => {
       if (t.textContent.includes('+')) t.innerHTML = t.textContent.replace(/[<>&]/g, '').replace('+', '<span class="skill-plus">+</span>');
     });

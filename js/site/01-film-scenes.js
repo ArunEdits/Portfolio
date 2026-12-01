@@ -55,12 +55,6 @@
       s.el.style.height = `${fh + s.holdPx}px`;
     });
     if (statement && statement.holdPx) {
-      // the first scroll types "I'm Arun" (TYPE), then the name rests a moment (REST),
-      // and only then does the statement begin: its phases are measured after this lead-in
-      statement.typePx = Math.round(vh * 0.32);
-      statement.prePx = statement.typePx + Math.round(vh * 0.1);
-      statement.holdPx += statement.prePx;
-      statement.el.style.height = `${statement.frame.offsetHeight + statement.holdPx}px`;
       // the zoom still starts where it did; the words arrive sooner and the dark comes after they lock
       PH.zoom = Math.min(0.8, (vh * 1.45) / stHold());
     }
@@ -69,6 +63,14 @@
       // and its own hold is lengthened by the zoom so it still holds as long afterwards.
       const zoomPx = Math.round(stHold() * (1 - PH.zoom));
       const fh = under.frame.offsetHeight;
+      // Taller than the screen (About on phones): open onto its top, then glide down through the
+      // rest as the visitor scrolls (the frame pans up by panPx), then hold as usual
+      under.zoomPx = zoomPx;
+      under.panPx = Math.max(0, fh - vh);
+      if (under.panPx) {
+        under.frame.style.top = '0px';
+        under.holdPx += under.panPx;
+      }
       under.holdPx += zoomPx;
       under.el.style.marginTop = `${-(statement.frame.offsetHeight + zoomPx)}px`;
       under.el.style.height = `${fh + under.holdPx}px`;
@@ -173,6 +175,12 @@
     ticking = false;
     if (!active) return;
     updateStatement();
+    if (under && under.frame) {
+      const pan = under.panPx ? Math.min(under.panPx, Math.max(0, heldOffset(under) - (under.zoomPx || 0))) : 0;
+      under.pan = pan;
+      const tf = pan ? `translate3d(0, ${(-pan).toFixed(1)}px, 0)` : '';
+      if (under.frame.style.transform !== tf) under.frame.style.transform = tf;
+    }
     held.forEach((s) => {
       if (!s.content) return;
       let o = 1;
@@ -181,7 +189,7 @@
       if (s.fadeOut && s.holdPx && !tall) {
         // fade only as the frame scrolls away after its hold, so the next scene is already
         // coming in underneath (fading during the hold left a blank screen in between)
-        const past = (parseFloat(s.frame.style.top) || 0) - s.frame.getBoundingClientRect().top;
+        const past = (parseFloat(s.frame.style.top) || 0) - s.frame.getBoundingClientRect().top - (s.pan || 0); // the pan is not leaving
         o = Math.min(o, 1 - smooth(clamp01(past / (vh * 0.6))));
       }
       if (s.fadeIn && !(window.innerWidth < 768)) {
@@ -236,8 +244,7 @@
       if (!active || !statement || !statement.holdPx) return null;
       const off = stOff();
       const p = Math.min(1, off / stHold());
-      const typed = clamp01(heldOffset(statement) / (statement.typePx || 1));
-      return { off, vh, p, typed, frame: smooth(clamp01(off / (vh * 0.5))), textTop: textBox.top, textBottom: textBox.bottom, zoomAt: PH.zoom, zoom: clamp01((p - PH.zoom) / (1 - PH.zoom)) };
+      return { off, vh, p, frame: smooth(clamp01(off / (vh * 0.5))), textTop: textBox.top, textBottom: textBox.bottom, zoomAt: PH.zoom, zoom: clamp01((p - PH.zoom) / (1 - PH.zoom)) };
     },
     // y where the statement can be read (for the hero's scroll cue)
     statementReadY: () => (active && statement

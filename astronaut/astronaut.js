@@ -594,6 +594,9 @@
       slipAt: 0.55,                  // fraction of the hold scrolled when his grip slips
       cutAbove: 0.05,                // while held, the handrail-height rule only fires near the top edge
     },
+    // true: he stays at the station's handrail beside About for good (no slip, no cameo, no landing;
+    // the Moon's chair stays empty). false: the full story plays.
+    stayAtStation: true,
     autoSlip: 4,                     // s the station has been in view: the slip also starts on its own
     slipVelocity: [-27, 19],         // px/s slow drift after the slip (page space; the tug slows him further)
     slipMaxTime: 7,                  // s safety cap before the hook lets go regardless
@@ -1341,7 +1344,7 @@
   function startStory() {
     S.sy = window.scrollY;
     S.hold = frameHold(S.frame);
-    if (!stationReleased()) {
+    if (CONFIG.stayAtStation || !stationReleased()) {
       S.state = 'WORKING';
       S.pos = { ...S.workPoint };
       snapJoints(POSES.WORKING);
@@ -1512,7 +1515,7 @@
           const vy = S.anchor.y - (sy - S.hold);
           if (vy > S.vh * 0.1 && vy < S.vh * 0.95) S.stSeen += dt;
         }
-        if (stationReleased() || S.stSeen >= CONFIG.autoSlip) {
+        if (!CONFIG.stayAtStation && (stationReleased() || S.stSeen >= CONFIG.autoSlip)) {
           // His glove slips off the handrail: he drifts away until the tether comes taut
           S.cut = { t: 0, p0: { ...S.pos } };
           S.releaseGoal = 0.6;

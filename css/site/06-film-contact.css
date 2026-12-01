@@ -60,7 +60,7 @@
 @keyframes contactRec { 0% { opacity: 1; } 100% { opacity: 0.25; } }
 .contact-title {
   margin-top: clamp(12px, 2.5vh, 36px);
-  font-family: "Hubot Sans Expanded", "Jost", sans-serif;   /* outlined headline face */
+  font-family: "Jost", sans-serif;   /* outlined headline */
   font-weight: 700;
   font-size: clamp(38px, min(8.4vw, 12vh), 128px);
   line-height: 1.02;

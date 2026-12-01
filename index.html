@@ -93,7 +93,7 @@
 
   <main class="relative z-10 min-h-screen">
 
-    <!-- HERO SECTION (E1 2001 Earth-Rise + E2 Compact Editorial Scale + E4 Log 01/04 Orbital Sequence + H5 Eyebrow) -->
+    <!-- HERO SECTION (E1 2001 Earth-Rise + E2 Compact Editorial Scale + E4 Log 01/06 Orbital Sequence + H5 Eyebrow) -->
     <div class="film-scene" data-film-scene="00" data-film-title="Opening" data-film-hold="2.15" data-film-statement><div class="film-frame" data-film-frame>
     <section id="home" class="relative min-h-screen flex flex-col justify-center px-5 sm:px-10 pt-20 pb-[30vh] overflow-hidden">
       <div id="heroStage" class="absolute inset-0 flex flex-col justify-center px-5 sm:px-10 pt-24 pb-[50vh]">
@@ -105,10 +105,11 @@
         <!-- Left-Rail Minimal Hero Typography (E4 + H2 + E2 + H5) -->
         <div id="heroContent" class="hero-layout">
           <!-- Title: centered in the sky above the sun (the page's main heading) -->
-          <h1 class="hero-hello" aria-label="I&#39;m Arun"><span class="hero-type" aria-hidden="true">I&#39;m Arun</span><span class="hero-caret" aria-hidden="true"></span></h1>
+          <h1 class="hero-hello">I&#39;m Arun</h1>
+          <p class="hero-role">Video Editor &amp; Graphic Designer</p>
 
           <!-- Corner slate, paired with the scroll cue in the opposite corner -->
-          <span class="hero-slate hero-enter font-mono uppercase">Log 01/04 · Orbital</span>
+          <span class="hero-slate hero-enter font-mono uppercase">Log 01/06 · Orbital</span>
         </div>
 
         <!-- Stanza27-inspired Scroll Cue (bottom-right corner) -->
@@ -136,9 +137,12 @@
       <section id="about" class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28 overflow-visible">
         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div class="lg:col-span-5 flex flex-col gap-5">
-            <h2 class="section-title reveal-text font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-              About Me
-            </h2>
+            <div class="flex flex-col gap-2">
+              <span class="reveal-text font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 02/06 · Mission Profile</span>
+              <h2 class="section-title reveal-text font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" style="--reveal-delay: 60ms;">
+                About Me
+              </h2>
+            </div>
             <p class="font-label text-label-lg text-ice-glow/90">
               Film, OTT &amp; Digital Visuals
             </p>
@@ -210,7 +214,7 @@
 
         <div class="relative z-10 flex flex-col gap-14 md:gap-20">
           <div class="flex flex-col gap-2">
-            <span class="reveal-text font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 02/04 · Flight Time</span>
+            <span class="reveal-text font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 03/06 · Flight Time</span>
             <h2 class="section-title reveal-text font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5" style="--reveal-delay: 60ms;">
               <span>Experience</span>
             </h2>
@@ -271,33 +275,37 @@
       <!-- DOCKED STUDIO & OTT MARQUEE (after Experience) -->
       <section aria-label="Studios and OTT Platforms" class="relative py-8 md:py-10 border-y border-outline-variant/40 bg-deep-navy/25 backdrop-blur-sm overflow-hidden">
         <div class="max-w-6xl mx-auto px-5 sm:px-8 mb-5 flex items-center justify-between gap-4">
-          <p class="font-label text-label-sm uppercase tracking-widest text-ice-glow/85">
-            Worked With · Studios &amp; OTT
+          <p class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">
+            Log 04/06 · Worked With
           </p>
           <span class="font-mono text-[11px] text-on-surface-variant/75 hidden sm:inline">50+ Delivered Releases</span>
         </div>
 
+        <!-- Name roll: the studio names set large (decorative; the logos below carry the names for screen readers) -->
+        <div class="client-names-wrap relative w-full overflow-hidden" aria-hidden="true">
+          <div class="client-names-track"><span class="client-name">Prime Video</span><span class="client-name">Divo</span><span class="client-name">KadhaiShorts</span><span class="client-name">Lyca Productions</span><span class="client-name">aha</span><span class="client-name">Raaj Kamal Films</span><span class="client-name">Indo Overseas Films</span><span class="client-name">MX Player</span><span class="client-name">Sathya Jyothi Films</span><span class="client-name">AGS Entertainment</span><span class="client-name">Passion Studios</span><span class="client-name">Thirupathi Brothers</span><span class="client-name">Prime Video</span><span class="client-name">Divo</span><span class="client-name">KadhaiShorts</span><span class="client-name">Lyca Productions</span><span class="client-name">aha</span><span class="client-name">Raaj Kamal Films</span><span class="client-name">Indo Overseas Films</span><span class="client-name">MX Player</span><span class="client-name">Sathya Jyothi Films</span><span class="client-name">AGS Entertainment</span><span class="client-name">Passion Studios</span><span class="client-name">Thirupathi Brothers</span></div>
+        </div>
         <div class="marquee-wrap client-logos-wrap relative w-full overflow-hidden">
           <div class="marquee-track client-logos-track">
             <!-- Set 1 -->
+            <span class="client-logo" style="--logo-k:0.8"><img src="images/clients/prime-video.webp" alt="Prime Video" title="Prime Video" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.95"><img src="images/clients/divo.webp" alt="Divo Movies" title="Divo Movies" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:1.05"><img src="images/clients/lyca-productions.webp" alt="Lyca Productions" title="Lyca Productions" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:0.82"><img src="images/clients/aha.webp" alt="aha" title="aha" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.95"><img src="images/clients/divo.webp" alt="Divo Movies" title="Divo Movies" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:0.95"><img src="images/clients/rkfi.webp" alt="Raaj Kamal Films International" title="Raaj Kamal Films International" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:0.95"><img src="images/clients/indo-overseas-films.webp" alt="Indo Overseas Films" title="Indo Overseas Films" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.8"><img src="images/clients/prime-video.webp" alt="Prime Video" title="Prime Video" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:0.62"><img src="images/clients/mx-player.webp" alt="MX Player" title="MX Player" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:1.05"><img src="images/clients/sathya-jyothi-films.webp" alt="Sathya Jyothi Films" title="Sathya Jyothi Films" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:1.0"><img src="images/clients/ags-entertainment.webp" alt="AGS Entertainment" title="AGS Entertainment" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:0.88"><img src="images/clients/passion-studios.webp" alt="Passion Studios" title="Passion Studios" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:1.15"><img src="images/clients/thirupathi-brothers.webp" alt="Thirupathi Brothers" title="Thirupathi Brothers" decoding="async" draggable="false"></span>
             <!-- Set 2 (seamless loop) -->
+            <span class="client-logo" style="--logo-k:0.8" aria-hidden="true"><img src="images/clients/prime-video.webp" alt="" title="Prime Video" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.95" aria-hidden="true"><img src="images/clients/divo.webp" alt="" title="Divo Movies" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:1.05" aria-hidden="true"><img src="images/clients/lyca-productions.webp" alt="" title="Lyca Productions" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:0.82" aria-hidden="true"><img src="images/clients/aha.webp" alt="" title="aha" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.95" aria-hidden="true"><img src="images/clients/divo.webp" alt="" title="Divo Movies" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:0.95" aria-hidden="true"><img src="images/clients/rkfi.webp" alt="" title="Raaj Kamal Films International" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:0.95" aria-hidden="true"><img src="images/clients/indo-overseas-films.webp" alt="" title="Indo Overseas Films" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.8" aria-hidden="true"><img src="images/clients/prime-video.webp" alt="" title="Prime Video" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:0.62" aria-hidden="true"><img src="images/clients/mx-player.webp" alt="" title="MX Player" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:1.05" aria-hidden="true"><img src="images/clients/sathya-jyothi-films.webp" alt="" title="Sathya Jyothi Films" decoding="async" draggable="false"></span>
             <span class="client-logo" style="--logo-k:1.0" aria-hidden="true"><img src="images/clients/ags-entertainment.webp" alt="" title="AGS Entertainment" decoding="async" draggable="false"></span>
@@ -312,7 +320,7 @@
         <div class="max-w-6xl mx-auto px-5 sm:px-8">
           <div class="work-hub-header">
             <div class="flex flex-col gap-3">
-              <span class="reveal-text font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 03/04 · Selected Cuts</span>
+              <span class="reveal-text font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 05/06 · Selected Cuts</span>
               <h2 class="section-title reveal-text font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5" style="--reveal-delay: 60ms;">
                 <span>Work / Projects</span>
               </h2>
@@ -394,18 +402,18 @@
               <div id="youtubeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
             </div>
 
-            <!-- Instagram Reels -->
+            <!-- Vertical Stories (Instagram reels) -->
             <div class="flex flex-col gap-5">
               <div class="flex items-center justify-between gap-4">
                 <h4 class="font-headline text-title-lg text-frost-blue flex items-center gap-2">
                   <span class="material-symbols-outlined text-[20px] text-ice-glow" aria-hidden="true">movie</span>
-                  <span>Instagram Reels</span>
+                  <span>Vertical Stories</span>
                 </h4>
                 <span id="reelsCount" class="font-mono text-mono-sm text-ice-glow/80">04 Reels</span>
               </div>
 
               <!-- Curved 3D fan deck: tap a side card to bring it forward, tap the front card to play -->
-              <div id="reelDeck" class="reel-deck" style="position:relative" role="region" aria-roledescription="carousel" aria-label="Instagram Reels">
+              <div id="reelDeck" class="reel-deck" style="position:relative" role="region" aria-roledescription="carousel" aria-label="Vertical Stories: Instagram reels">
                 <div id="reelDeckStage" class="reel-deck-stage">
                   <div class="reel-deck-glow" aria-hidden="true"></div>
                 </div>
@@ -567,7 +575,7 @@
 
       <!-- CONTACT SECTION -->
       <section id="contact" data-film-scene="04" data-film-title="Contact" class="contact-slate relative px-5 sm:px-8">
-        <span class="contact-kicker reveal-text"><span class="contact-rec" aria-hidden="true"></span>Rec · Roll camera</span>
+        <span class="contact-kicker reveal-text"><span class="contact-rec" aria-hidden="true"></span>Log 06/06 · Roll camera</span>
         <h2 class="contact-title reveal-text" style="--reveal-delay: 80ms;">Let&#39;s Create<span class="contact-dot" aria-hidden="true"></span><span class="sr-only">.</span></h2>
         <a class="contact-mail reveal-text" style="--reveal-delay: 160ms;" href="mailto:arunkumar.edits@gmail.com">arunkumar.edits@gmail.com</a>
       </section>
@@ -639,7 +647,6 @@
   <script src="js/site/11-cursor.js"></script>
   <script src="js/site/12-hero-globe.js"></script>
   <script src="js/site/13-client-logos.js"></script>
-  <script src="js/site/15-hero-typing.js"></script>
   <script src="js/site/16-hero-scroll-cue.js"></script>
   <script src="js/site/17-experience-timeline.js"></script>
   <!-- Smooth scroll: Lenis 1.3.30 (MIT, darkroomengineering/lenis — js/vendor/lenis.LICENSE.txt) -->

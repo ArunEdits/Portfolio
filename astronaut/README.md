@@ -8,6 +8,8 @@ This is a decorative, self-contained animation that runs as you scroll the page.
 
 He is always **behind** the page text.
 
+**Currently set to stay at the station:** `CONFIG.stayAtStation` is `true`, so he keeps holding the handrail beside About, and the slip, the cameo and the landing don't play (the Moon's chair stays empty). Set it to `false` to bring back the full story.
+
 The story plays on its own timing. Scrolling only starts each scene. With `prefers-reduced-motion`, he is shown already seated, and nothing moves.
 
 ## Adding it to a page

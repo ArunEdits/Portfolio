@@ -1,81 +1,62 @@
 // 13-client-logos — classic script: shares top-level names with the other js/site files, so keep the load order in index.html
-// Paparazzi flashes on the client logos, alternating the left and right half of the strip.
-// The tempo changes in a loop: a fast burst, slow, medium, fast again. Busier phases get more
-// double flickers and more moments where both sides fire at once.
-(function initLogoFlashes() {
-  const wrap = document.querySelector('.client-logos-wrap');
-  if (!wrap || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const logos = Array.from(wrap.querySelectorAll('.client-logo'));
-  const phone = window.matchMedia('(max-width: 767px)');
+// "I'm Arun" types in once the sunrise has finished (the globe's sunrise takes 3.4 s), one letter at a
+// time with a slightly human rhythm, then a thin cursor blinks after the last letter.
+// Name roll: the page scroll slides the big studio names left and the logo row right;
+// the name nearest the centre of the screen fills solid. Reduced motion: both rows rest.
+(function initClientRoll() {
+  const namesWrap = document.querySelector('.client-names-wrap');
+  const namesTrack = namesWrap && namesWrap.querySelector('.client-names-track');
+  const logosTrack = document.querySelector('.client-logos-track');
+  if (!namesWrap || !namesTrack || !logosTrack) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const names = Array.from(namesTrack.children);
+  const logos = Array.from(logosTrack.children);
+  logosTrack.classList.add('is-scroll-driven');
   let inView = false;
-  let timer = 0;
-  let side = 0;           // 0 = left half, 1 = right half
-  let last = null;
-  const rand = (a, b) => a + Math.random() * (b - a);
-  // gap: ms between flashes; n: how many flashes the phase lasts; dbl / pair: chances
-  const TEMPOS = [
-    { name: 'fast',   gap: [110, 260],   n: [5, 8], dbl: 0.3,  pair: 0.35 },
-    { name: 'slow',   gap: [1100, 1800], n: [2, 3], dbl: 0.1,  pair: 0 },
-    { name: 'medium', gap: [450, 750],   n: [3, 5], dbl: 0.2,  pair: 0.2 },
-    { name: 'fast',   gap: [90, 220],    n: [6, 9], dbl: 0.35, pair: 0.4 },
-  ];
-  let phase = 0;
-  let left = 0;                      // flashes left in the current phase
-  const tempo = () => TEMPOS[phase];
-  function nextFlashGap() {
-    if (left <= 0) {
-      phase = (phase + 1) % TEMPOS.length;
-      const t = tempo();
-      left = Math.round(rand(t.n[0], t.n[1]));
-      if (t.name === 'slow') return rand(900, 1400);   // a short breath before slowing down
-    }
-    left -= 1;
-    const t = tempo();
-    return rand(t.gap[0], t.gap[1]) * (phone.matches ? 1.6 : 1);
-  }
+  let ticking = false;
+  let center = null;
+  const mod = (a, n) => ((a % n) + n) % n;
 
-  function visibleOn(sideIdx, wr) {
-    const inset = wr.width * 0.1;           // skip the faded edges
-    const mid = wr.left + wr.width / 2;
-    return logos.filter((img) => {
-      if (img === last || img.classList.contains('is-flash') || img.classList.contains('is-flash-double')) return false;
-      const r = img.getBoundingClientRect();
-      if (r.left < wr.left + inset || r.right > wr.right - inset) return false;
-      const c = r.left + r.width / 2;
-      return sideIdx === 0 ? c < mid : c >= mid;
+  function update() {
+    ticking = false;
+    if (!inView) return;
+    const r = namesWrap.getBoundingClientRect();
+    const lw = logosTrack.parentElement.getBoundingClientRect();
+    const halfN = namesTrack.scrollWidth / 2;            // both tracks hold their set twice
+    const halfL = logosTrack.scrollWidth / 2;
+    const mid = window.innerWidth / 2;
+    // 0 when the band sits in the middle of the screen: then Prime Video is centred in the names
+    // and the Prime Video + Divo logos are centred below it (names move left, logos right)
+    const t = window.innerHeight / 2 - (r.top + r.height / 2);
+    const n0 = names[0];
+    const nameX = mid - r.left - (n0.offsetLeft + n0.offsetWidth / 2) - t * 0.9;
+    const l0 = logos[0];
+    const l1 = logos[1] || l0;
+    const logoAnchor = (l0.offsetLeft + l1.offsetLeft + l1.offsetWidth) / 2;
+    const logoX = mid - lw.left - logoAnchor + t * 0.55;
+    if (halfN > 0) namesTrack.style.transform = `translate3d(${(-mod(-nameX, halfN)).toFixed(1)}px,0,0)`;
+    if (halfL > 0) logosTrack.style.transform = `translate3d(${(-mod(-logoX, halfL)).toFixed(1)}px,0,0)`;
+    // fill the name closest to the middle of the screen
+    let best = null;
+    let bestD = Infinity;
+    names.forEach((n) => {
+      const b = n.getBoundingClientRect();
+      // a name that covers the middle wins outright (long names on phones are wider than the screen)
+      const d = b.left <= mid && b.right >= mid ? 0 : Math.abs(b.left + b.width / 2 - mid);
+      if (d < bestD) { bestD = d; best = n; }
     });
-  }
-  function pop(img, double) {
-    const cls = double ? 'is-flash-double' : 'is-flash';
-    img.classList.remove('is-flash', 'is-flash-double');
-    void img.offsetWidth;                    // restart the animation
-    img.classList.add(cls);
-    img.addEventListener('animationend', () => img.classList.remove(cls), { once: true });
-  }
-  function flash() {
-    const wr = wrap.getBoundingClientRect();
-    const pick = (sideIdx) => {
-      const pool = visibleOn(sideIdx, wr);
-      return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
-    };
-    const a = pick(side);
-    const t = tempo();
-    if (a) { pop(a, Math.random() < t.dbl); last = a; }
-    // now and then the other side fires at the same moment
-    if (Math.random() < t.pair * (phone.matches ? 0.5 : 1)) {
-      const b = pick(1 - side);
-      if (b) pop(b, false);
+    if (best !== center) {
+      if (center) center.classList.remove('is-center');
+      if (best) best.classList.add('is-center');
+      center = best;
     }
-    side = 1 - side;
   }
-  function schedule() {
-    clearTimeout(timer);
-    if (!inView || document.hidden) return;
-    timer = setTimeout(() => { flash(); schedule(); }, nextFlashGap());
-  }
+  const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   new IntersectionObserver((entries) => {
     inView = entries[0].isIntersecting;
-    schedule();
-  }).observe(wrap);
-  document.addEventListener('visibilitychange', schedule);
+    request();
+  }, { rootMargin: '100px 0px' }).observe(namesWrap);
+  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', request, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(request);
 })();

@@ -1,6 +1,6 @@
 /* 14-design-pass — part of the page styles, loaded in order from index.html */
 /* ================= Design pass: hierarchy, readability, touch, phone layout ================= */
-/* Star Jedi draws "&" like a map pin, so the ampersand in titles is set in Jost */
+/* the ampersand in titles is set light and lowercase-sized */
 .section-title .title-amp {
   font-family: "Jost", sans-serif;
   font-weight: 300;
