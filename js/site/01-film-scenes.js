@@ -176,13 +176,15 @@
     held.forEach((s) => {
       if (!s.content) return;
       let o = 1;
-      if (s.fadeOut && s.holdPx) {
+      // phones: a frame taller than the screen just scrolls on (a fade there dims text still being read)
+      const tall = s.frame.offsetHeight > vh * 1.05;
+      if (s.fadeOut && s.holdPx && !tall) {
         // fade only as the frame scrolls away after its hold, so the next scene is already
         // coming in underneath (fading during the hold left a blank screen in between)
         const past = (parseFloat(s.frame.style.top) || 0) - s.frame.getBoundingClientRect().top;
         o = Math.min(o, 1 - smooth(clamp01(past / (vh * 0.6))));
       }
-      if (s.fadeIn) {
+      if (s.fadeIn && !(window.innerWidth < 768)) {
         const top = s.el.getBoundingClientRect().top;
         o = Math.min(o, Math.min(1, Math.max(0, (vh - top) / (vh * 0.7))));
       }

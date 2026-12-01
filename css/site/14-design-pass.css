@@ -137,3 +137,9 @@ body #sprocketContainer .sp-ratio-tag { font-size: 11px; }
 @media (min-width: 1121px) and (max-height: 760px) {
   #sprocketContainer .sp-arc-card { width: 360px; margin-top: -130px; }
 }
+
+/* Phones: About scrolls straight on into Experience, without a dead half screen between them */
+@media (max-width: 767px) {
+  #about { padding-bottom: 40px; }
+  #experience { padding-top: 40px; }
+}
