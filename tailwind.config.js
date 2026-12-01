@@ -50,12 +50,12 @@ module.exports = {
             'page-margin': '24px',
           },
           fontFamily: {
-            'display': ['"Manrope"', 'sans-serif'],
-            'headline': ['"Manrope"', 'sans-serif'],
-            'accent': ['"Instrument Serif"', 'serif'],
-            'title': ['"Inter"', 'sans-serif'],
-            'body': ['"Inter"', 'sans-serif'],
-            'label': ['"Inter"', 'sans-serif'],
+            'display': ['"Jost"', 'sans-serif'],
+            'headline': ['"Jost"', 'sans-serif'],
+            'accent': ['"Jost"', 'sans-serif'],
+            'title': ['"Jost"', 'sans-serif'],
+            'body': ['"Jost"', 'sans-serif'],
+            'label': ['"Jost"', 'sans-serif'],
             'mono': ['"JetBrains Mono"', 'monospace'],
           },
           fontSize: {

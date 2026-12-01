@@ -478,11 +478,27 @@
       });
     }, { passive: true });
 
+    // Armed only by a real pointer move onto the wheel or tiles after the page has stopped scrolling;
+    // page scrolling (and leaving the stage) disarms it.
+    let spArmed = false;
+    let spLastPageScroll = 0;
+    window.addEventListener('scroll', () => {
+      spLastPageScroll = performance.now();
+      if (!spWheelTimer) spArmed = false;
+    }, { passive: true });
+    spStage.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || performance.now() - spLastPageScroll < 250) return;
+      spArmed = Boolean(e.target.closest('#spReelWheel, .sp-arc-card'));
+    });
+    spStage.addEventListener('pointerleave', () => { spArmed = false; });
+
     // F2: Rotate ONLY when cursor is over 35mm wheel or video tiles, and release at Cut 01 / Cut 05 bounds
     spStage.addEventListener('wheel', (e) => {
       if (spMobileMq.matches || spReducedMq.matches || isModalOpen()) return;
       const onWheelOrTiles = Boolean(e.target.closest('#spReelWheel, .sp-arc-card'));
       if (!onWheelOrTiles) return;
+      // only when the visitor has moved the pointer onto the wheel: scrolling past it never gets caught
+      if (!spArmed) return;
 
       const raw = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
       if (raw < 0 && spOrbitTarget <= 0.02) return;

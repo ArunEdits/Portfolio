@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/site.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&amp;family=Inter:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@500&amp;family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
@@ -52,11 +52,11 @@
 
     /* Expressive editorial serif-italic inline accent (LXL Creative-inspired) */
     .heading-accent {
-      font-family: "Instrument Serif", serif;
+      font-family: "Jost", sans-serif;   /* Jost italic: one text family for the whole page */
       font-style: italic;
       font-weight: 400;
       letter-spacing: -0.01em;
-      font-size: 1.12em;
+      font-size: 1em;
       line-height: 0.95;
       padding-right: 0.06em;
     }
@@ -192,12 +192,22 @@
     .hero-enter-delay-1 { animation-delay: 100ms; }
     .hero-enter-delay-2 { animation-delay: 220ms; }
 
-    /* Display fonts (files in fonts/; until they are added, the fallbacks are used) */
+    /* Text font: Jost (variable weight 100–900, SIL Open Font License — fonts/Jost-OFL.txt) */
     @font-face {
-      font-family: "Polaris Space";
-      src: url("fonts/PolarisSpace.woff2") format("woff2"), url("fonts/PolarisSpace.otf") format("opentype"), url("fonts/PolarisSpace.ttf") format("truetype");
+      font-family: "Jost";
+      src: url("fonts/Jost-Variable.woff2") format("woff2"), url("fonts/Jost-Variable.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
       font-display: swap;
     }
+    @font-face {
+      font-family: "Jost";
+      src: url("fonts/Jost-Italic-Variable.woff2") format("woff2"), url("fonts/Jost-Italic-Variable.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: italic;
+      font-display: swap;
+    }
+    /* Display fonts (files in fonts/) */
     @font-face {
       font-family: "Star Jedi Hollow";
       src: url("fonts/StarJediHollow.woff2") format("woff2"), url("fonts/StarJediHollow.ttf") format("truetype");
@@ -208,19 +218,28 @@
       src: url("fonts/StarJedi.woff2") format("woff2"), url("fonts/StarJedi.ttf") format("truetype");
       font-display: swap;
     }
-    /* Logo + navigation in the space display face */
-    #homeLink,
-    #siteNav .nav-link,
-    #mobileQuickNav .nav-link,
-    #navCtaBtn {
-      font-family: "Polaris Space", "Manrope", sans-serif;
-    }
     /* Hero: title centered in the sky above the sun; the slate sits in the bottom-left corner */
     #heroContent.hero-layout {
       position: absolute;
       inset: 0;
       z-index: 10;
     }
+    /* "I'm Arun" types in once the sun is up, then a thin cursor blinks after the last letter */
+    .hero-type .ht-c { visibility: hidden; }
+    .hero-type .ht-c.is-on { visibility: visible; }
+    .hero-caret {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: max(2px, 0.045em);
+      height: 0.8em;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .hero-caret.is-on { opacity: 1; }
+    .hero-caret.is-blinking { animation: heroCaretBlink 1.05s steps(1, end) infinite; }
+    @keyframes heroCaretBlink { 0% { opacity: 1; } 50% { opacity: 0; } }
     #heroContent .hero-hello {
       position: absolute;
       left: 20px;
@@ -228,7 +247,7 @@
       top: 24%;
       margin: 0;
       text-align: center;
-      font-family: "Star Jedi Hollow", "Star Jedi", "Manrope", sans-serif;
+      font-family: "Star Jedi Hollow", "Star Jedi", "Jost", sans-serif;
       font-weight: 400;
       font-size: clamp(36px, min(5.6vw, 9vh), 80px);   /* height cap keeps it clear of the sun */
       line-height: 1;
@@ -249,18 +268,14 @@
     }
     /* Phones: thin outline strokes get weak at small sizes, so use the solid face */
     @media (max-width: 639px) {
-      #heroContent .hero-hello { font-family: "Star Jedi", "Manrope", sans-serif; }
-    }
-    @font-face {
-      font-family: "SF Distant Galaxy";
-      src: url("fonts/SFDistantGalaxy.woff2") format("woff2"), url("fonts/SFDistantGalaxy.otf") format("opentype"), url("fonts/SFDistantGalaxy.ttf") format("truetype");
-      font-display: swap;
+      #heroContent .hero-hello { font-family: "Star Jedi", "Jost", sans-serif; }
     }
     /* Section titles (About Me, Experience, Work / Projects, Thumbnails & Posters, OTT & Commercial) */
     .section-title {
-      font-family: "SF Distant Galaxy", "Manrope", sans-serif;
-      font-weight: 700;
-      letter-spacing: 0.01em;
+      font-family: "Star Jedi", "Jost", sans-serif;
+      font-weight: 400;            /* one weight only: no faked bold */
+      letter-spacing: 0.04em;
+      text-transform: lowercase;   /* Star Jedi draws its plain capitals on the lowercase keys */
     }
     /* Statement between the hero and About.
        Film scroll on: #statementMask plays it as a mask; the plain section is kept for screen readers only.
@@ -274,7 +289,8 @@
       text-align: center;
     }
     .statement-static-text {
-      font-family: "SF Distant Galaxy", "Manrope", sans-serif;
+      text-transform: lowercase;
+      font-family: "Star Jedi", "Jost", sans-serif;
       font-size: clamp(34px, 7vw, 110px);
       line-height: 1.05;
       color: #f4f7ff;
@@ -290,17 +306,6 @@
       clip-path: inset(50%);
       white-space: nowrap;
     }
-    .statement-light {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      opacity: 0;
-      pointer-events: none;
-      mix-blend-mode: screen;
-      background:
-        radial-gradient(circle at 50% 62%, rgba(255, 244, 226, 0.95) 0, rgba(255, 176, 96, 0.8) 11%, rgba(255, 120, 60, 0) 36%),
-        linear-gradient(180deg, #1f4fd8 0%, #4f97ff 34%, #a9d6ff 54%, #ffc58f 72%, #ff8a4c 100%);
-    }
     .statement-mask { display: none; }
     .film-on .statement-mask {
       position: fixed;
@@ -309,13 +314,13 @@
       display: none;              /* shown by initFilmScenes while the statement plays */
       align-items: center;
       justify-content: center;
-      background: #02030a;
+      background: #000;
       mix-blend-mode: multiply;   /* white letters let the scene underneath show through */
       pointer-events: none;
-      overflow: hidden;
     }
     .statement-mask-text {
-      font-family: "SF Distant Galaxy", "Manrope", sans-serif;
+      text-transform: lowercase;   /* Star Jedi: plain capitals live on the lowercase keys */
+      font-family: "Star Jedi", "Jost", sans-serif;
       font-weight: 400;
       font-size: clamp(40px, min(8vw, 16vh), 150px);
       line-height: 1.04;
@@ -420,7 +425,7 @@
     }
     .reel-play-cue .material-symbols-outlined { font-size: 22px; }
     .reel-card-label { position: absolute; left: 14px; right: 14px; bottom: 14px; display: block; }
-    .reel-card-name { display: block; font-family: "Manrope", sans-serif; font-weight: 600; font-size: 13px; color: #f4f7ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reel-card-name { display: block; font-family: "Jost", sans-serif; font-weight: 600; font-size: 13px; color: #f4f7ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .reel-card-tag { display: block; margin-top: 2px; font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.08em; color: #6cb8ff; }
     .reel-deck-nav {
       position: absolute; top: 45%; z-index: 30; width: 40px; height: 40px; transform: translateY(-50%);
@@ -440,7 +445,7 @@
     @media (min-width: 640px) { .reel-deck-info { flex-direction: row; align-items: flex-end; justify-content: space-between; } }
     .reel-deck-info-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .reel-badge { padding: 2px 8px; border-radius: 6px; background: rgba(25, 81, 252, 0.85); font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 0.08em; color: #fff; white-space: nowrap; }
-    .reel-deck-title { margin: 0; font-family: "Manrope", sans-serif; font-weight: 600; font-size: 16px; line-height: 24px; color: #f4f7ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reel-deck-title { margin: 0; font-family: "Jost", sans-serif; font-weight: 600; font-size: 16px; line-height: 24px; color: #f4f7ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .reel-deck-desc { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: #9fb3d9; }
     .reel-deck-ext { flex-shrink: 0; white-space: nowrap; font-size: 12px; font-weight: 500; letter-spacing: 0.4px; color: #cbe9fd; }
     .reel-deck-ext:hover { color: #6cb8ff; }
@@ -518,7 +523,7 @@
     @keyframes contactRec { 0% { opacity: 1; } 100% { opacity: 0.25; } }
     .contact-title {
       margin-top: clamp(12px, 2.5vh, 36px);
-      font-family: "Star Jedi", "Manrope", sans-serif;   /* Star Wars lettering, matching the hero greeting */
+      font-family: "Star Jedi Hollow", "Star Jedi", "Jost", sans-serif;   /* hollow Star Wars lettering, like the hero greeting */
       font-weight: 400;
       font-size: clamp(40px, min(9vw, 13vh), 136px);     /* Star Jedi is wide: a little smaller than before */
       line-height: 1;
@@ -539,7 +544,7 @@
     }
     .contact-mail {
       margin-top: clamp(16px, 4vh, 48px);
-      font-family: "Manrope", sans-serif;
+      font-family: "Jost", sans-serif;
       font-weight: 700;
       font-size: clamp(17px, 2.1vw, 30px);
       letter-spacing: -0.03em;
@@ -615,6 +620,34 @@
       animation-play-state: paused;
     }
 
+    /* Client logos in the "Worked With" band: one light tone to fit the theme, glow on hover */
+    .client-logos-wrap {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    }
+    .client-logos-track { align-items: center; animation-duration: 40s; }
+    .client-logo {
+      flex: none;
+      display: flex;
+      align-items: center;
+      height: clamp(52px, 5vw, 72px);
+      padding: 0 clamp(22px, 3vw, 44px);   /* spacing as padding (not gap) keeps the -50% loop seamless */
+    }
+    .client-logo img {
+      display: block;
+      height: calc(clamp(30px, 3.1vw, 44px) * var(--logo-k, 1));
+      width: auto;
+      opacity: 0.62;
+      filter: drop-shadow(0 0 0 rgba(108, 184, 255, 0));
+      transition: opacity 260ms ease, filter 260ms ease, transform 260ms ease;
+      user-select: none;
+    }
+    .client-logo:hover img {
+      opacity: 1;
+      transform: translateY(-2px);
+      filter: drop-shadow(0 0 12px rgba(108, 184, 255, 0.55));
+    }
+
     /* 5-image studio carousel (branch version without 3D distortion or light sweep) */
     #panoramicStage {
       cursor: grab;
@@ -682,7 +715,7 @@
       transform: none;
     }
     .panoramic-caption-title {
-      font-family: "Inter", sans-serif;
+      font-family: "Jost", sans-serif;
       font-weight: 600;
       font-size: 13px;
       line-height: 18px;
@@ -692,7 +725,7 @@
       text-overflow: ellipsis;
     }
     .panoramic-caption-label {
-      font-family: "Inter", sans-serif;
+      font-family: "Jost", sans-serif;
       font-size: 11px;
       line-height: 14px;
       color: rgba(108, 184, 255, 0.9);
@@ -932,7 +965,7 @@
       gap: 12px;
     }
     .odyssey-year-start {
-      font-family: "Manrope", sans-serif;
+      font-family: "Jost", sans-serif;
       font-weight: 600;
       font-size: 30px;
       line-height: 1;
@@ -1434,7 +1467,7 @@
     }
     #sprocketContainer .sp-heading {
       margin: 0;
-      font-family: 'Manrope', sans-serif;
+      font-family: "Jost", sans-serif;
       font-weight: 800;
       font-size: 32px;
       line-height: 1.02;
@@ -1448,8 +1481,9 @@
       font-size: 15px;
       color: #9fb3d9;
       pointer-events: none;
-      font-family: 'Instrument Serif', serif;
+      font-family: "Jost", sans-serif;
       font-style: italic;
+      font-weight: 300;
     }
     #sprocketContainer .sp-quote-box {
       margin-top: 20px;
@@ -1469,8 +1503,9 @@
       line-height: 1.38;
       color: rgba(203,233,253,0.95);
       min-height: 44px;
-      font-family: 'Instrument Serif', serif;
+      font-family: "Jost", sans-serif;
       font-style: italic;
+      font-weight: 300;
     }
     #sprocketContainer .sp-jump-wrap { margin-top: 18px; }
     #sprocketContainer .sp-jump-label {
@@ -1645,7 +1680,7 @@
     }
     #sprocketContainer .sp-card-text { min-width: 0; flex: 1; }
     #sprocketContainer .sp-card-title {
-      font-family: 'Manrope', sans-serif;
+      font-family: "Jost", sans-serif;
       font-weight: 700;
       font-size: 12px;
       letter-spacing: 0.03em;
@@ -1659,8 +1694,9 @@
       font-size: 13px;
       color: #9fb3d9;
       margin-top: 2px;
-      font-family: 'Instrument Serif', serif;
+      font-family: "Jost", sans-serif;
       font-style: italic;
+      font-weight: 300;
     }
     #sprocketContainer .sp-play-pill {
       display: inline-flex;
@@ -1671,7 +1707,7 @@
       background: rgba(11,44,177,0.72);
       border: 1px solid rgba(108,184,255,0.55);
       color: #cbe9fd;
-      font-family: 'Inter', sans-serif;
+      font-family: "Jost", sans-serif;
       font-weight: 600;
       font-size: 11px;
       flex-shrink: 0;
@@ -1975,6 +2011,121 @@
       #sprocketContainer .sp-beam-core,
       #sprocketContainer .sp-eq-bar { animation: none !important; }
     }
+
+    /* ================= Design pass: hierarchy, readability, touch, phone layout ================= */
+    /* Star Jedi draws "&" like a map pin, so the ampersand in titles is set in Jost */
+    .section-title .title-amp {
+      font-family: "Jost", sans-serif;
+      font-weight: 300;
+      text-transform: none;
+      font-size: 0.92em;
+      margin: 0 0.1em;
+    }
+    /* First Work chapter heading (Trailers & Reels), matching Thumbnails & Posters and OTT & Commercial */
+    .work-chapter-head { margin-top: 40px; margin-bottom: -8px; }
+    @media (min-width: 768px) { .work-chapter-head { margin-top: 56px; } }
+
+
+    /* Contact: the email reads as the page's final button */
+    .contact-mail {
+      display: inline-flex;
+      align-items: center;
+      min-height: 52px;
+      padding: 0.5em 1.25em;
+      border-radius: 9999px;
+      border: 1px solid rgba(108, 184, 255, 0.5);
+      background: rgba(11, 44, 177, 0.35);
+      box-shadow: 0 0 30px rgba(55, 129, 252, 0.22);
+      font-size: clamp(16px, 1.7vw, 24px);
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .contact-mail:hover { color: #ffffff; background: rgba(25, 81, 252, 0.65); border-color: #cbe9fd; box-shadow: 0 0 40px rgba(55, 129, 252, 0.55); }
+    .contact-mail:focus-visible { border-radius: 9999px; }
+
+    /* Readability floor: no text under 12px, labels at ~90% strength */
+    html .text-\[11px\] { font-size: 12px; }
+    html .text-ice-glow\/75, html .text-ice-glow\/80, html .text-ice-glow\/85 { color: rgba(108, 184, 255, 0.92); }
+    html .text-on-surface-variant\/75 { color: rgba(159, 179, 217, 0.92); }
+    html .text-frost-blue\/85 { color: rgba(203, 233, 253, 0.95); }
+    .about-visual-switch, #aboutVisualToggleLabel { font-size: 12px; }
+    .odyssey-year-end { font-size: 12px; color: rgba(108, 184, 255, 0.9); }
+    .panoramic-caption-label { font-size: 12px; line-height: 16px; }
+    .reel-card-tag { font-size: 11px; }
+    .reel-badge { font-size: 12px; }
+    body #sprocketContainer .sp-brand-label,
+    body #sprocketContainer .sp-reel-pill,
+    body #sprocketContainer .sp-kicker,
+    body #sprocketContainer .sp-jump-label,
+    body #sprocketContainer .sp-cut-btn,
+    body #sprocketContainer .sp-film-pill,
+    body #sprocketContainer .sp-scroll-hint { font-size: 12px; }
+    body #sprocketContainer .sp-jump-label { color: rgba(108, 184, 255, 0.92); }
+    body #sprocketContainer .sp-scroll-hint { color: rgba(203, 233, 253, 0.85); }
+    body #sprocketContainer .sp-hud-label { font-size: 10px; }
+    body #sprocketContainer .sp-ratio-tag { font-size: 11px; }
+
+    /* Phones and touch screens: every control at least 44px to tap */
+    @media (pointer: coarse), (max-width: 767px) {
+      .work-tab-btn,
+      .gallery-filter-btn,
+      .about-visual-switch,
+      .reel-deck-ext,
+      #viewModeStripBtn,
+      #viewModeGridBtn,
+      .hit-44,
+      body #sprocketContainer .sp-cut-btn { position: relative; }
+      .work-tab-btn::after,
+      .gallery-filter-btn::after,
+      .about-visual-switch::after,
+      .reel-deck-ext::after,
+      #viewModeStripBtn::after,
+      #viewModeGridBtn::after,
+      .hit-44::after,
+      body #sprocketContainer .sp-cut-btn::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: max(100%, 44px);
+        height: max(100%, 44px);
+        transform: translate(-50%, -50%);
+      }
+      body #sprocketContainer .sp-step-btn,
+      #carouselPrevBtn,
+      #carouselNextBtn,
+      .reel-deck-nav { width: 44px; height: 44px; }
+      body #sprocketContainer .sp-cut-dots { row-gap: 10px; }
+    }
+
+    /* Phone layout fixes */
+    @media (max-width: 639px) {
+      /* Work tabs: three equal pills that fit the screen instead of being cut off */
+      .work-hub-tabs { width: 100%; }
+      .work-hub-tabs .work-tab-btn {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 44px;
+        padding: 6px 6px;
+        white-space: normal;
+        line-height: 1.15;
+        text-align: center;
+      }
+      .work-hub-tabs .work-tab-indicator { border-radius: 18px; }
+      .work-hub-tabs, .work-hub-tabs .work-tab-btn { border-radius: 22px; }
+      /* Sprocket top bar: labels stay on one line; the pill moves under the label when needed */
+      body #sprocketContainer .sp-top-bar { flex-wrap: wrap; gap: 8px 12px; }
+      body #sprocketContainer .sp-brand-label,
+      body #sprocketContainer .sp-reel-pill { white-space: nowrap; letter-spacing: 0.08em; }
+      /* Thumbnails header: title on its own line, then filters (scrollable) and the view toggle on one line */
+      #workTabGallery .section-title { flex-basis: 100%; }
+      #workTabGallery [role="tablist"] { flex: 1 1 0; }
+      /* Credits at the readable minimum */
+      .end-credits p { font-size: 12px; }
+      /* Contact: the slate sits centred in its space instead of leaving an empty screen above it */
+      .contact-slate { justify-content: center; padding-top: 72px; }
+    }
   </style>
   <link rel="stylesheet" href="astronaut/astronaut.css">
 </head>
@@ -2043,21 +2194,18 @@
   <main class="relative z-10 min-h-screen">
 
     <!-- HERO SECTION (E1 2001 Earth-Rise + E2 Compact Editorial Scale + E4 Log 01/04 Orbital Sequence + H5 Eyebrow) -->
-    <div class="film-scene" data-film-scene="00" data-film-title="Opening" data-film-hold="2.3" data-film-statement><div class="film-frame" data-film-frame>
+    <div class="film-scene" data-film-scene="00" data-film-title="Opening" data-film-hold="2.15" data-film-statement><div class="film-frame" data-film-frame>
     <section id="home" class="relative min-h-screen flex flex-col justify-center px-5 sm:px-10 pt-20 pb-[30vh] overflow-hidden">
       <div id="heroStage" class="absolute inset-0 flex flex-col justify-center px-5 sm:px-10 pt-24 pb-[50vh]">
         <!-- Live 3D Rotating Earth-Rise & Sun Horizon Canvas (2001-inspired) -->
         <canvas id="heroGlobeCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-0" aria-hidden="true"></canvas>
-        <!-- Sunrise light: only seen inside the statement's letters (driven by initFilmScenes) -->
-        <div id="statementLight" class="statement-light" aria-hidden="true"></div>
-
         <!-- Seamless bottom edge melt into #02030a -->
         <div class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-abyss-black via-abyss-black/85 to-transparent z-[1]" aria-hidden="true"></div>
 
         <!-- Left-Rail Minimal Hero Typography (E4 + H2 + E2 + H5) -->
         <div id="heroContent" class="hero-layout">
           <!-- Title: centered in the sky above the sun (the page's main heading) -->
-          <h1 class="hero-hello hero-enter hero-enter-delay-1">I&#39;m Arun</h1>
+          <h1 class="hero-hello" aria-label="I&#39;m Arun"><span class="hero-type" aria-hidden="true">I&#39;m Arun</span><span class="hero-caret" aria-hidden="true"></span></h1>
 
           <!-- Corner slate, paired with the scroll cue in the opposite corner -->
           <span class="hero-slate hero-enter font-mono uppercase">Log 01/04 · Orbital</span>
@@ -2084,7 +2232,7 @@
     <!-- INNER SECTIONS WITH SUBTLE GRID TEXTURE -->
     <div id="innerFlowContainer" class="relative bg-grid-texture">
       <!-- ABOUT ME SECTION (Editorial Split + Contact-Sheet Card) -->
-      <div class="film-scene" data-film-scene="01" data-film-title="About" data-film-hold="1.1" data-film-out="fade" data-film-under><div class="film-frame" data-film-frame>
+      <div class="film-scene" data-film-scene="01" data-film-title="About" data-film-hold="0.8" data-film-out="fade" data-film-under><div class="film-frame" data-film-frame>
       <section id="about" class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28 overflow-visible">
         <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div class="lg:col-span-5 flex flex-col gap-5">
@@ -2092,7 +2240,7 @@
               About Me
             </h2>
             <p class="font-label text-label-lg text-ice-glow/90">
-              Arun · Film, OTT &amp; Digital Visuals
+              Film, OTT &amp; Digital Visuals
             </p>
 
             <!-- Tactile Contact-Sheet / Polaroid-Inspired Dark Card (steady container for crisp hover/iframe) -->
@@ -2112,7 +2260,6 @@
               </div>
               <div class="flex items-center justify-between pt-3 px-1">
                 <span class="font-headline text-sm text-on-surface tracking-tight">Premiere · DaVinci · After FX</span>
-                <a href="#work" data-open-work-tab="videos" class="font-mono text-[11px] text-frost-blue/85 hover:text-ice-glow transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow rounded">Watch Cuts ↗</a>
               </div>
             </div>
           </div>
@@ -2157,7 +2304,7 @@
 
       <!-- EXPERIENCE TIMELINE SECTION -->
       <!-- Galactic Odyssey chronology: Moon → Earth → Sun alignment, comet traces the axis on scroll -->
-      <div class="film-scene" data-film-scene="02" data-film-title="Experience" data-film-hold="1.3" data-film-in="fade"><div class="film-frame" data-film-frame>
+      <div class="film-scene" data-film-scene="02" data-film-title="Experience" data-film-hold="0.75" data-film-in="fade"><div class="film-frame" data-film-frame>
       <section id="experience" class="relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
         <div class="odyssey-starfield" aria-hidden="true"><div class="odyssey-nebula"></div></div>
 
@@ -2230,24 +2377,32 @@
           <span class="font-mono text-[11px] text-on-surface-variant/75 hidden sm:inline">50+ Delivered Releases</span>
         </div>
 
-        <div class="marquee-wrap relative w-full overflow-hidden">
-          <div class="marquee-track flex items-center gap-5">
+        <div class="marquee-wrap client-logos-wrap relative w-full overflow-hidden">
+          <div class="marquee-track client-logos-track">
             <!-- Set 1 -->
-            <span class="px-5 py-2.5 rounded-full bg-deep-navy/45 border border-ice-glow/20 font-headline text-title-md text-frost-blue whitespace-nowrap">Lyca Productions</span>
-            <span class="px-5 py-2.5 rounded-full bg-deep-navy/45 border border-ice-glow/20 font-headline text-title-md text-frost-blue whitespace-nowrap">Aha</span>
-            <span class="px-5 py-2.5 rounded-full bg-deep-navy/45 border border-ice-glow/20 font-headline text-title-md text-frost-blue whitespace-nowrap">Prime Video</span>
-            <span class="px-5 py-2.5 rounded-full bg-deep-navy/45 border border-ice-glow/20 font-headline text-title-md text-frost-blue whitespace-nowrap">MX Player</span>
-            <span class="px-5 py-2.5 rounded-full bg-deep-navy/45 border border-ice-glow/20 font-headline text-title-md text-frost-blue whitespace-nowrap">Sathya Jyothi Films</span>
-            <span class="px-5 py-2.5 rounded-full bg-deep-navy/45 border border-ice-glow/20 font-headline text-title-md text-frost-blue whitespace-nowrap">AGS Entertainment</span>
-            <span class="px-5 py-2.5 rounded-full bg-deep-navy/45 border border-ice-glow/20 font-headline text-title-md text-frost-blue whitespace-nowrap">Passion Studios</span>
+            <span class="client-logo" style="--logo-k:1.05"><img src="images/clients/lyca-productions.webp" alt="Lyca Productions" title="Lyca Productions" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.82"><img src="images/clients/aha.webp" alt="aha" title="aha" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.95"><img src="images/clients/divo.webp" alt="Divo Movies" title="Divo Movies" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.95"><img src="images/clients/rkfi.webp" alt="Raaj Kamal Films International" title="Raaj Kamal Films International" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.95"><img src="images/clients/indo-overseas-films.webp" alt="Indo Overseas Films" title="Indo Overseas Films" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.8"><img src="images/clients/prime-video.webp" alt="Prime Video" title="Prime Video" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.62"><img src="images/clients/mx-player.webp" alt="MX Player" title="MX Player" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:1.05"><img src="images/clients/sathya-jyothi-films.webp" alt="Sathya Jyothi Films" title="Sathya Jyothi Films" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:1.0"><img src="images/clients/ags-entertainment.webp" alt="AGS Entertainment" title="AGS Entertainment" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.88"><img src="images/clients/passion-studios.webp" alt="Passion Studios" title="Passion Studios" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:1.15"><img src="images/clients/thirupathi-brothers.webp" alt="Thirupathi Brothers" title="Thirupathi Brothers" decoding="async" draggable="false"></span>
             <!-- Set 2 (seamless loop) -->
-            <span class="px-5 py-2.5 rounded-full bg-deep-navy/45 border border-ice-glow/20 font-headline text-title-md text-frost-blue whitespace-nowrap" aria-hidden="true">Lyca Productions</span>
-            <span class="px-5 py-2.5 rounded-full bg-deep-navy/45 border border-ice-glow/20 font-headline text-title-md text-frost-blue whitespace-nowrap" aria-hidden="true">Aha</span>
-            <span class="px-5 py-2.5 rounded-full bg-deep-navy/45 border border-ice-glow/20 font-headline text-title-md text-frost-blue whitespace-nowrap" aria-hidden="true">Prime Video</span>
-            <span class="px-5 py-2.5 rounded-full bg-deep-navy/45 border border-ice-glow/20 font-headline text-title-md text-frost-blue whitespace-nowrap" aria-hidden="true">MX Player</span>
-            <span class="px-5 py-2.5 rounded-full bg-deep-navy/45 border border-ice-glow/20 font-headline text-title-md text-frost-blue whitespace-nowrap" aria-hidden="true">Sathya Jyothi Films</span>
-            <span class="px-5 py-2.5 rounded-full bg-deep-navy/45 border border-ice-glow/20 font-headline text-title-md text-frost-blue whitespace-nowrap" aria-hidden="true">AGS Entertainment</span>
-            <span class="px-5 py-2.5 rounded-full bg-deep-navy/45 border border-ice-glow/20 font-headline text-title-md text-frost-blue whitespace-nowrap" aria-hidden="true">Passion Studios</span>
+            <span class="client-logo" style="--logo-k:1.05" aria-hidden="true"><img src="images/clients/lyca-productions.webp" alt="" title="Lyca Productions" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.82" aria-hidden="true"><img src="images/clients/aha.webp" alt="" title="aha" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.95" aria-hidden="true"><img src="images/clients/divo.webp" alt="" title="Divo Movies" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.95" aria-hidden="true"><img src="images/clients/rkfi.webp" alt="" title="Raaj Kamal Films International" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.95" aria-hidden="true"><img src="images/clients/indo-overseas-films.webp" alt="" title="Indo Overseas Films" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.8" aria-hidden="true"><img src="images/clients/prime-video.webp" alt="" title="Prime Video" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.62" aria-hidden="true"><img src="images/clients/mx-player.webp" alt="" title="MX Player" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:1.05" aria-hidden="true"><img src="images/clients/sathya-jyothi-films.webp" alt="" title="Sathya Jyothi Films" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:1.0" aria-hidden="true"><img src="images/clients/ags-entertainment.webp" alt="" title="AGS Entertainment" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:0.88" aria-hidden="true"><img src="images/clients/passion-studios.webp" alt="" title="Passion Studios" decoding="async" draggable="false"></span>
+            <span class="client-logo" style="--logo-k:1.15" aria-hidden="true"><img src="images/clients/thirupathi-brothers.webp" alt="" title="Thirupathi Brothers" decoding="async" draggable="false"></span>
           </div>
         </div>
       </section>
@@ -2284,6 +2439,11 @@
 
         <!-- SECTION 1: TRAILERS & REELS (Toggled between Full-Bleed 35mm Sprocket & Classic Inline Cinema Stage) -->
         <div id="workTabVideos" class="work-scroll-section flex flex-col gap-10">
+          <div class="max-w-6xl mx-auto px-5 sm:px-8 w-full work-chapter-head">
+            <h3 class="section-title reveal-text font-headline text-title-lg md:text-headline-md text-on-surface flex items-center gap-2">
+              <span>Trailers <span class="title-amp">&amp;</span> Reels</span>
+            </h3>
+          </div>
           <!-- B1 + B2 + B5: Out-of-box full-bleed 35mm Sprocket Showcase mount (populated by js/reel-sprocket.js) -->
           <div id="sprocketContainer" class="hidden w-full"></div>
 
@@ -2383,7 +2543,7 @@
             <div class="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant/40 pb-4">
               <div class="flex items-center justify-between gap-3 sm:gap-6 w-full flex-wrap">
                 <h3 class="section-title reveal-text font-headline text-title-lg md:text-headline-md text-on-surface flex items-center gap-2 shrink-0">
-                  <span>Thumbnails &amp; Posters</span>
+                  <span>Thumbnails <span class="title-amp">&amp;</span> Posters</span>
                 </h3>
                 <!-- C3 Filter Tabs: All · YouTube · OTT Posters · Banners -->
                 <div role="tablist" aria-label="Filter gallery by deliverable type" class="filter-scroll flex flex-nowrap items-center gap-1.5 sm:gap-3 min-w-0 overflow-x-auto">
@@ -2455,7 +2615,7 @@
           <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col gap-8">
             <div class="orbit-divider mb-4" aria-hidden="true"><span></span></div>
             <h3 class="section-title reveal-text font-headline text-title-lg md:text-headline-md text-on-surface flex items-center gap-2">
-              <span>OTT &amp; Commercial</span>
+              <span>OTT <span class="title-amp">&amp;</span> Commercial</span>
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7 items-stretch">
               <article class="h-full rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/25 shadow-[0_18px_48px_rgba(2,3,10,0.8),inset_0_1px_1px_rgba(203,233,253,0.22)] hover:border-ice-glow/65 hover:shadow-[0_24px_60px_rgba(25,81,252,0.32),inset_0_1px_1px_rgba(203,233,253,0.4)] transition-[border-color,box-shadow] duration-state-change flex flex-col">
@@ -2523,8 +2683,8 @@
        Built for the film scroll only; driven by initFilmScenes. -->
   <div id="statementMask" class="statement-mask" aria-hidden="true">
     <div class="statement-mask-text">
-      <span class="sm-line"><span>I Edit</span> <span>Stories<span id="statementDot">.</span></span></span>
-      <span class="sm-line"><span>I Design</span> <span>Impact.</span></span>
+      <span class="sm-line"><span><span class="sm-pv">I</span> ED<span class="sm-pv">I</span><span class="sm-pv" data-stem="t">T</span></span> <span>S<span class="sm-pv" data-stem="t">T</span>OR<span class="sm-pv">I</span>ES.</span></span>
+      <span class="sm-line"><span><span class="sm-pv">I</span> DES<span class="sm-pv">I</span>GN</span> <span><span class="sm-pv">I</span>MPAC<span class="sm-pv" data-stem="t">T</span>.</span></span>
     </div>
   </div>
 
@@ -2563,11 +2723,12 @@
       const under = scenes.find((s) => s.el.hasAttribute('data-film-under') && s.hold > 0) || null;
       const mask = document.getElementById('statementMask');
       const maskText = mask && mask.querySelector('.statement-mask-text');
-      const maskDot = document.getElementById('statementDot');
-      const light = document.getElementById('statementLight');
-      let dotShift = { x: 0, y: 0 }; // dot centre relative to the screen centre (untransformed)
-      const PH = { inStart: 0.04, inEnd: 0.24, zoom: 0.62 }; // fractions of the statement hold
-      let zoomMax = 200;
+      let pivotShift = { x: 0, y: 0 }; // zoom pivot relative to the screen centre (untransformed)
+      // Phases (fractions of the statement hold, set in layout()): black closes in around the words over
+      // the first half screen, the words are read, then the zoom
+      const PH = { darkEnd: 0.23, zoom: 0.67 };
+      let textBox = { top: 0, bottom: 0 }; // untransformed position of the words (for framing the Earth)
+      let zoomMax = 60;
       let vh = window.innerHeight;
       let lastW = window.innerWidth;
 
@@ -2577,11 +2738,16 @@
         held.forEach((s) => {
           s.el.style.height = '';
           const fh = s.frame.offsetHeight;
-          s.holdPx = Math.round(s.hold * vh * (mobile ? 0.6 : 1));
+          // phones get shorter holds, except the statement (its rise must match one screen of scroll)
+          s.holdPx = Math.round(s.hold * vh * (mobile && !s.el.hasAttribute('data-film-statement') ? 0.6 : 1));
           // Taller than the screen: it scrolls until its bottom is in view, then holds
           s.frame.style.top = `${Math.min(0, vh - fh)}px`;
           s.el.style.height = `${fh + s.holdPx}px`;
         });
+        if (statement && statement.holdPx) {
+          // the zoom still starts where it did; the words arrive sooner and the dark comes after they lock
+          PH.zoom = Math.min(0.8, (vh * 1.45) / statement.holdPx);
+        }
         if (statement && under && mask) {
           // About starts sticking exactly when the zoom starts, under the statement's frame,
           // and its own hold is lengthened by the zoom so it still holds as long afterwards.
@@ -2594,23 +2760,38 @@
         }
       }
 
-      // Zoom pivot: the dot after "Stories", measured untransformed
+      // Zoom pivot: the solid letter stem (an I, or the stem of a T) nearest the screen centre,
+      // so the camera pushes straight in through a letter. Measured untransformed.
       function measureMask() {
-        if (!maskText || !maskDot) return;
+        if (!maskText) return;
         const prevT = maskText.style.transform;
+        const prevM = '';
         const prevD = mask.style.display;
         maskText.style.transform = 'none';
+        mask.style.transform = 'none';
         mask.style.display = 'flex';
         const t = maskText.getBoundingClientRect();
-        const d = maskDot.getBoundingClientRect();
-        // the dot glyph sits low in its box: pivot on its lower part
-        const ox = d.left + d.width / 2 - t.left;
-        const oy = d.top + d.height * 0.78 - t.top;
-        maskText.style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
-        dotShift = { x: d.left + d.width / 2 - window.innerWidth / 2, y: d.top + d.height * 0.78 - window.innerHeight / 2 };
-        const dotPx = Math.max(4, Math.min(d.width, d.height) * 0.22);
-        zoomMax = (Math.hypot(window.innerWidth, window.innerHeight) * 1.25) / dotPx;
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+        let best = null;
+        maskText.querySelectorAll('.sm-pv').forEach((el) => {
+          const r = el.getBoundingClientRect();
+          const isT = el.dataset.stem === 't';
+          const x = r.left + r.width / 2;
+          const y = r.top + r.height * (isT ? 0.62 : 0.55); // a T's stem hangs below its bar
+          const d = Math.hypot(x - cx, y - cy);
+          if (!best || d < best.d) best = { d, x, y, w: r.width * (isT ? 0.3 : 0.55) };
+        });
+        if (statement && statement.holdPx) PH.darkEnd = (vh * 0.5) / statement.holdPx;
+        textBox = { top: t.top, bottom: t.bottom };
+        if (best) {
+          maskText.style.transformOrigin = `${(best.x - t.left).toFixed(1)}px ${(best.y - t.top).toFixed(1)}px`;
+          pivotShift = { x: best.x - cx, y: best.y - cy };
+          // big enough for the stem to cover the whole screen
+          zoomMax = (Math.hypot(window.innerWidth, window.innerHeight) * 1.2) / Math.max(4, best.w * 0.8);
+        }
         maskText.style.transform = prevT;
+        mask.style.transform = prevM;
         mask.style.display = prevD;
       }
 
@@ -2618,30 +2799,33 @@
       const clamp01 = (x) => Math.max(0, Math.min(1, x));
       function updateStatement() {
         if (!statement || !mask || !statement.holdPx) return;
-        const p = Math.min(1, heldOffset(statement) / statement.holdPx);
-        const shown = p > PH.inStart && p < 1;
-        const disp = shown ? 'flex' : 'none';
+        const off = heldOffset(statement);
+        const p = Math.min(1, off / statement.holdPx);
+        const on = off > 0.5 && p < 1;
+        // the words are windows onto the sun and Earth from the start; the black closes in around them
+        const dark = smooth(clamp01(off / (vh * 0.5)));
+        const disp = on ? 'flex' : 'none';
         if (mask.style.display !== disp) mask.style.display = disp;
-        if (shown) {
-          mask.style.opacity = smooth(clamp01((p - PH.inStart) / (PH.inEnd - PH.inStart))).toFixed(3);
-          let s = 1 + 0.05 * clamp01((p - PH.inStart) / (PH.zoom - PH.inStart)); // slow push-in while reading
+        if (on) {
+          // once the push-in starts, the black melts away quickly (the broken-up letter phase stays brief)
+          // the black stays until the stem fills the screen: you fly through the letter into About
+          const melt = p > PH.zoom ? smooth(clamp01(((p - PH.zoom) / (1 - PH.zoom) - 0.82) / 0.18)) : 0;
+          // the Earth around the words fades away quickly while the words fade in
+          const fade = 1 - (1 - dark) * (1 - dark);
+          mask.style.opacity = (fade * (1 - melt)).toFixed(3);
+          let s = 1 + 0.05 * clamp01((p - PH.darkEnd) / (PH.zoom - PH.darkEnd)); // slow push-in while reading
           const z = smooth(clamp01((p - PH.zoom) / (1 - PH.zoom)));
           if (p > PH.zoom) s *= Math.pow(zoomMax / s, z);
-          // the camera also steers onto the dot while pushing in
+          // the camera centres the stem it pushes through (a small nudge: the stem is near the middle)
           const aim = smooth(clamp01((p - PH.zoom) / ((1 - PH.zoom) * 0.45)));
-          maskText.style.transform = `translate(${(-dotShift.x * aim).toFixed(1)}px, ${(-dotShift.y * aim).toFixed(1)}px) scale(${s.toFixed(4)})`;
+          maskText.style.transform = `translate(${(-pivotShift.x * aim).toFixed(1)}px, ${(-pivotShift.y * aim).toFixed(1)}px) scale(${s.toFixed(4)})`;
         }
-        if (light) {
-          // sunrise light fills the letters once they are cut out, and goes out as the dot opens
-          const lo = smooth(clamp01((p - 0.12) / 0.12)) * (1 - smooth(clamp01((p - PH.zoom) / 0.1)));
-          light.style.opacity = lo.toFixed(3);
-        }
-        // About waits hidden until the dot opens onto it; the hero frame stops catching clicks
+        // About waits hidden until the zoom opens onto it; the hero frame stops catching clicks
         if (under) {
           const vis = p >= PH.zoom ? '' : 'hidden';
           if (under.frame.style.visibility !== vis) under.frame.style.visibility = vis;
         }
-        const pe = p > PH.inEnd ? 'none' : '';
+        const pe = p > PH.darkEnd * 0.6 ? 'none' : '';
         if (statement.frame.style.pointerEvents !== pe) statement.frame.style.pointerEvents = pe;
       }
 
@@ -2674,8 +2858,10 @@
           if (!s.content) return;
           let o = 1;
           if (s.fadeOut && s.holdPx) {
-            const p = heldOffset(s) / s.holdPx;
-            o = Math.min(o, 1 - Math.min(1, Math.max(0, (p - 0.7) / 0.3)));
+            // fade only as the frame scrolls away after its hold, so the next scene is already
+            // coming in underneath (fading during the hold left a blank screen in between)
+            const past = (parseFloat(s.frame.style.top) || 0) - s.frame.getBoundingClientRect().top;
+            o = Math.min(o, 1 - smooth(clamp01(past / (vh * 0.6))));
           }
           if (s.fadeIn) {
             const top = s.el.getBoundingClientRect().top;
@@ -2724,9 +2910,16 @@
         active,
         progress,
         sceneStartY,
+        // statement phases for the hero script: offset (px held), rise (0–1), zoom start/progress
+        statementPhase: () => {
+          if (!active || !statement || !statement.holdPx) return null;
+          const off = heldOffset(statement);
+          const p = Math.min(1, off / statement.holdPx);
+          return { off, vh, p, frame: smooth(clamp01(off / (vh * 0.5))), textTop: textBox.top, textBottom: textBox.bottom, zoomAt: PH.zoom, zoom: clamp01((p - PH.zoom) / (1 - PH.zoom)) };
+        },
         // y where the statement can be read (for the hero's scroll cue)
         statementReadY: () => (active && statement
-          ? Math.round(statement.el.getBoundingClientRect().top + window.scrollY + statement.holdPx * 0.42)
+          ? Math.round(statement.el.getBoundingClientRect().top + window.scrollY + statement.holdPx * (PH.darkEnd + PH.zoom) / 2)
           : null),
         heldOffset: (node) => heldOffset(sceneOf(node)),
         holdLength: (node) => { const s = sceneOf(node); return s && active ? s.holdPx : 0; },
@@ -3810,7 +4003,7 @@
       for (let i = 0; i < 48; i++) {
         const r = (lo + hi) / 2;
         const cw = (step * r) / (1 + gapFrac);
-        if (projectOuterEdge(edgePhi, cw, r, r * perspRatio) > stageW / 2 * 0.97) hi = r; else lo = r;
+        if (projectOuterEdge(edgePhi, cw, r, r * perspRatio) > stageW / 2 * (isNarrow ? 1.5 : 0.97)) hi = r; else lo = r;
       }
       const radius = lo;
       const cardW = (step * radius) / (1 + gapFrac);
@@ -4158,6 +4351,8 @@
       if (!heroSec || !heroStage || !heroContent || !canvas) return;
 
       let scrollProgress = 0;
+      let camZoom = 1;                       // statement scene: camera zoom on the Earth
+      let camAim = { frac: 0.6, mix: 0 };    // where the horizon should sit (fraction of the screen height)
       let targetRotY = 0;
       let currentRotY = 0;
       let mouseNx = 0;
@@ -4167,20 +4362,35 @@
 
       const syncHeroScroll = () => {
         const h = Math.max(420, heroSec.offsetHeight);
-        const filmP = window.FilmScenes ? window.FilmScenes.progress('00') : null;
+        const ph = window.FilmScenes && window.FilmScenes.statementPhase ? window.FilmScenes.statementPhase() : null;
+        const filmP = ph ? ph.p : null;
         let contentAlpha;
         let globeAlpha;
         let sinkY;
         let sinkScale;
         if (filmP != null) {
-          // Statement scene: the title fades as the mask comes in; the Earth stays lit inside the letters,
-          // then fades while the zoom opens onto About (phases match initFilmScenes)
+          // Statement scene: the hero fades out as it used to (title lifts and fades, Earth sinks and fades)
+          // over the first half screen; then the statement fades in over the dark (initFilmScenes)
           const c01 = (x) => Math.max(0, Math.min(1, x));
-          contentAlpha = 1 - c01(filmP / 0.18);
-          globeAlpha = 1 - c01((filmP - 0.62) / 0.1);
-          scrollProgress = c01((filmP - 0.62) / 0.38);
-          sinkY = filmP * 40;
-          sinkScale = 1 - filmP * 0.03;
+          const out = c01(ph.off / (ph.vh * 0.5));
+          contentAlpha = Math.pow(1 - c01(out * 1.25), 1.2);
+          // the Earth stays behind the words and goes only as the zoom opens onto About
+          // the Earth leaves the letters as the zoom starts, so About shows inside them
+          globeAlpha = 1 - c01((filmP - ph.zoomAt) / 0.035);
+          scrollProgress = filmP >= 1 ? 1 : 0;   // the sun holds; the globe pauses once the scene is past
+          sinkY = 0;
+          sinkScale = 1;
+          // the camera eases in and tilts so the horizon runs just under the words and the sun sits
+          // behind them: the letters fill with sunlight and rim light
+          const narrow = window.innerWidth < 768;
+          const zTarget = narrow ? 1.9 : 2.4;
+          const yFrac = ph.textBottom > 0 ? (ph.textBottom - (ph.textBottom - ph.textTop) * 0.1) / window.innerHeight : 0.6;
+          // the Earth fades away untouched; the camera only moves once the black has closed in
+          // (seen through the letters alone, during the reading pause)
+          const camT = c01((ph.off / ph.vh - 0.42) / 0.38);
+          const camMix = camT * camT * (3 - 2 * camT);
+          camZoom = 1 + (zTarget - 1) * camMix;
+          camAim = { frac: yFrac, mix: camMix, halo: ph.frame };   // the glow lights the words from the start
         } else {
           scrollProgress = Math.max(0, Math.min(1, window.scrollY / (h * 0.72)));
           // E4: Continuous title-sequence fade & sink of Earth, Sun, and Hero typography into the Marquee
@@ -4198,7 +4408,9 @@
           heroScrollCue.style.opacity = cueAlpha.toFixed(3);
           heroScrollCue.style.pointerEvents = cueAlpha < 0.05 ? 'none' : '';
         }
-        heroStage.style.visibility = globeAlpha <= 0.005 ? 'hidden' : 'visible';
+        // while the statement plays, the stage stays on: it holds the light seen through the letters
+        const stageOff = globeAlpha <= 0.005 && !(ph && ph.p < 1);
+        heroStage.style.visibility = stageOff ? 'hidden' : 'visible';
         heroStage.style.pointerEvents = globeAlpha <= 0.005 ? 'none' : '';
       };
 
@@ -4226,6 +4438,9 @@
         uniform float uRotZ;
         uniform float uSunrise;
         uniform vec2 uMouse;
+        uniform float uCamZoom;   // statement scene: zoom in on the Earth
+        uniform float uCamShift;  // and tilt so the horizon sits under the words
+        uniform float uHalo;      // statement scene: wide dawn light so the whole line of words is lit
 
         float hash(vec3 p) {
           p = fract(p * 0.3183099 + vec3(0.11, 0.17, 0.23));
@@ -4271,6 +4486,7 @@
           vec2 uv = (gl_FragCoord.xy / uRes) * 2.0 - 1.0;
           float aspect = uRes.x / max(uRes.y, 1.0);
           uv.x *= aspect;
+          uv = uv / uCamZoom + vec2(0.0, uCamShift);
 
           // Pure centered 2001 symmetry: compact Sun (head) directly above smaller Earth horizon (body)
           float camDist = mix(3.75, 3.25, clamp(aspect - 0.7, 0.0, 1.0));
@@ -4398,6 +4614,18 @@
           float seamGlare = exp(-sunDist * 22.0) * 0.22;
           col += vec3(1.0, 0.60, 0.34) * seamGlare;
 
+          // Statement scene: a wide dawn corona (seen only through the letters) so every word catches light
+          // two clean hues, no muddy blend: orange around the sun, blue everywhere else
+          {
+            float orR = aspect < 1.0 ? 0.11 : 0.16;                      // phones: the words sit closer to the sun
+            float wOr = smoothstep(orR, orR * 0.2, sunDist);        // 1 at the sun, 0 away from it
+            vec3 haloOrange = vec3(1.0, 0.42, 0.06);
+            vec3 haloBlue = vec3(0.10, 0.42, 1.0);
+            // cool the warm corona away from the sun so the blue stays blue
+            col = mix(col, vec3(dot(col, vec3(0.3, 0.5, 0.2))) * vec3(0.35, 0.65, 1.15), uHalo * (1.0 - wOr) * 0.85);
+            col += mix(haloBlue * 0.55, haloOrange * 0.9, wOr) * uHalo;
+          }
+
           // Fade cleanly at bottom edge into #02030a abyss black
           float screenY = gl_FragCoord.y / max(uRes.y, 1.0);
           float bottomFade = smoothstep(0.0, 0.15, screenY);
@@ -4440,6 +4668,16 @@
       const uRotZ = gl.getUniformLocation(prog, 'uRotZ');
       const uSunrise = gl.getUniformLocation(prog, 'uSunrise');
       const uMouse = gl.getUniformLocation(prog, 'uMouse');
+      const uCamZoom = gl.getUniformLocation(prog, 'uCamZoom');
+      const uCamShift = gl.getUniformLocation(prog, 'uCamShift');
+      const uHalo = gl.getUniformLocation(prog, 'uHalo');
+      // Where the horizon's apex falls on screen (uv.y) at zoom 1 — same geometry as the shader
+      function horizonUv(aspect) {
+        const camDist = 3.75 + (3.25 - 3.75) * Math.max(0, Math.min(1, aspect - 0.7));
+        const dz = camDist + 0.35;
+        const limb = Math.atan(1.96 / dz) - Math.asin(1.38 / Math.hypot(1.96, dz));
+        return -Math.tan(limb) * 2.2;
+      }
 
       function resizeCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
@@ -4494,9 +4732,77 @@
         gl.uniform1f(uRotZ, currentRotY);
         gl.uniform1f(uSunrise, currentSunrise);
         gl.uniform2f(uMouse, smoothMouseX, smoothMouseY);
+        {
+          const uvH = horizonUv(canvas.width / Math.max(1, canvas.height));
+          const target = 1 - 2 * camAim.frac;                  // desired screen uv.y of the horizon
+          const tt = uvH + (target - uvH) * camAim.mix;        // eased from where it is now
+          gl.uniform1f(uCamZoom, camZoom);
+          gl.uniform1f(uCamShift, uvH - tt / camZoom);
+          gl.uniform1f(uHalo, camAim.halo || 0);
+        }
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       requestAnimationFrame(renderGlobe);
+    })();
+
+    // "I'm Arun" types in once the sunrise has finished (the globe's sunrise takes 3.4 s), one letter at a
+    // time with a slightly human rhythm, then a thin cursor blinks after the last letter.
+    (function initHeroTyping() {
+      const title = document.querySelector('#heroContent .hero-hello');
+      const type = title && title.querySelector('.hero-type');
+      const caret = title && title.querySelector('.hero-caret');
+      if (!title || !type || !caret) return;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const text = type.textContent;
+      type.textContent = '';
+      const chars = Array.from(text).map((ch) => {
+        const span = document.createElement('span');
+        span.className = 'ht-c';
+        span.textContent = ch;
+        type.appendChild(span);
+        return span;
+      });
+      let shown = 0;
+
+      // the cursor sits just after the last visible letter, as tall as the letters
+      function placeCaret() {
+        const last = chars[Math.max(0, shown - 1)];
+        if (!last) return;
+        const t = title.getBoundingClientRect();
+        const r = last.getBoundingClientRect();
+        const x = shown === 0 ? r.left - t.left : r.right - t.left;
+        const fs = parseFloat(getComputedStyle(title).fontSize) || 60;
+        caret.style.transform = `translate(${(x + fs * 0.08).toFixed(1)}px, ${(r.top - t.top + r.height * 0.1).toFixed(1)}px)`;
+        caret.style.height = `${(r.height * 0.78).toFixed(1)}px`;
+      }
+
+      if (reduceMotion) {
+        chars.forEach((c) => c.classList.add('is-on'));
+        return;
+      }
+
+      const START = 3400; // same as the sunrise in initHeroGlobe
+      const t0 = performance.now();
+      function typeNext() {
+        chars[shown].classList.add('is-on');
+        shown += 1;
+        placeCaret();
+        if (shown < chars.length) {
+          const ch = chars[shown - 1].textContent;
+          const pause = ch === ' ' ? 170 : 95 + Math.random() * 60; // a beat at the space
+          setTimeout(typeNext, pause);
+        } else {
+          caret.classList.add('is-blinking');
+        }
+      }
+      setTimeout(() => {
+        placeCaret();
+        caret.classList.add('is-on');
+        setTimeout(typeNext, 140);
+      }, Math.max(0, START - (performance.now() - t0)));
+
+      window.addEventListener('resize', placeCaret, { passive: true });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeCaret);
     })();
 
     // Hero Scroll Cue action
