@@ -2,15 +2,15 @@
  * Astronaut story — a calm, cinematic, scroll-directed overlay (2001 / Interstellar).
  *
  * Four scenes, nothing on screen in between:
- *   1 WORKING  → tethered at the photographed station edge (top-right), tool in hand
+ *   1 WORKING  → tethered at the station beside the About section (right edge), tool in hand
  *   2 CUT → DEPART → his grip slips; he drifts until the steel tether comes taut, the tug
  *              jolts him and its hook pops off the handrail. He drifts away on pure inertia
  *              (straight line, constant spin), trailing the cable, and recedes until he is gone
  *   3 CAMEO    → mid-page, he crosses far behind the Experience timeline (small, dim)
  *   4 APPROACH → LANDING → SEATED: he comes in from deep space toward the viewer, floats down
  *              beside the laptop table, glides in behind it on his thrusters, sets down in front of
- *              the red lounge chair (which faces the camera), reaches back for the armrests, lowers
- *              himself into the seat, looks up at Earth — then reaches for the laptop and edits
+ *              the orange visitor chair (which faces the camera), reaches back for the armrests, lowers
+ *              himself into the seat, looks up at the sky — then reaches for the laptop and edits
  *
  * The story runs one way, on its own clock: scrolling only starts each scene, it never moves him.
  * Scenes 1–2 live IN the page (#astro-page, next to the station), so the browser scrolls him, the
@@ -34,7 +34,8 @@
    *   <link rel="stylesheet" href="astronaut/astronaut.css">
    *   <div data-astronaut="moon"></div>            (where the moon scene goes — full width, page bottom)
    *   <script src="astronaut/astronaut.js" defer></script>
-   * Optional: <div data-astronaut="station"></div> (else the station sits at the page's top-right corner)
+   * Optional: <div data-astronaut="station"></div> (else the station enters from the right edge beside
+   *           CONFIG.station.alignTo — the About section's opening line — or sits at the top of the page)
    *           data-astronaut-cameo on the section he drifts behind (else #experience; none → no cameo)
    * Images load from ./images/ next to this file (override: data-astronaut-base="path/" on the script tag).
    * ===================================================================== */
@@ -42,111 +43,282 @@
   const BASE = (SCRIPT && SCRIPT.dataset.astronautBase) || (SCRIPT && SCRIPT.src ? new URL('.', SCRIPT.src).href : 'astronaut/');
   const IMG = BASE.replace(/\/?$/, '/') + 'images/';
 
+  const STATION_ANCHOR_Y = 0.8665; // handrail height inside the station box (SVG y 537.2 / 620) — matches the CSS
   const STATION_MARKUP = `
       <div id="astro-station" aria-hidden="true">
-        <!-- Orbital station segment (original vector design): a pressurised module in white
-             insulation blankets, entering from the top-right corner. Key light: upper left;
-             cool Earth-light from below. The tether hook clips to the handrail at #station-anchor. -->
-        <svg viewBox="0 0 720 701" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <!-- Orbital station (original vector design, early-assembly style): a quilted node with a
+             docking adapter, then a long module with two solar wings, entering from the right edge.
+             Key light: upper left; cool Earth-light from below. The tether hook clips to the
+             handrail at #astro-station-anchor. -->
+        <svg viewBox="0 0 760 620" xmlns="http://www.w3.org/2000/svg" focusable="false">
           <defs>
-            <linearGradient id="astro-stBody" gradientUnits="userSpaceOnUse" x1="0" y1="-120" x2="0" y2="120">
-              <stop offset="0" stop-color="#7d8696"/><stop offset=".05" stop-color="#d9dee5"/><stop offset=".2" stop-color="#fbfcfd"/>
-              <stop offset=".42" stop-color="#e9ecf0"/><stop offset=".66" stop-color="#b8bfc9"/><stop offset=".86" stop-color="#6f7886"/>
-              <stop offset=".95" stop-color="#4e5664"/><stop offset="1" stop-color="#7fa6d8"/>
+            <!-- Cylinder shading across the hull: sunlit top, dark belly, cool Earth-light on the underside rim -->
+            <linearGradient id="astro-stWhite" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8b94a3"/><stop offset=".06" stop-color="#dfe3e9"/><stop offset=".2" stop-color="#fcfdfe"/>
+              <stop offset=".42" stop-color="#e7eaef"/><stop offset=".66" stop-color="#aeb5c0"/><stop offset=".86" stop-color="#626b79"/>
+              <stop offset=".95" stop-color="#454c59"/><stop offset="1" stop-color="#86aee0"/>
+            </linearGradient>
+            <linearGradient id="astro-stTan" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8a8370"/><stop offset=".07" stop-color="#d9d2bf"/><stop offset=".22" stop-color="#f1ecdf"/>
+              <stop offset=".45" stop-color="#d3cbb5"/><stop offset=".68" stop-color="#9f977f"/><stop offset=".88" stop-color="#5a5444"/>
+              <stop offset=".96" stop-color="#433f33"/><stop offset="1" stop-color="#7f9cc4"/>
+            </linearGradient>
+            <linearGradient id="astro-stMetal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5f6670"/><stop offset=".15" stop-color="#d4d8de"/><stop offset=".4" stop-color="#a3aab4"/>
+              <stop offset=".7" stop-color="#6a717c"/><stop offset=".92" stop-color="#3a4049"/><stop offset="1" stop-color="#6f8fbd"/>
+            </linearGradient>
+            <linearGradient id="astro-stGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#6e5422"/><stop offset=".18" stop-color="#f0d27a"/><stop offset=".4" stop-color="#c79c45"/>
+              <stop offset=".7" stop-color="#8a6526"/><stop offset=".92" stop-color="#4a3614"/><stop offset="1" stop-color="#7d8fae"/>
             </linearGradient>
             <linearGradient id="astro-stEnd" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#c9ced6"/><stop offset=".55" stop-color="#8c94a1"/><stop offset="1" stop-color="#525a68"/>
+              <stop offset="0" stop-color="#d3d8df"/><stop offset=".55" stop-color="#8c94a1"/><stop offset="1" stop-color="#4b5361"/>
             </linearGradient>
             <linearGradient id="astro-stRing" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#f2f4f7"/><stop offset=".5" stop-color="#9aa2ae"/><stop offset="1" stop-color="#444b57"/>
+              <stop offset="0" stop-color="#f2f4f7"/><stop offset=".5" stop-color="#9aa2ae"/><stop offset="1" stop-color="#3d434e"/>
             </linearGradient>
             <linearGradient id="astro-stCells" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#22305a"/><stop offset=".5" stop-color="#121b38"/><stop offset="1" stop-color="#2b3d70"/>
+              <stop offset="0" stop-color="#5a4a2a"/><stop offset=".35" stop-color="#8a7240"/><stop offset=".6" stop-color="#3f3420"/><stop offset="1" stop-color="#6b5833"/>
             </linearGradient>
-            <pattern id="astro-stQuilt" width="18" height="18" patternUnits="userSpaceOnUse">
-              <path d="M0 9H18M9 0V18" stroke="#000" stroke-opacity=".025" stroke-width="1"/>
-              <circle cx="9" cy="9" r="1" fill="#000" fill-opacity=".09"/><circle cx="0" cy="0" r=".8" fill="#fff" fill-opacity=".5"/>
+            <linearGradient id="astro-stSheen" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="astro-stPort" cx=".38" cy=".35" r=".7">
+              <stop offset="0" stop-color="#e9ecf0"/><stop offset=".6" stop-color="#9aa2ae"/><stop offset="1" stop-color="#4a515d"/>
+            </radialGradient>
+            <!-- quilted insulation blankets: square stitch seams with a soft puff -->
+            <pattern id="astro-stQuilt" width="30" height="30" patternUnits="userSpaceOnUse">
+              <path d="M0 .5H30M.5 0V30" stroke="#38404c" stroke-opacity=".22" stroke-width="1"/>
+              <path d="M1 1.6H29M1.6 1V29" stroke="#fff" stroke-opacity=".35" stroke-width=".7"/>
+              <circle cx="15" cy="15" r="1.1" fill="#38404c" fill-opacity=".14"/>
             </pattern>
-            <pattern id="astro-stGrid" width="22" height="14" patternUnits="userSpaceOnUse">
-              <rect width="22" height="14" fill="none" stroke="#6c7fb0" stroke-opacity=".45" stroke-width=".8"/>
+            <pattern id="astro-stRib" width="16" height="10" patternUnits="userSpaceOnUse">
+              <path d="M.5 0V10" stroke="#3a3528" stroke-opacity=".28" stroke-width="1"/>
+              <path d="M1.6 0V10" stroke="#fff" stroke-opacity=".25" stroke-width=".6"/>
             </pattern>
+            <pattern id="astro-stCellGrid" width="14" height="10" patternUnits="userSpaceOnUse">
+              <rect width="14" height="10" fill="none" stroke="#d8b96e" stroke-opacity=".38" stroke-width=".7"/>
+            </pattern>
+                      <!-- 3D finishing: specular streak, joint occlusion, fine surface grain -->
+            <linearGradient id="astro-stSpec" x1="0" y1="0" x2="0" y2="1">
+              <stop offset=".1" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity=".7"/>
+              <stop offset=".26" stop-color="#fff" stop-opacity=".15"/><stop offset=".34" stop-color="#fff" stop-opacity="0"/>
+              <stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset=".93" stop-color="#05070c" stop-opacity=".35"/><stop offset="1" stop-color="#05070c" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="astro-stAOL" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#0b0f18" stop-opacity=".5"/><stop offset="1" stop-color="#0b0f18" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="astro-stAOR" x1="1" y1="0" x2="0" y2="0">
+              <stop offset="0" stop-color="#0b0f18" stop-opacity=".42"/><stop offset="1" stop-color="#0b0f18" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="astro-stGrain" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="1.1 .35" numOctaves="2" seed="7"/>
+              <feColorMatrix type="matrix" values="0 0 0 0 .1  0 0 0 0 .12  0 0 0 0 .16  0 0 0 -1.6 1.05"/>
+            </filter>
+            
           </defs>
 
-          <!-- Solar array edge, far behind (gold frame, blue cells) -->
-          <path d="M392 0H720V44L446 86Z" fill="url(#astro-stCells)"/>
-          <path d="M392 0H720V44L446 86Z" fill="url(#astro-stGrid)"/>
-          <path d="M392 0L446 86L720 44" fill="none" stroke="#c9a352" stroke-width="2.4" stroke-linejoin="round"/>
-          <path d="M408 12L700 0M420 38L720 14M434 62L720 30" stroke="#8fa6e0" stroke-opacity=".25" stroke-width="1"/>
-
-          <g transform="translate(103 521) rotate(-32)">
-            <!-- Truss rising from the module top toward the array -->
-            <g stroke="#9aa2ae" stroke-width="5" stroke-linecap="square" fill="none">
-              <path d="M322 -120V-640M378 -120V-640"/>
-            </g>
-            <path d="M322 -150L378 -200L322 -250L378 -300L322 -350L378 -400L322 -450L378 -500L322 -550L378 -600" stroke="#6f7784" stroke-width="2.6" fill="none"/>
-            <path d="M322 -150H378M322 -250H378M322 -350H378M322 -450H378M322 -550H378" stroke="#c3c9d2" stroke-width="2"/>
-            <path d="M324 -120V-640" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/>
-
-            <!-- Module body: one shaded cylinder -->
-            <rect x="0" y="-120" width="920" height="240" fill="url(#astro-stBody)"/>
-            <rect x="0" y="-120" width="920" height="240" fill="url(#astro-stQuilt)"/>
-            <!-- longitudinal blanket seams (projected circumference lines) -->
-            <g fill="none" stroke-width="1.2">
-              <path d="M0 -104H920M0 -60H920M0 0H920M0 60H920M0 104H920" stroke="#56606f" stroke-opacity=".28"/>
-              <path d="M0 -102.6H920M0 -58.6H920M0 1.4H920M0 61.4H920" stroke="#fff" stroke-opacity=".45"/>
-            </g>
-            <!-- circumferential seams with raised straps -->
-            <g fill="none">
-              <path d="M70 -120V120M210 -120V120M360 -120V120M520 -120V120M680 -120V120M840 -120V120" stroke="#4f5866" stroke-opacity=".35" stroke-width="3"/>
-              <path d="M68.5 -118V118M208.5 -118V118M358.5 -118V118M518.5 -118V118M678.5 -118V118M838.5 -118V118" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>
-            </g>
-            <!-- debris-shield panels with bolt heads -->
+          <!-- Station axis runs from lower-left (docking port) to upper-right (off the edge).
+               Local frame: hull along +x, centre line at y = 0. Sun from the upper left.
+               Depth: everything past the node is drawn a little smaller, and the aft section smaller still,
+               so the station recedes away from the viewer. -->
+          <!-- Distance haze: lower contrast and a faint blue veil, so the station reads as far away -->
+          <filter id="astro-stHaze" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values=".74 .04 .02 0 .03  .03 .76 .03 0 .06  .02 .05 .8 0 .12  0 0 0 1 0"/>
+          </filter>
+          <g filter="url(#astro-stHaze)" opacity=".92">
+          <g transform="translate(150 470) rotate(-28)">
+          <g transform="translate(190 0) scale(.88) translate(-190 0)">
+            <!-- Upper solar wing (behind the hull): mast + four blanket panels with a cell grid -->
             <g>
-              <rect x="226" y="-96" width="118" height="30" fill="#f6f7f9" opacity=".6"/>
-              <rect x="226" y="-52" width="118" height="44" fill="#dfe3e8" opacity=".55"/>
-              <rect x="536" y="-48" width="128" height="40" fill="#f4f5f7" opacity=".5"/>
-              <rect x="380" y="12" width="124" height="40" fill="#a9b0bb" opacity=".35"/>
-              <g fill="#5b6472" opacity=".55">
-                <circle cx="230" cy="-92" r="1.6"/><circle cx="340" cy="-92" r="1.6"/><circle cx="230" cy="-70" r="1.6"/><circle cx="340" cy="-70" r="1.6"/>
-                <circle cx="540" cy="-44" r="1.6"/><circle cx="660" cy="-44" r="1.6"/><circle cx="540" cy="-12" r="1.6"/><circle cx="660" cy="-12" r="1.6"/>
-                <circle cx="384" cy="16" r="1.6"/><circle cx="500" cy="16" r="1.6"/><circle cx="384" cy="48" r="1.6"/><circle cx="500" cy="48" r="1.6"/>
+              <path d="M600 -60V-640" stroke="#7b828d" stroke-width="3"/>
+              <g transform="skewX(-6)">
+                <rect x="566" y="-238" width="70" height="128" fill="url(#astro-stCells)"/><rect x="566" y="-238" width="70" height="128" fill="url(#astro-stCellGrid)"/>
+                <rect x="566" y="-372" width="70" height="128" fill="url(#astro-stCells)"/><rect x="566" y="-372" width="70" height="128" fill="url(#astro-stCellGrid)"/>
+                <rect x="566" y="-506" width="70" height="128" fill="url(#astro-stCells)"/><rect x="566" y="-506" width="70" height="128" fill="url(#astro-stCellGrid)"/>
+                <rect x="566" y="-640" width="70" height="128" fill="url(#astro-stCells)"/><rect x="566" y="-640" width="70" height="128" fill="url(#astro-stCellGrid)"/>
+                <path d="M566 -640V-110M636 -640V-110" stroke="#cfa955" stroke-width="1.6"/>
+                <rect x="566" y="-640" width="70" height="530" fill="url(#astro-stSheen)"/>
+                <path d="M566 -110V-238H636" stroke="#f2dc9a" stroke-width=".9" fill="none" opacity=".7"/>
+                <path d="M636 -238V-110H566" stroke="#1c160b" stroke-width="1.4" fill="none" opacity=".8"/>
+                <path d="M566 -244V-372H636" stroke="#f2dc9a" stroke-width=".9" fill="none" opacity=".7"/>
+                <path d="M636 -372V-244H566" stroke="#1c160b" stroke-width="1.4" fill="none" opacity=".8"/>
+                <path d="M566 -378V-506H636" stroke="#f2dc9a" stroke-width=".9" fill="none" opacity=".7"/>
+                <path d="M636 -506V-378H566" stroke="#1c160b" stroke-width="1.4" fill="none" opacity=".8"/>
+                <path d="M566 -512V-640H636" stroke="#f2dc9a" stroke-width=".9" fill="none" opacity=".7"/>
+                <path d="M636 -640V-512H566" stroke="#1c160b" stroke-width="1.4" fill="none" opacity=".8"/>
               </g>
+              <path d="M590 -84H612V-112H590Z" fill="#8d95a2" stroke="#4d5460" stroke-width="1"/>
             </g>
-            <!-- small equipment on top: antenna box and camera boom -->
-            <path d="M600 -120V-146H646V-120Z" fill="#cfd4db" stroke="#6b7380" stroke-width="1"/>
-            <path d="M600 -146H646" stroke="#fff" stroke-width="1.4" opacity=".8"/>
-            <path d="M150 -120L150 -158L178 -170" stroke="#8d95a2" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <rect x="172" y="-178" width="22" height="14" rx="2" fill="#3b4250" transform="rotate(-20 183 -171)"/>
 
-            <!-- EVA handrails (gold) on standoffs -->
+            <g transform="translate(760 0) scale(.9) translate(-760 0)">
+            <!-- Aft section: wider, khaki blankets with ribbing -->
+            <ellipse cx="760" cy="0" rx="34" ry="104" fill="#5f5a4b"/>
+            <rect x="760" y="-104" width="320" height="208" fill="url(#astro-stTan)"/>
+            <rect x="760" y="-104" width="320" height="208" fill="url(#astro-stRib)"/>
+            <path d="M760 -104V104" stroke="#2f2c23" stroke-opacity=".5" stroke-width="2"/>
+            <rect x="800" y="-60" width="60" height="44" fill="#d8d1bd" opacity=".55" stroke="#6d6655" stroke-width=".8"/>
+            <rect x="890" y="10" width="80" height="40" fill="#8f8873" opacity=".45" stroke="#5a5445" stroke-width=".8"/>
+            <!-- antenna boom with a small dish -->
+            <path d="M840 -104L846 -170" stroke="#9097a2" stroke-width="2.4"/>
+            <ellipse cx="848" cy="-178" rx="14" ry="6" fill="#e4e7ec" stroke="#6b727e" stroke-width="1" transform="rotate(-18 848 -178)"/>
+
+            <rect x="760" y="-104" width="320" height="208" fill="url(#astro-stSpec)"/>
+            <rect x="760" y="-104" width="320" height="208" filter="url(#astro-stGrain)" opacity=".16"/>
+            <rect x="760" y="-104" width="14" height="208" fill="url(#astro-stAOL)"/>
+            <path d="M760 -102.5H1080" stroke="#fff" stroke-width="1.6" opacity=".6"/>
+            <path d="M760 102.8H1080" stroke="#9cc6ff" stroke-width="2.4" opacity=".45"/>
+            <circle cx="1060" cy="96" r="11.2" fill="#3cff7a" opacity=".18"/><circle cx="1060" cy="96" r="4.9" fill="#3cff7a" opacity=".55"/><circle cx="1060" cy="96" r="2.1" fill="#fff"/>
+            <path d="M900 -104V-126H930V-104Z" fill="#b9b19a" stroke="#5a5445" stroke-width="1"/><path d="M900 -126H930" stroke="#fff" stroke-width="1" opacity=".7"/>
+            </g>
+            <!-- Main section: white blankets, a gold foil band, grey radiator panels -->
+            <ellipse cx="470" cy="0" rx="28" ry="86" fill="#59616e"/>
+            <rect x="470" y="-86" width="290" height="172" fill="url(#astro-stWhite)"/>
+            <rect x="470" y="-86" width="290" height="172" fill="url(#astro-stQuilt)"/>
+            <rect x="548" y="-86" width="22" height="172" fill="url(#astro-stGold)"/>
+            <rect x="660" y="-50" width="84" height="60" fill="url(#astro-stMetal)" opacity=".85"/>
+            <path d="M672 -50V10M684 -50V10M696 -50V10M708 -50V10M720 -50V10M732 -50V10" stroke="#3b414b" stroke-opacity=".45" stroke-width="1"/>
+            <path d="M470 -86V86M760 -86V86" stroke="#3d4450" stroke-opacity=".45" stroke-width="1.6"/>
+            <!-- small boxes and a strobe light on top -->
+            <path d="M600 -86V-104H636V-86Z" fill="#cfd4db" stroke="#5f6672" stroke-width="1"/>
+            <path d="M600 -104H636" stroke="#fff" stroke-width="1.2" opacity=".8"/>
+            <circle cx="500" cy="-92" r="4" fill="#ffcf8a"/><circle cx="500" cy="-92" r="9" fill="#ffcf8a" opacity=".18"/>
+
+            <rect x="470" y="-86" width="290" height="172" fill="url(#astro-stSpec)"/>
+            <rect x="470" y="-86" width="290" height="172" filter="url(#astro-stGrain)" opacity=".16"/>
+            <rect x="470" y="-86" width="14" height="172" fill="url(#astro-stAOL)"/>
+            <rect x="746" y="-86" width="14" height="172" fill="url(#astro-stAOR)"/>
+            <path d="M470 -84.5H760" stroke="#fff" stroke-width="1.6" opacity=".6"/>
+            <path d="M470 84.8H760" stroke="#9cc6ff" stroke-width="2.4" opacity=".45"/>
+            <path d="M606 -86H700L716 86H622Z" fill="#05070c" opacity=".16"/>
+            <!-- vents and a nav light -->
+            <g fill="#3b414b" opacity=".55"><rect x="486" y="30" width="3" height="12"/><rect x="492" y="30" width="3" height="12"/><rect x="498" y="30" width="3" height="12"/><rect x="504" y="30" width="3" height="12"/></g>
+            <circle cx="740" cy="-80" r="11.2" fill="#ff4b3a" opacity=".18"/><circle cx="740" cy="-80" r="4.9" fill="#ff4b3a" opacity=".55"/><circle cx="740" cy="-80" r="2.1" fill="#fff"/>
+            <!-- Forward section: slightly narrower, tan blankets -->
+            <ellipse cx="300" cy="0" rx="24" ry="74" fill="#5a5446"/>
+            <rect x="300" y="-74" width="170" height="148" fill="url(#astro-stTan)"/>
+            <rect x="300" y="-74" width="170" height="148" fill="url(#astro-stRib)"/>
+            <rect x="330" y="-40" width="50" height="34" fill="#efe9da" opacity=".5" stroke="#776f5c" stroke-width=".8"/>
+            <rect x="398" y="16" width="44" height="30" fill="#8a836e" opacity=".4" stroke="#5a5445" stroke-width=".8"/>
+
+            <rect x="300" y="-74" width="170" height="148" fill="url(#astro-stSpec)"/>
+            <rect x="300" y="-74" width="170" height="148" filter="url(#astro-stGrain)" opacity=".16"/>
+            <rect x="300" y="-74" width="14" height="148" fill="url(#astro-stAOL)"/>
+            <rect x="456" y="-74" width="14" height="148" fill="url(#astro-stAOR)"/>
+            <path d="M300 -72.5H470" stroke="#fff" stroke-width="1.6" opacity=".6"/>
+            <path d="M300 72.8H470" stroke="#9cc6ff" stroke-width="2.4" opacity=".45"/>
+            <!-- Adapter between the node and the long module: grey metal with a gold band -->
+            <rect x="190" y="-58" width="110" height="116" fill="url(#astro-stMetal)"/>
+            <rect x="236" y="-58" width="14" height="116" fill="url(#astro-stGold)"/>
+            <path d="M206 -58V58M222 -58V58M266 -58V58M282 -58V58" stroke="#2f343c" stroke-opacity=".35" stroke-width="1"/>
+            <g stroke="#8f96a1" stroke-width="2" fill="none">
+              <path d="M214 -58L220 -84L232 -88"/><path d="M276 58L284 80"/>
+            </g>
+            <rect x="226" y="-96" width="16" height="10" rx="2" fill="#3b4250" transform="rotate(-14 234 -91)"/>
+
+            <rect x="190" y="-58" width="110" height="116" fill="url(#astro-stSpec)"/>
+            <rect x="190" y="-58" width="110" height="116" filter="url(#astro-stGrain)" opacity=".16"/>
+            <rect x="190" y="-58" width="14" height="116" fill="url(#astro-stAOL)"/>
+            <rect x="286" y="-58" width="14" height="116" fill="url(#astro-stAOR)"/>
+            <path d="M190 -56.5H300" stroke="#fff" stroke-width="1.6" opacity=".6"/>
+            <path d="M190 56.8H300" stroke="#9cc6ff" stroke-width="2.4" opacity=".45"/>
             <g stroke-linecap="round" fill="none">
-              <path d="M120 38V30M200 38V30M410 -26V-34M500 -26V-34" stroke="#6b5426" stroke-width="3"/>
-              <path d="M120 30H200M410 -34H500" stroke="#7a5e22" stroke-width="5"/>
-              <path d="M120 29H200M410 -35H500" stroke="#e6bf5c" stroke-width="2.6"/>
-              <path d="M120 28H200M410 -36H500" stroke="#fff3c9" stroke-width=".8" opacity=".8"/>
-              <!-- the handrail his tether hook clips to, just under the module's lower edge -->
-              <path d="M46 116V128M94 116V128" stroke="#5a4720" stroke-width="3.2"/>
-              <path d="M46 128H94" stroke="#7a5e22" stroke-width="5.4"/>
-              <path d="M46 127H94" stroke="#e6bf5c" stroke-width="2.8"/>
-              <path d="M46 126H94" stroke="#fff3c9" stroke-width=".9" opacity=".8"/>
+              <path d="M340 -52V-58M420 -52V-58M520 40V34M600 40V34" stroke="#6b5426" stroke-width="3"/>
+              <path d="M340 -58H420M520 34H600" stroke="#7a5e22" stroke-width="5"/>
+              <path d="M340 -59H420M520 33H600" stroke="#e6bf5c" stroke-width="2.6"/>
+            </g>
+            <!-- Lower solar wing (in front of the hull), receding down-right -->
+            <g>
+              <path d="M600 60V660" stroke="#7b828d" stroke-width="3"/>
+              <g transform="skewX(6)">
+                <rect x="566" y="116" width="70" height="128" fill="url(#astro-stCells)"/><rect x="566" y="116" width="70" height="128" fill="url(#astro-stCellGrid)"/>
+                <rect x="566" y="250" width="70" height="128" fill="url(#astro-stCells)"/><rect x="566" y="250" width="70" height="128" fill="url(#astro-stCellGrid)"/>
+                <rect x="566" y="384" width="70" height="128" fill="url(#astro-stCells)"/><rect x="566" y="384" width="70" height="128" fill="url(#astro-stCellGrid)"/>
+                <rect x="566" y="518" width="70" height="128" fill="url(#astro-stCells)"/><rect x="566" y="518" width="70" height="128" fill="url(#astro-stCellGrid)"/>
+                <path d="M566 116V646M636 116V646" stroke="#cfa955" stroke-width="1.6"/>
+                <rect x="566" y="116" width="70" height="530" fill="url(#astro-stSheen)"/>
+                <path d="M566 244V116H636" stroke="#f2dc9a" stroke-width=".9" fill="none" opacity=".7"/>
+                <path d="M636 116V244H566" stroke="#1c160b" stroke-width="1.4" fill="none" opacity=".8"/>
+                <path d="M566 378V250H636" stroke="#f2dc9a" stroke-width=".9" fill="none" opacity=".7"/>
+                <path d="M636 250V378H566" stroke="#1c160b" stroke-width="1.4" fill="none" opacity=".8"/>
+                <path d="M566 512V384H636" stroke="#f2dc9a" stroke-width=".9" fill="none" opacity=".7"/>
+                <path d="M636 384V512H566" stroke="#1c160b" stroke-width="1.4" fill="none" opacity=".8"/>
+                <path d="M566 646V518H636" stroke="#f2dc9a" stroke-width=".9" fill="none" opacity=".7"/>
+                <path d="M636 518V646H566" stroke="#1c160b" stroke-width="1.4" fill="none" opacity=".8"/>
+              </g>
+              <path d="M590 86H612V114H590Z" fill="#8d95a2" stroke="#4d5460" stroke-width="1"/>
             </g>
 
-            <!-- edge light: sunlit top rim, cool Earth-light along the underside -->
-            <path d="M0 -118.5H920" stroke="#fff" stroke-width="1.6" opacity=".7"/>
-            <path d="M0 118H920" stroke="#9cc6ff" stroke-width="3" opacity=".45"/>
+          </g>
 
-            <!-- End cone + docking hatch, facing lower-left -->
-            <ellipse cx="0" cy="0" rx="44" ry="120" fill="url(#astro-stEnd)" stroke="#5a6270" stroke-width="1.2"/>
-            <ellipse cx="-2" cy="0" rx="31" ry="84" fill="none" stroke="url(#astro-stRing)" stroke-width="11"/>
-            <ellipse cx="-2" cy="0" rx="31" ry="84" fill="none" stroke="#2f3540" stroke-width="1" opacity=".6"/>
-            <ellipse cx="-3" cy="0" rx="20" ry="56" fill="#b7bdc6" stroke="#596170" stroke-width="1.2"/>
-            <ellipse cx="-3" cy="0" rx="20" ry="56" fill="url(#astro-stQuilt)"/>
-            <path d="M-6 -22V22" stroke="#e6bf5c" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M-6 -22V22" stroke="#7a5e22" stroke-width="1" stroke-linecap="round" opacity=".6" transform="translate(1.6 0)"/>
+            <!-- Node: a short, fat cylinder in quilted white blankets with round berthing ports -->
+            <ellipse cx="190" cy="0" rx="30" ry="98" fill="url(#astro-stWhite)"/>
+            <ellipse cx="190" cy="0" rx="30" ry="98" fill="url(#astro-stQuilt)"/>
+            <rect x="0" y="-98" width="190" height="196" fill="url(#astro-stWhite)"/>
+            <rect x="0" y="-98" width="190" height="196" fill="url(#astro-stQuilt)"/>
+            <!-- debris-shield panels with bolt heads -->
+            <g opacity=".55">
+              <rect x="18" y="-80" width="62" height="44" fill="#f7f8fa" stroke="#7b8391" stroke-width=".8"/>
+              <rect x="130" y="-82" width="48" height="40" fill="#f2f4f7" stroke="#7b8391" stroke-width=".8"/>
+              <rect x="20" y="36" width="56" height="40" fill="#b9c0ca" stroke="#5f6774" stroke-width=".8"/>
+              <rect x="128" y="34" width="50" height="44" fill="#a9b1bc" stroke="#5f6774" stroke-width=".8"/>
+            </g>
+            <g fill="#5b6472" opacity=".6">
+              <circle cx="22" cy="-76" r="1.5"/><circle cx="76" cy="-76" r="1.5"/><circle cx="22" cy="-40" r="1.5"/><circle cx="76" cy="-40" r="1.5"/>
+              <circle cx="134" cy="-78" r="1.5"/><circle cx="174" cy="-78" r="1.5"/><circle cx="134" cy="-46" r="1.5"/><circle cx="174" cy="-46" r="1.5"/>
+            </g>
+            <!-- berthing port facing the camera: ring, bolts, closed hatch -->
+            <circle cx="104" cy="-4" r="38" fill="url(#astro-stPort)" stroke="#4a515d" stroke-width="1.2"/>
+            <circle cx="104" cy="-4" r="29" fill="none" stroke="#3b414b" stroke-width="1.4" opacity=".7"/>
+            <circle cx="104" cy="-4" r="25" fill="#c2c8d0"/>
+            <circle cx="104" cy="-4" r="25" fill="url(#astro-stQuilt)"/>
             <g fill="#3c434f">
-              <circle cx="-1" cy="-76" r="2.2"/><circle cx="-1" cy="76" r="2.2"/><circle cx="-27" cy="-40" r="2"/><circle cx="-27" cy="40" r="2"/><circle cx="24" cy="-40" r="2"/><circle cx="24" cy="40" r="2"/>
+              <circle cx="104" cy="-38" r="1.8"/><circle cx="104" cy="30" r="1.8"/><circle cx="70" cy="-4" r="1.8"/><circle cx="138" cy="-4" r="1.8"/>
+              <circle cx="80" cy="-28" r="1.6"/><circle cx="128" cy="-28" r="1.6"/><circle cx="80" cy="20" r="1.6"/><circle cx="128" cy="20" r="1.6"/>
             </g>
-            <path d="M-30 -96Q-42 -40 -38 30" stroke="#fff" stroke-width="2" fill="none" opacity=".45" stroke-linecap="round"/>
+            <path d="M92 -4H116" stroke="#e6bf5c" stroke-width="3" stroke-linecap="round"/>
+            <path d="M80 -34Q92 -42 108 -42" stroke="#fff" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/>
+            <!-- node seams -->
+            <path d="M0 -98V98M190 -98V98" stroke="#3d4450" stroke-opacity=".5" stroke-width="1.6"/>
+
+            <rect x="0" y="-98" width="190" height="196" fill="url(#astro-stSpec)"/>
+            <rect x="0" y="-98" width="190" height="196" filter="url(#astro-stGrain)" opacity=".16"/>
+            <rect x="0" y="-98" width="14" height="196" fill="url(#astro-stAOL)"/>
+            <rect x="176" y="-98" width="14" height="196" fill="url(#astro-stAOR)"/>
+            <path d="M0 -96.5H190" stroke="#fff" stroke-width="1.6" opacity=".6"/>
+            <path d="M0 96.8H190" stroke="#9cc6ff" stroke-width="2.4" opacity=".45"/>
+            <!-- node: wrinkles in the blankets, a camera, a floodlight -->
+            <g fill="none" stroke="#55606f" stroke-width=".8" opacity=".35">
+              <path d="M8 -20Q30 -24 44 -18M140 60Q156 54 176 58M24 14Q40 10 58 16"/>
+            </g>
+            <path d="M160 -98V-116L168 -122" stroke="#8d95a2" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <rect x="163" y="-131" width="16" height="11" rx="2" fill="#2f3540" transform="rotate(-20 171 -125)"/>
+            <circle cx="176" cy="-127" r="2.4" fill="#0d1118" stroke="#6b727e" stroke-width=".6"/>
+            <circle cx="28" cy="-92" r="9.6" fill="#fff3d6" opacity=".18"/><circle cx="28" cy="-92" r="4.2" fill="#fff3d6" opacity=".55"/><circle cx="28" cy="-92" r="1.8" fill="#fff"/>
+            <g stroke-linecap="round" fill="none">
+              <path d="M150 64V58M182 64V58" stroke="#6b5426" stroke-width="3"/>
+              <path d="M150 58H182" stroke="#7a5e22" stroke-width="5"/>
+              <path d="M150 57H182" stroke="#e6bf5c" stroke-width="2.6"/>
+              <!-- the handrail his tether hook clips to, just under the node's lower edge -->
+              <path d="M36 96V108M84 96V108" stroke="#5a4720" stroke-width="3.2"/>
+              <path d="M36 108H84" stroke="#7a5e22" stroke-width="5.4"/>
+              <path d="M36 107H84" stroke="#e6bf5c" stroke-width="2.8"/>
+              <path d="M36 106H84" stroke="#fff3c9" stroke-width=".9" opacity=".8"/>
+              <path d="M38 110.5H84" stroke="#05070c" stroke-width="2" opacity=".35"/>
+            </g>
+
+            <!-- Docking adapter: a tapered metal cone ending in the docking ring (facing lower-left) -->
+            <path d="M0 -66L-64 -50V50L0 66Z" fill="url(#astro-stMetal)"/>
+            <path d="M-16 -62V62M-32 -58V58M-48 -54V54" stroke="#2f343c" stroke-opacity=".3" stroke-width="1"/>
+            <path d="M0 -66L-64 -50" stroke="#fff" stroke-width="1.4" opacity=".55"/>
+            <ellipse cx="-64" cy="0" rx="17" ry="50" fill="url(#astro-stEnd)" stroke="#4e5663" stroke-width="1.2"/>
+            <ellipse cx="-65" cy="0" rx="12" ry="37" fill="none" stroke="url(#astro-stRing)" stroke-width="7"/>
+            <ellipse cx="-66" cy="0" rx="7.5" ry="24" fill="#2c323c"/>
+            <ellipse cx="-66" cy="0" rx="7.5" ry="24" fill="none" stroke="#7c8491" stroke-width="1"/>
+            <g fill="#e6bf5c"><rect x="-70" y="-46" width="4" height="7" rx="1"/><rect x="-70" y="39" width="4" height="7" rx="1"/></g>
+            <path d="M-74 -40Q-80 -6 -77 26" stroke="#fff" stroke-width="1.6" fill="none" opacity=".45" stroke-linecap="round"/>
+
+          </g>
           </g>
         </svg>
         <span id="astro-station-anchor"></span>
@@ -154,7 +326,6 @@
 
   const MOON_MARKUP = `
   <div id="astro-moon-scene" aria-hidden="true">
-    <div class="astro-moon-earth"></div>
     <div id="astro-moon-parallax">
       <div id="astro-moon" class="astro-moon-photo">
         <svg class="astro-moon-fallback" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg" focusable="false">
@@ -204,114 +375,129 @@
         <div class="astro-moon-grade"></div>
       </div>
 
-    <!-- Red lounge chair (original design, a nod to 2001's station-lobby chairs), three-quarter front view
+    <!-- Orange padded visitor chair (chrome tube frame, stitched-square leather, black arm pads), front view
          facing the viewer: back layer, behind the astronaut. Key light: low sun from the left. -->
     <div id="astro-chair" class="astro-chair-layer">
       <svg viewBox="0 0 230 205" xmlns="http://www.w3.org/2000/svg" focusable="false">
         <defs>
-          <linearGradient id="astro-chBackFace" x1="0" y1="0" x2="1" y2="0.15">
-            <stop offset="0" stop-color="#d23a45"/><stop offset="0.28" stop-color="#c02c37"/><stop offset="0.7" stop-color="#9a1c26"/><stop offset="1" stop-color="#6c0f17"/>
+          <linearGradient id="astro-chBack" x1="0" y1="0" x2="1" y2=".2">
+            <stop offset="0" stop-color="#f08a45"/><stop offset=".3" stop-color="#dc6c2c"/><stop offset=".72" stop-color="#b44d18"/><stop offset="1" stop-color="#83330e"/>
           </linearGradient>
           <linearGradient id="astro-chBackShade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="0.75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#1a0205" stop-opacity=".55"/>
+            <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#2a0e02" stop-opacity=".45"/>
           </linearGradient>
-          <linearGradient id="astro-chSide" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#e2505a"/><stop offset="1" stop-color="#a9222c"/>
+          <linearGradient id="astro-chEdge" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffb06e"/><stop offset="1" stop-color="#c8621f"/>
           </linearGradient>
-          <linearGradient id="astro-chSeatTop" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#d9424d"/><stop offset="0.6" stop-color="#b42632"/><stop offset="1" stop-color="#7d131c"/>
+          <linearGradient id="astro-chSeatTop" x1="0" y1="0" x2="1" y2=".3">
+            <stop offset="0" stop-color="#f59c58"/><stop offset=".45" stop-color="#d9692a"/><stop offset="1" stop-color="#9c4013"/>
           </linearGradient>
           <linearGradient id="astro-chSeatFront" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#b52733"/><stop offset="0.55" stop-color="#8a1820"/><stop offset="1" stop-color="#4c070d"/>
+            <stop offset="0" stop-color="#c85e22"/><stop offset=".55" stop-color="#8f3b12"/><stop offset="1" stop-color="#5a220a"/>
           </linearGradient>
-          <linearGradient id="astro-chArmFront" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#cf3843"/><stop offset="0.6" stop-color="#951b24"/><stop offset="1" stop-color="#580a11"/>
+          <!-- chrome tube: bright sky streak, dark ground reflection -->
+          <linearGradient id="astro-chChrome" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#7d8590"/><stop offset=".22" stop-color="#ffffff"/><stop offset=".45" stop-color="#b8bec7"/>
+            <stop offset=".7" stop-color="#4e555f"/><stop offset=".88" stop-color="#c9ced6"/><stop offset="1" stop-color="#6b727d"/>
           </linearGradient>
-          <linearGradient id="astro-chArmTop" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0" stop-color="#e65c66"/><stop offset="1" stop-color="#b52a35"/>
-          </linearGradient>
-          <linearGradient id="astro-chMetal" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#f4f6f9"/><stop offset="0.35" stop-color="#c3c9d2"/><stop offset="1" stop-color="#6d7480"/>
+          <linearGradient id="astro-chPad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4a4e55"/><stop offset=".35" stop-color="#25282d"/><stop offset="1" stop-color="#0e0f11"/>
           </linearGradient>
           <linearGradient id="astro-chCast" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#000" stop-opacity=".62"/><stop offset="0.55" stop-color="#000" stop-opacity=".34"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+            <stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset=".55" stop-color="#000" stop-opacity=".32"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
           </linearGradient>
-          <radialGradient id="astro-chShadow" cx="0.5" cy="0.5" r="0.5">
+          <radialGradient id="astro-chShadow" cx=".5" cy=".5" r=".5">
             <stop offset="0" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
           </radialGradient>
-          <radialGradient id="astro-chSoft" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stop-color="#1a0205" stop-opacity=".7"/><stop offset=".6" stop-color="#1a0205" stop-opacity=".35"/><stop offset="1" stop-color="#1a0205" stop-opacity="0"/>
+          <radialGradient id="astro-chSoft" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#2a0e02" stop-opacity=".7"/><stop offset=".6" stop-color="#2a0e02" stop-opacity=".35"/><stop offset="1" stop-color="#2a0e02" stop-opacity="0"/>
+          </radialGradient>
+          <!-- padded tile: a soft highlight in the middle of each stitched square -->
+          <radialGradient id="astro-chPuff" cx=".4" cy=".35" r=".65">
+            <stop offset="0" stop-color="#ffc08a" stop-opacity=".35"/><stop offset=".7" stop-color="#ffc08a" stop-opacity="0"/><stop offset="1" stop-color="#3a1404" stop-opacity=".25"/>
           </radialGradient>
         </defs>
-        <!-- Cast shadow: long and sharp-edged, falling right (sun low on the left, as in the photo) -->
-        <path d="M92 191Q150 185 238 187Q264 191 238 198Q150 205 92 200Q82 195 92 191Z" fill="url(#astro-chCast)"/>
-        <ellipse cx="110" cy="198" rx="72" ry="6.5" fill="url(#astro-chShadow)"/>
+        <!-- Cast shadow: long, sharp-edged, falling right (sun low on the left, as in the photo) -->
+        <path d="M96 190Q150 185 236 187Q262 191 236 197Q150 203 96 199Q86 195 96 190Z" fill="url(#astro-chCast)"/>
+        <ellipse cx="110" cy="196" rx="62" ry="6" fill="url(#astro-chShadow)"/>
         <!-- The astronaut's own shadow on the regolith (placed by JS while he descends, stands and sits) -->
         <ellipse id="astro-ground-shadow" cx="110" cy="200" rx="24" ry="4" fill="url(#astro-chShadow)" opacity="0"/>
         <!-- Bootprints pressed into the regolith at his touchdown spot (placed by JS) -->
         <g class="astro-print" opacity="0"><ellipse rx="5.2" ry="1.5" fill="#2e3136"/><ellipse cy="-.5" rx="4.2" ry=".7" fill="#8d939b" opacity=".5"/></g>
         <g class="astro-print" opacity="0"><ellipse rx="5.2" ry="1.5" fill="#2e3136"/><ellipse cy="-.5" rx="4.2" ry=".7" fill="#8d939b" opacity=".5"/></g>
 
-        <!-- Rear legs (in the chair's own shadow) -->
-        <path d="M72 160L70 192M148 158L151 190" stroke="#4d535d" stroke-width="2.6" stroke-linecap="round"/>
+        <!-- Rear frame: the back uprights run down into the rear legs; a cross bar low between them -->
+        <g stroke-linecap="round" fill="none">
+          <path d="M77 82V188M143 82V188" stroke="#5d646e" stroke-width="2.6"/>
+          <path d="M76.3 84V186" stroke="#dfe3e8" stroke-width=".8" opacity=".7"/>
+          <path d="M77 176H143" stroke="#555c66" stroke-width="2"/>
+          <path d="M77 175.3H143" stroke="#c9ced6" stroke-width=".6" opacity=".6"/>
+        </g>
 
-        <!-- Backrest: one wide moulded cushion that frames him; we see its face and, on the left, its lit side -->
-        <path d="M47 152C44 126 44 100 48 84Q50 74 58 71L60 71Q53 76 52 86C49 104 49 128 52 152Z" fill="url(#astro-chSide)"/>
-        <path d="M52 152C49 128 49 104 52 86Q54 73 66 71Q110 61 154 68Q167 70 168 82C170 104 170 128 168 152Z" fill="url(#astro-chBackFace)"/>
-        <path d="M52 152C49 128 49 104 52 86Q54 73 66 71Q110 61 154 68Q167 70 168 82C170 104 170 128 168 152Z" fill="url(#astro-chBackShade)"/>
-        <!-- soft horizontal channels -->
+        <!-- Backrest: one padded panel, a 3 × 3 grid of stitched squares, lit side edge on the left -->
+        <path d="M68 82Q68 75 75 75L77 75Q71 76 71 83V122Q71 127 76 127L74 127Q68 127 68 122Z" fill="url(#astro-chEdge)"/>
+        <rect x="71" y="75" width="80" height="52" rx="6" fill="url(#astro-chBack)"/>
+        <g opacity=".9">
+          <rect x="71" y="75" width="26.7" height="17.3" rx="4" fill="url(#astro-chPuff)"/><rect x="97.7" y="75" width="26.7" height="17.3" fill="url(#astro-chPuff)"/><rect x="124.3" y="75" width="26.7" height="17.3" rx="4" fill="url(#astro-chPuff)"/>
+          <rect x="71" y="92.3" width="26.7" height="17.3" fill="url(#astro-chPuff)"/><rect x="97.7" y="92.3" width="26.7" height="17.3" fill="url(#astro-chPuff)"/><rect x="124.3" y="92.3" width="26.7" height="17.3" fill="url(#astro-chPuff)"/>
+          <rect x="71" y="109.7" width="26.7" height="17.3" rx="4" fill="url(#astro-chPuff)"/><rect x="97.7" y="109.7" width="26.7" height="17.3" fill="url(#astro-chPuff)"/><rect x="124.3" y="109.7" width="26.7" height="17.3" rx="4" fill="url(#astro-chPuff)"/>
+        </g>
+        <rect x="71" y="75" width="80" height="52" rx="6" fill="url(#astro-chBackShade)"/>
         <g fill="none" stroke-linecap="round">
-          <path d="M55 96Q110 89 166 95" stroke="#5a0a11" stroke-width="1.3" opacity=".45"/>
-          <path d="M55 97.6Q110 90.6 166 96.6" stroke="#f07a83" stroke-width=".9" opacity=".3"/>
-          <path d="M54 118Q110 111 167 117" stroke="#5a0a11" stroke-width="1.3" opacity=".45"/>
-          <path d="M54 119.6Q110 112.6 167 118.6" stroke="#f07a83" stroke-width=".9" opacity=".28"/>
+          <path d="M97.7 77V125M124.3 77V125M73 92.3H149M73 109.7H149" stroke="#5e2408" stroke-width="1" opacity=".55"/>
+          <path d="M98.7 77V125M125.3 77V125M73 93.3H149M73 110.7H149" stroke="#ffb27a" stroke-width=".6" opacity=".35"/>
+          <path d="M75 76.2Q111 74.6 147 76.2" stroke="#ffc38f" stroke-width="1.2" opacity=".6"/>
         </g>
-        <path d="M58 75Q100 64 152 69" stroke="#f59aa1" stroke-width="1.6" fill="none" opacity=".55" stroke-linecap="round"/>
         <!-- His shadow on the backrest (low sun from the left throws it to the right); shown once he sits -->
-        <ellipse class="astro-sit" cx="141" cy="116" rx="21" ry="38" fill="url(#astro-chSoft)" opacity="0"/>
+        <ellipse class="astro-sit" cx="136" cy="106" rx="18" ry="26" fill="url(#astro-chSoft)" opacity="0"/>
 
-        <!-- Seat cushion (deep, wide) -->
+        <!-- Seat cushion: stitched top seen from slightly above, rounded front edge -->
         <g id="astro-chair-cushion">
-          <path d="M56 148Q56 139 67 138Q110 134 154 137Q164 138 164 147L164 150H56Z" fill="url(#astro-chSeatTop)"/>
-          <path d="M56 148H164Q165 160 163 167Q110 172 58 168Q55 160 56 148Z" fill="url(#astro-chSeatFront)"/>
-          <path d="M58 148.4Q110 145.6 162 148.4" stroke="#f38a92" stroke-width="1.2" fill="none" opacity=".55" stroke-linecap="round"/>
-          <path d="M59 167.5Q110 171.5 162 166.8" stroke="#2a0306" stroke-width="1.4" fill="none" opacity=".6"/>
+          <path d="M74 136Q74 133 78 133H142Q146 133 146 136L152 147H68Z" fill="url(#astro-chSeatTop)"/>
+          <path d="M98 133.2L96 147M122 133.2L124 147M71 140H149" stroke="#5e2408" stroke-width=".9" fill="none" opacity=".5"/>
+          <path d="M99 133.2L97 147M123 133.2L125 147M71 141H149" stroke="#ffb27a" stroke-width=".5" fill="none" opacity=".35"/>
+          <path d="M68 147H152Q153.5 153 152 157Q110 160 68 157Q66.5 153 68 147Z" fill="url(#astro-chSeatFront)"/>
+          <path d="M96 147.5V158M124 147.5V158" stroke="#4a1a05" stroke-width=".9" opacity=".5"/>
+          <path d="M70 147.4Q110 145.8 150 147.4" stroke="#ffb27a" stroke-width="1.1" fill="none" opacity=".55" stroke-linecap="round"/>
+          <path d="M69 156.6Q110 159.6 151 156.6" stroke="#2a0e02" stroke-width="1.2" fill="none" opacity=".6"/>
         </g>
-        <!-- The chair never moves: his weight shows as a contact shadow and fabric creases under his hips -->
+        <!-- The chair never moves: his weight shows as a contact shadow and creases under his hips -->
         <g class="astro-sit" opacity="0">
-          <ellipse cx="112" cy="145.5" rx="38" ry="5" fill="url(#astro-chSoft)"/>
-          <path d="M70 146.5Q84 143.2 95 144.2M127 144Q140 143.4 152 146.2" stroke="#5a0a11" stroke-width="1" fill="none" opacity=".55" stroke-linecap="round"/>
-          <path d="M70 147.6Q84 144.4 95 145.4M127 145.2Q140 144.6 152 147.4" stroke="#f07a83" stroke-width=".6" fill="none" opacity=".3" stroke-linecap="round"/>
+          <ellipse cx="111" cy="142" rx="32" ry="4.5" fill="url(#astro-chSoft)"/>
+          <path d="M76 142.5Q88 139.8 97 140.6M125 140.4Q136 139.8 146 142.4" stroke="#5e2408" stroke-width=".9" fill="none" opacity=".55" stroke-linecap="round"/>
         </g>
+        <!-- Seat rail under the cushion -->
+        <path d="M68 159H152" stroke="#6f7680" stroke-width="2.2" stroke-linecap="round"/><path d="M69 158.3H151" stroke="#eef1f5" stroke-width=".6" opacity=".7"/>
 
-        <!-- Far armrest (right, turned slightly away, in shade) -->
-        <path d="M139 128L141 117Q143 113 149 113L153 113.5Q158 115 157.5 120L157 128Z" fill="#8e1a23"/>
-        <path d="M135 131Q135 126 140.5 126H155Q161 126 161 131V154Q161 158.5 156 158.5H140Q135 158.5 135 154Z" fill="url(#astro-chArmFront)"/>
-        <path d="M137 128Q148 126.6 159 128" stroke="#e66871" stroke-width="1" fill="none" opacity=".5" stroke-linecap="round"/>
+        <!-- Arms: chrome tube from the back upright, forward and down into the front leg; black arm pads -->
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M77 110L62 118Q59 119.5 59 123V199" stroke="url(#astro-chChrome)" stroke-width="3.4"/>
+          <path d="M58.2 125V197" stroke="#fff" stroke-width=".9" opacity=".85"/>
+          <path d="M143 110L158 118Q161 119.5 161 123V197" stroke="#7b838e" stroke-width="3.2"/>
+          <path d="M161.8 125V195" stroke="#d8dde3" stroke-width=".7" opacity=".6"/>
+        </g>
+        <!-- arm pads (padded, black) -->
+        <path d="M78 107.5L62.5 115.5Q57 118.5 57 124.5V128Q57 129.5 58.5 129.5H60.5Q61.5 129.5 61.5 128V125Q61.5 121.5 64.5 120L79.5 112.5Z" fill="url(#astro-chPad)"/>
+        <path d="M77.5 108L63 115.8Q58.2 118.6 58 123.5" stroke="#8b9099" stroke-width=".9" fill="none" opacity=".75" stroke-linecap="round"/>
+        <path d="M142 107.5L157.5 115.5Q163 118.5 163 124.5V128Q163 129.5 161.5 129.5H159.5Q158.5 129.5 158.5 128V125Q158.5 121.5 155.5 120L140.5 112.5Z" fill="url(#astro-chPad)"/>
 
-        <!-- Near armrest (left, nearer the camera and lit): top surface receding into the backrest -->
-        <path d="M60 129L63 116Q65 112 71 112L76 112Q81 113 81.5 118L84 129Z" fill="url(#astro-chArmTop)"/>
-        <path d="M57 132Q57 126.5 63 126.5H80Q86 126.5 86 132V157Q86 162.5 80 162.5H63Q57 162.5 57 157Z" fill="url(#astro-chArmFront)"/>
-        <path d="M59.5 128.8Q71.5 127.2 83.5 128.8" stroke="#f6a0a7" stroke-width="1.2" fill="none" opacity=".65" stroke-linecap="round"/>
-        <path d="M58 134V156" stroke="#ef7c85" stroke-width="1" opacity=".45" stroke-linecap="round"/>
-
-        <!-- Front legs: brushed aluminium, lit from the left -->
-        <path d="M60 167L56 201" stroke="url(#astro-chMetal)" stroke-width="3.6" stroke-linecap="round"/>
-        <path d="M160 165L164 198" stroke="#8a919c" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M59.2 168L55.6 199" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".8"/>
-        <!-- Stretcher bar under the seat -->
-        <path d="M60 179Q110 183 162 177" stroke="#8d95a1" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- Low side rails between front and rear legs; rubber feet -->
+        <g stroke-linecap="round" fill="none">
+          <path d="M59 190L77 183M161 189L143 183" stroke="#6b727d" stroke-width="2"/>
+          <path d="M59 189.2L77 182.2" stroke="#e9edf2" stroke-width=".6" opacity=".7"/>
+        </g>
+        <g fill="#1b1d21"><rect x="57" y="197.5" width="4.2" height="2.6" rx="1"/><rect x="159" y="195.5" width="4.2" height="2.6" rx="1"/><rect x="75" y="187" width="4" height="2.4" rx="1"/><rect x="141" y="187" width="4" height="2.4" rx="1"/></g>
       </svg>
       <span id="astro-seat-anchor"></span>
     </div>
         <!-- The astronaut is handed into this slot at touchdown (he is always in front of the chair) -->
       <div id="astro-seat-slot"></div>
-    <!-- Front layer: regolith the chair feet and his boots press into -->
+    <!-- Front layer: the laptop table nearer the camera, and the regolith the chair feet and his boots press into -->
     <div id="astro-chair-front" class="astro-chair-layer">
       <svg viewBox="0 0 230 205" xmlns="http://www.w3.org/2000/svg" focusable="false">
         <defs>
           <linearGradient id="astro-ltTop" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#6e4a31"/><stop offset=".55" stop-color="#553621"/><stop offset="1" stop-color="#3b2415"/>
+            <stop offset="0" stop-color="#3c4047"/><stop offset=".5" stop-color="#24272c"/><stop offset="1" stop-color="#141519"/>
           </linearGradient>
           <linearGradient id="astro-ltLid" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stop-color="#b9c0c9"/><stop offset=".4" stop-color="#8d959f"/><stop offset="1" stop-color="#565d67"/>
@@ -320,27 +506,43 @@
             <stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
           </linearGradient>
         </defs>
-        <!-- Laptop table in front of the chair (nearer the camera than him). Low sun from the left. -->
+        <!-- Laptop table (C-leg tray table) nearer the camera than him: its two posts stand on our side,
+             the C-shaped bases slide back under the chair, the top reaches over his lap. Low sun from the left. -->
         <g id="astro-laptop-table">
-          <path d="M86 210.5Q130 206.5 192 208.5Q202 211.5 192 214Q130 217 86 214.5Q80 212.5 86 210.5Z" fill="url(#astro-ltCast)"/>
-          <path d="M85 164L83 207M136 164L138.5 207" stroke="#5f6670" stroke-width="1.7" stroke-linecap="round"/>
-          <path d="M81 167L78 213" stroke="#d9dde3" stroke-width="2.3" stroke-linecap="round"/>
-          <path d="M80.4 167.5L77.6 211" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".8"/>
-          <path d="M139 167L143 212" stroke="#868d98" stroke-width="2.1" stroke-linecap="round"/>
-          <path d="M83 158.5H137L141.5 164.5H78.5Z" fill="url(#astro-ltTop)"/>
-          <path d="M78.5 164.5H141.5V167.3H78.5Z" fill="#2f1c10"/>
-          <path d="M83.5 158.9H136.5" stroke="#9a7254" stroke-width=".7" opacity=".8"/>
+          <path d="M80 208Q130 204 196 206Q208 209 196 212Q130 215 80 212.5Q74 210 80 208Z" fill="url(#astro-ltCast)"/>
+          <!-- bases: run straight back under the chair (foreshortened), rubber caps at the far ends -->
+          <g stroke-linecap="round" fill="none">
+            <path d="M77 209L80 197" stroke="#16181c" stroke-width="2.6"/>
+            <path d="M76.3 208L79.3 197.5" stroke="#6d737c" stroke-width=".6" opacity=".7"/>
+            <path d="M143 209L140 197" stroke="#0f1013" stroke-width="2.4"/>
+          </g>
+          <rect x="78.4" y="194.6" width="3.4" height="3.2" rx="1.2" fill="#050506"/>
+          <rect x="138.3" y="194.6" width="3.4" height="3.2" rx="1.2" fill="#050506"/>
+          <!-- posts with the height-adjust collars -->
+          <path d="M77 134V209" stroke="#26292e" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M76.2 136V207" stroke="#8a9099" stroke-width=".7" opacity=".75"/>
+          <path d="M143 134V209" stroke="#15171a" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M142.3 136V207" stroke="#5a5f68" stroke-width=".5" opacity=".6"/>
+          <rect x="75.1" y="166" width="3.8" height="4" rx=".8" fill="#0d0e10"/><path d="M75.4 166.6H78.6" stroke="#6d737c" stroke-width=".5"/>
+          <rect x="141.1" y="166" width="3.8" height="4" rx=".8" fill="#08090a"/>
+          <!-- short braces from each post up under the top -->
+          <path d="M77.5 146L84 135M142.5 146L136 135" stroke="#1d1f23" stroke-width="1.2" stroke-linecap="round"/>
+          <!-- matte black top with a raised lip (seen slightly from above) -->
+          <path d="M75.5 126H144.5L149 131.5H71Z" fill="url(#astro-ltTop)"/>
+          <path d="M71 131.5H149V134.3Q149 135 148.3 135H71.7Q71 135 71 134.3Z" fill="#0b0c0e"/>
+          <path d="M75.8 126.3H144.2L148.6 131.4" stroke="#5d626b" stroke-width=".6" fill="none" opacity=".9"/>
+          <path d="M71.4 131.4H148.6" stroke="#7d838c" stroke-width=".7" opacity=".85"/>
+          <path d="M71.3 131.6L75.6 126.2" stroke="#8a9099" stroke-width=".7" opacity=".9"/>
           <!-- Laptop: thin silver base, lid open toward him (we see its plain back) -->
-          <path d="M92.5 159.4H127.5L128.8 161.5H91.2Z" fill="#9aa2ac"/>
-          <path d="M91.2 161.5H128.8V162.5H91.2Z" fill="#3f454d"/>
-          <path d="M92.6 159.5H127.4" stroke="#d5dae0" stroke-width=".5" opacity=".8"/>
-          <!-- lid (space grey), tilted back: we see its plain back and its top edge -->
-          <path d="M95.5 143.4Q95.5 142.3 96.6 142.3H123.4Q124.5 142.3 124.5 143.4L125.8 159.4H94.2Z" fill="url(#astro-ltLid)"/>
-          <path d="M96.4 142.2H123.6" stroke="#3b4048" stroke-width="1.1" stroke-linecap="round"/>
-          <path d="M95.8 143.6L94.6 158.8" stroke="#dfe3e8" stroke-width=".6" opacity=".75"/>
-          <path d="M94.2 159.2H125.8" stroke="#2c3036" stroke-width=".8"/>
+          <path d="M86.5 127.6H133.5L135.2 130.3H84.8Z" fill="#9aa2ac"/>
+          <path d="M84.8 130.3H135.2V131.2H84.8Z" fill="#3f454d"/>
+          <path d="M86.7 127.7H133.3" stroke="#d5dae0" stroke-width=".5" opacity=".8"/>
+          <path d="M89.2 96.1Q89.2 95 90.3 95H129.7Q130.8 95 130.8 96.1L132.8 128.4H87.2Z" fill="url(#astro-ltLid)"/>
+          <path d="M90.1 94.9H129.9" stroke="#3b4048" stroke-width="1.1" stroke-linecap="round"/>
+          <path d="M89.5 96.4L87.7 127.6" stroke="#dfe3e8" stroke-width=".6" opacity=".75"/>
+          <path d="M87.2 128.2H132.8" stroke="#2c3036" stroke-width=".8"/>
           <!-- screen light spilling past the lid's top edge toward him (no air: only a thin rim) -->
-          <path id="astro-laptop-rim" d="M96.6 141.5Q110 140.4 123.4 141.5" stroke="#dcefff" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0"/>
+          <path id="astro-laptop-rim" d="M90.3 94.2Q110 92.8 129.7 94.2" stroke="#dcefff" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0"/>
         </g>
         <image href="${IMG}moon-regolith-patch.webp" x="40" y="196" width="34" height="9" preserveAspectRatio="none" opacity=".5"/>
         <image href="${IMG}moon-regolith-patch.webp" x="148" y="193" width="32" height="9" preserveAspectRatio="none" opacity=".45"/>
@@ -350,7 +552,6 @@
       <!-- Closer, higher-contrast regolith band for depth -->
       <img class="astro-moon-foreground" src="${IMG}moon-foreground.webp" width="3840" height="263" alt="" loading="lazy" decoding="async">
     </div>
-    <p class="astro-credit">Lunar surface: NASA / Apollo 17 panorama (public domain)</p>
   </div>`;
 
   // Insert the station and moon scene once. Returns false (module stays silent) without a moon mount.
@@ -374,8 +575,26 @@
     figureWidth: { desktop: 140, mobile: 80 },
 
     // Scene 1 → 2
-    cutScroll: 60,                   // px scrolled before his grip slips off the handrail
-    autoSlip: 4,                     // s after load: the slip also starts on its own (visitors who don't scroll see it)
+    // Scene 1: where the station sits. It enters from the right edge of the page, level with the first
+    // element found here (beside the About section's opening line); without one, at the top of the page.
+    // A <div data-astronaut="station"> mount in the page overrides this.
+    station: {
+      alignTo: ['[data-astronaut-station-align]', '#about .font-display', '#about'],
+      handrailOffset: -125,          // px from the aligned element's top to the handrail: he floats just above
+                                     // the text card's top-right corner, clear of the text
+      // Phones: the card fills the width, so he floats beside the "About Me" heading instead
+      alignToMobile: ['[data-astronaut-station-align-mobile]', '#about'],
+      handrailOffsetMobile: 70,
+      depth: 0.72,                   // he is this much smaller at the station (it is far away, like him)
+    },
+    cutAbove: 0.22,                  // his grip slips once the handrail scrolls above this fraction of the viewport
+    // Film scroll: when the station's section is a held scene (a sticky [data-film-frame]), the station
+    // and his page layer move into that frame and hold with it. He then slips partway through the hold.
+    film: {
+      slipAt: 0.55,                  // fraction of the hold scrolled when his grip slips
+      cutAbove: 0.05,                // while held, the handrail-height rule only fires near the top edge
+    },
+    autoSlip: 4,                     // s the station has been in view: the slip also starts on its own
     slipVelocity: [-27, 19],         // px/s slow drift after the slip (page space; the tug slows him further)
     slipMaxTime: 7,                  // s safety cap before the hook lets go regardless
 
@@ -388,11 +607,12 @@
       fadeLast: 2.2,                 // s of fade at the end
     },
 
+    // The astronaut, the station and the Moon always sit behind the page content.
+
     // Scene 3: cameo behind the Experience section (scroll-scrubbed)
     cameo: {
       enabled: true,
       sectionId: 'experience',      // fallback when no [data-astronaut-cameo] section exists
-      zIndex: 5,                     // the overlay drops to this z while he passes BEHIND the page content
       from: [1.08, 0.26],            // viewport fractions (enters right)
       to: [-0.08, 0.6],              // exits left
       scale: [0.28, 0.34],           // far away — a slight approach while crossing
@@ -423,18 +643,22 @@
       step: 1.3,                     // s, two small steps back until his calves meet the seat
       reach: 0.7,                    // s, hands reach back for the armrests
       sit: 1.7,                      // s, lowers himself on his arms into the seat
-      settle: 1.4,                   // s, settles back and looks up at the Earth (the chair itself never moves)
+      settle: 1.4,                   // s, settles back and looks up at the sky (the chair itself never moves)
     },
 
     breath: 0.012,                   // chest/backpack scale pulse
     float: { x: 3, y: 4.5, roll: 1.6, rate: 1.2 }, // always-on zero-g drift (px, px, deg; blend rate 1/s)
-    // Seated: he reaches for the laptop and edits — typing bursts, watching, scrubbing, a look up at the Earth
+    // The laptop and its table (off for now: he just sits back, arms on the armrests, and looks around)
+    laptop: { enabled: false },
+    // Seated without the laptop: slow looks around, now and then a long look up at the sky
+    idle: { glance: [14, 22], around: [5, 9] },
+    // Seated with the laptop: he reaches for it and edits — typing bursts, watching, scrubbing, a look up at the sky
     work: {
       reach: [1.2, 1.6],             // s after sitting: start, duration of the reach to the keyboard
       wake: [2.6, 1.5],              // s: screen glow fades in
-      keys: { near: [-9, 4], far: [9, 4] }, // wrist targets at the keyboard, relative to the seat anchor
+      keys: { near: [-9, -21], far: [9, -21] }, // wrist targets at the keyboard, relative to the seat anchor
       armFore: 0.5,                  // forearms reaching forward over the table
-      glance: [20, 30],              // s between looks up at the Earth
+      glance: [20, 30],              // s between looks up at the sky
       glow: { visor: 0.55, chest: 0.32, rim: 0.85 },
     },
     // His shadow on the regolith: low sun from the left throws it to the right as he comes down
@@ -459,7 +683,7 @@
     stepBack: 0,                     // px: the table is in front, so he sets down right at the seat edge
     touchdownSide: 9,                // px right of the seat where he sets down, then shuffles in (bootprints stay)
     lowHover: 30,                    // px above the ground where he holds beside the table before gliding in
-    armrest: { near: [-31, -21], far: [31, -22] }, // wrist targets relative to the seat anchor
+    armrest: { near: [-44, -35], far: [44, -35] }, // wrist targets relative to the seat anchor
 
     // Limb motion: one continuous spring system, sub-stepped at a fixed rate
     limb: {
@@ -533,8 +757,6 @@
    * SVG ART — astronaut, shaded as a lit 3D figure (key light upper-left,
    * cool Earthshine rim on the right, ambient occlusion at the joints).
    * ===================================================================== */
-  // The thing he loses at the station: a film clapperboard (it turns up again behind the Experience section)
-  const TOOL_SPRITE = '<rect x="-8" y="-4" width="16" height="11" rx="1" fill="#1d2027" stroke="#0b0c0f" stroke-width=".5"/><path d="M-6 0H6M-6 3H6" stroke="#e9edf2" stroke-width=".5" opacity=".7"/><rect x="-8" y="-5.4" width="16.5" height="1.3" fill="#f2f4f7"/><g transform="rotate(-16 -8 -5.6)"><rect x="-8" y="-8.6" width="16.5" height="3" fill="#1d2027"/><path d="M-6 -8.6l2 3h2.2l-2-3zM-1.6 -8.6l2 3h2.2l-2-3zM2.8 -8.6l2 3h2.2l-2-3z" fill="#f2f4f7"/></g>';
 
   const ASTRONAUT_SVG = `
 <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -724,7 +946,6 @@
       <circle cx="70" cy="106" r="11.5" fill="url(#astSphere)" stroke="#8796ad" stroke-width=".7"/>
       <g data-p="end"><rect x="60.5" y="175.5" width="18" height="5.5" rx="2" fill="#b8c3d3" stroke="#8796ad" stroke-width=".6"/>
             <path d="M62 181C61 188 62 194 65.5 197.5H73.5C77 194 78 188 77 181Z" fill="url(#astGlove)" stroke="#8796ad" stroke-width=".6"/>
-            <g id="astro-tool" transform="translate(81 190)">${TOOL_SPRITE}</g>
             <g data-j="aN_fi">
               <rect x="63" y="195" width="3" height="8.5" rx="1.5" fill="#d6dce5"/><rect x="66.2" y="196" width="3" height="9.5" rx="1.5" fill="#d6dce5"/>
               <rect x="69.4" y="196" width="3" height="9" rx="1.5" fill="#d6dce5"/><rect x="72.6" y="195" width="2.8" height="7.5" rx="1.4" fill="#d6dce5"/>
@@ -743,7 +964,6 @@
     <path d="M3.4 -3.3H10.2" stroke="#fff" stroke-width=".5" opacity=".9"/>
     <circle cx="1.2" cy="0" r="1.6" fill="#7b8596" stroke="#2f3744" stroke-width=".5"/>`;
 
-  // Floating tool sprite (released when his grip slips)
 
   /* =====================================================================
    * Utilities
@@ -801,6 +1021,8 @@
     hooks.sitEls = Array.from(document.querySelectorAll('.astro-sit'));
     hooks.prints = Array.from(document.querySelectorAll('.astro-print'));
     hooks.laptopRim = document.getElementById('astro-laptop-rim');
+    hooks.laptopTable = document.getElementById('astro-laptop-table');
+    if (hooks.laptopTable) hooks.laptopTable.style.display = CONFIG.laptop.enabled ? '' : 'none';
 
     S = {
       hooks,
@@ -817,7 +1039,7 @@
       // figure (page space, hip pivot)
       pos: { x: 0, y: 0 }, vel: { x: 0, y: 0 }, acc: { x: 0, y: 0 },
       rot: 0, rotVel: 0, depthScale: 1, opacity: 1, render: { x: 0, y: 0 },
-      appliedOpacity: -1, appliedZ: '',
+      appliedOpacity: -1,
       // joints
       J: Object.fromEntries(JOINTS.map((j) => [j, { a: 0, v: 0 }])),
       T: Object.fromEntries(JOINTS.map((j) => [j, { x: 0, v: 0 }])),
@@ -827,12 +1049,13 @@
       ]])),
       // scenes
       cut: null, depart: null, appr: null, landing: null, inScene: false, host: 'overlay', release: 0, releaseGoal: 0,
-      floatW: 1, renderRot: 0, pageOrigin: { x: 0, y: 0 },
+      floatW: 1, renderRot: 0, pageOrigin: { x: 0, y: 0 }, stSeen: 0, cutY: 0,
+      frame: null, hold: 0, // film scroll: the held frame hosting the station, and how far it is held now
       sitW: 0, appliedSitW: -1, onMoon: false, chairK: 1, breathBoost: 0, shadowShown: false,
-      work: null, kb: 0, glow: 0, look: 1, headDip: 0, appliedGlow: -1, earthrise: false,
+      work: null, kb: 0, glow: 0, look: 1, headDip: 0, appliedGlow: -1, 
       keyOff: { aN: { x: 0, y: 0 }, aF: { x: 0, y: 0 } },
       rope: null, fore: { lN: 1, lF: 1, aN: 1, aF: 1 }, ik: 0, camP: 0, camV: 0, camDrift: 0,
-      particles: [], tool: null, toolInHand: true,
+      particles: [],
       frameEma: 16, slowFrames: 0, lowQuality: false,
     };
 
@@ -860,7 +1083,6 @@
     S.hooks.groundShadow.setAttribute('opacity', '0');
     S.hooks.prints.forEach((el) => el.setAttribute('opacity', '0'));
     if (S.hooks.laptopRim) S.hooks.laptopRim.setAttribute('opacity', '0');
-    S.hooks.scene.classList.remove('astro-earthrise');
     if (S.hooks.parallax) S.hooks.parallax.style.transform = '';
     document.documentElement.classList.remove('astro-lowq');
     S = null;
@@ -892,19 +1114,14 @@
       particleGroup.appendChild(c);
       return c;
     });
-    const toolEl = svgEl('g', { opacity: '0' });
-    toolEl.innerHTML = TOOL_SPRITE;
-    // The lost clapperboard, tumbling past far behind the Experience section with him
-    const cameoTool = svgEl('g', { opacity: '0' });
-    cameoTool.innerHTML = TOOL_SPRITE;
-    rope.append(particleGroup, cameoTool);
+    rope.append(particleGroup);
 
     // In-page layer for the station scenes: scrolled by the browser together with the station
     const pageLayer = document.createElement('div');
     pageLayer.id = 'astro-page';
     pageLayer.setAttribute('aria-hidden', 'true');
     const pageSvg = svgEl('svg', { class: 'astro-page-svg', 'aria-hidden': 'true', focusable: 'false' });
-    pageSvg.append(ropeGroup, toolEl);
+    pageSvg.append(ropeGroup);
     pageLayer.append(pageSvg);
     document.body.appendChild(pageLayer);
 
@@ -919,11 +1136,10 @@
     JOINTS.forEach((j) => { jointEls[j] = Array.from(figure.querySelectorAll(`[data-j="${j}"]`)); });
 
     Object.assign(S, {
-      overlay, pageLayer, figure, ropeGroup, cable, cameoTool, cameoToolShown: false, hookEl: hook, particleEls, toolEl, jointEls,
+      overlay, pageLayer, figure, ropeGroup, cable, hookEl: hook, particleEls, jointEls,
       breatheEls: Array.from(figure.querySelectorAll('[data-breathe]')),
       limbEls: collectLimbs(figure),
       glowEls: Array.from(figure.querySelectorAll('[data-glow]')),
-      toolInHandEl: figure.querySelector('#astro-tool'),
     });
   }
 
@@ -933,6 +1149,67 @@
   function pageRect(el) {
     const r = el.getBoundingClientRect();
     return { left: r.left, right: r.right, top: r.top + window.scrollY, bottom: r.bottom + window.scrollY, width: r.width, height: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 + window.scrollY };
+  }
+
+  // Document-space top of an element from layout (ignores transforms such as scroll-reveal offsets)
+  function layoutTop(el) {
+    let y = 0;
+    for (let n = el; n; n = n.offsetParent) y += n.offsetTop;
+    return y;
+  }
+
+  /* Film scroll support. A held scene is a wrapper whose first child, [data-film-frame], is
+   * position: sticky. Page-space numbers in this file stay in "unheld" document space (as if nothing
+   * were held); S.hold is how far the frame is currently held, i.e. how far it lags the scroll. */
+  function filmFrameOf(el) {
+    const f = el && el.closest('[data-film-frame]');
+    return f && f.parentElement && getComputedStyle(f).position === 'sticky' ? f : null;
+  }
+  function frameHold(f) {
+    return f ? Math.max(0, f.getBoundingClientRect().top - f.parentElement.getBoundingClientRect().top) : 0;
+  }
+  function frameHoldLength(f) {
+    return f ? Math.max(0, f.parentElement.offsetHeight - f.offsetHeight) : 0;
+  }
+  // Offset of el inside the frame, from layout (ignores scroll-reveal transforms)
+  function offsetInFrame(el, f) {
+    let y = 0;
+    let n = el;
+    while (n && n !== f) { y += n.offsetTop; n = n.offsetParent; }
+    return n === f ? y : el.getBoundingClientRect().top - f.getBoundingClientRect().top;
+  }
+
+  // Station beside the aligned element, entering from the page's right edge (no page mount needed)
+  function placeStation() {
+    const st = S.hooks.station;
+    if (!st || st.closest('[data-astronaut="station"]')) { S.frame = null; return; }
+    const C = CONFIG.station;
+    let el = null;
+    for (const sel of S.isMobile ? C.alignToMobile : C.alignTo) { el = document.querySelector(sel); if (el) break; }
+    S.frame = filmFrameOf(el);
+    // Held scene: the station and his page layer live in the frame, so they hold with its text
+    const host = S.frame || document.body;
+    if (st.parentElement !== host) host.appendChild(st);
+    if (S.pageLayer.parentElement !== host) host.appendChild(S.pageLayer);
+    if (!el) { st.style.top = '0px'; return; }
+    const h = st.offsetHeight;
+    const off = S.isMobile ? C.handrailOffsetMobile : C.handrailOffset;
+    if (S.frame) {
+      st.style.top = `${Math.round(offsetInFrame(el, S.frame) + off - h * STATION_ANCHOR_Y)}px`;
+      return;
+    }
+    const handrail = layoutTop(el) + off;
+    st.style.top = `${Math.max(0, Math.round(handrail - h * STATION_ANCHOR_Y))}px`;
+  }
+
+  // Has the station scene ended? (his grip slips) — film-aware version of "scrolled past the station"
+  function stationReleased() {
+    const vy = S.anchor.y - (S.sy - S.hold); // handrail's height on screen
+    if (S.frame) {
+      const len = frameHoldLength(S.frame);
+      if (len > 0) return vy < S.vh * CONFIG.film.cutAbove || S.hold / len >= CONFIG.film.slipAt;
+    }
+    return vy < S.vh * CONFIG.cutAbove;
   }
 
   function measure() {
@@ -946,10 +1223,13 @@
     S.figure.style.width = `${S.figW}px`;
     S.figure.style.transformOrigin = `${HIP[0] * S.scale}px ${HIP[1] * S.scale}px`;
 
+    placeStation();
+    S.hold = frameHold(S.frame);
     const a = pageRect(S.hooks.anchor);
-    S.anchor = { x: a.cx, y: a.cy };
+    S.anchor = { x: a.cx, y: a.cy - S.hold };
     const k = S.scale / 0.7;
-    S.workPoint = { x: a.cx - 74 * k, y: a.cy + 104 * k }; // far glove on the handrail by the anchor
+    const kd = k * CONFIG.station.depth;
+    S.workPoint = { x: a.cx - 74 * kd, y: a.cy + 104 * kd }; // far glove on the handrail by the anchor
 
     const seat = pageRect(S.hooks.seat);
     S.seatBase = { x: seat.cx, y: seat.cy - S.moonOffset };
@@ -959,20 +1239,32 @@
     S.sceneOrigin = { x: S.sceneBase.x, y: S.sceneBase.y + S.moonOffset };
     S.moonTop = pageRect(S.hooks.moon).top - S.moonOffset;
     S.chairK = (pageRect(S.hooks.chair).width / 230) || 1; // chair SVG units → px (scaled down on mobile)
-    S.cam = S.hooks.cameo ? pageRect(S.hooks.cameo) : null;
+    // A held cameo section: use its whole scene (section + hold) so he crosses during the hold too
+    const camFrame = S.hooks.cameo ? filmFrameOf(S.hooks.cameo) : null;
+    S.cam = S.hooks.cameo ? pageRect(camFrame ? camFrame.parentElement : S.hooks.cameo) : null;
 
     S.docH = doc.scrollHeight;
-    // The page layer only needs to cover the station scenes near the top (never lengthens the page)
-    S.pageLayer.style.height = `${Math.round(Math.min(S.docH, Math.max(S.vh * 2.2, 1500)))}px`;
-    const po = pageRect(S.pageLayer);
-    S.pageOrigin = { x: po.left, y: po.top };
+    // The page layer only needs to cover the station scenes around the station (never lengthens the page)
+    const layerTop = Math.max(0, Math.round(S.anchor.y - Math.max(S.vh * 1.1, 800)));
+    const layerH = Math.round(Math.max(0, Math.min(S.docH - layerTop, Math.max(S.vh * 2.4, 1700))));
+    S.pageLayer.style.height = `${layerH}px`;
+    if (S.frame) {
+      const frameTop = pageRect(S.frame.parentElement).top; // the wrapper is never held
+      S.pageLayer.style.top = `${layerTop - frameTop}px`;
+      S.pageOrigin = { x: pageRect(S.pageLayer).left, y: layerTop };
+    } else {
+      S.pageLayer.style.top = `${layerTop}px`;
+      const po = pageRect(S.pageLayer);
+      S.pageOrigin = { x: po.left, y: po.top };
+    }
     recomputeThresholds();
   }
 
   // Thresholds depend on viewport height (changes with the mobile URL bar, often without a resize event)
   function recomputeThresholds() {
     S.maxScroll = Math.max(0, S.docH - S.vh);
-    S.approachStart = clamp(S.moonTop - S.vh * CONFIG.approach.lead, CONFIG.cutScroll + S.vh * 0.5, Math.max(CONFIG.cutScroll + 1, S.maxScroll - 40));
+    S.cutY = Math.max(0, S.anchor.y - S.vh * CONFIG.cutAbove); // scrolled past the station: he slips
+    S.approachStart = clamp(S.moonTop - S.vh * CONFIG.approach.lead, S.cutY + S.vh * 0.5, Math.max(S.cutY + 1, S.maxScroll - 40));
     const land = Math.max(S.approachStart + 40, Math.min(S.maxScroll - 6, S.seat.y - S.vh * 0.5));
     S.landStart = land;
   }
@@ -1048,7 +1340,8 @@
    * ===================================================================== */
   function startStory() {
     S.sy = window.scrollY;
-    if (S.sy <= CONFIG.cutScroll) {
+    S.hold = frameHold(S.frame);
+    if (!stationReleased()) {
       S.state = 'WORKING';
       S.pos = { ...S.workPoint };
       snapJoints(POSES.WORKING);
@@ -1061,8 +1354,6 @@
       // Mid-page load: he has long since drifted away
       S.state = 'HIDDEN';
       S.opacity = 0;
-      S.toolInHand = false;
-      S.toolInHandEl.style.display = 'none';
       snapJoints(POSES.NEUTRAL_FLOAT);
       S.pos = { x: S.vw * 0.6, y: S.sy + S.vh * 0.2 };
       if (S.sy >= S.approachStart) enterApproach();
@@ -1080,16 +1371,15 @@
     S.ik = 1;
     S.sitW = 1;
     S.work = { t0: -1000, beat: null, nextGlance: 1e9, flick: 1, flickGoal: 1, flickAt: 0 };
-    S.kb = 1;
-    S.glow = 1;
+    const lap = CONFIG.laptop.enabled;
+    S.kb = lap ? 1 : 0;
+    S.glow = lap ? 1 : 0;
     S.look = 0;
-    S.headDip = 1.5;
-    S.fore.aN = S.fore.aF = CONFIG.work.armFore;
+    S.headDip = lap ? 1.5 : 0;
+    S.fore.aN = S.fore.aF = lap ? CONFIG.work.armFore : CONFIG.armFore;
     const p = { ...POSES.SEATED };
     applyArmIK(p, 1);
     snapJoints(p);
-    S.toolInHand = false;
-    S.toolInHandEl.style.display = 'none';
     S.rope = null;
     handOff();
   }
@@ -1171,6 +1461,7 @@
     }
 
     S.sy = window.scrollY;
+    S.hold = frameHold(S.frame);
     if (window.innerHeight !== S.vh) {
       S.vh = window.innerHeight;
       recomputeThresholds();
@@ -1194,7 +1485,6 @@
 
     renderFigure(dt);
     renderGroundShadow();
-    renderCameoTool();
     updateRope(dt);
     updateParticles(dt);
     if (S.opacity > 0.01) renderJoints();
@@ -1217,11 +1507,15 @@
     const sy = S.sy;
     switch (S.state) {
       case 'WORKING':
-        if (sy > CONFIG.cutScroll || S.time >= CONFIG.autoSlip) {
+        // The slip waits for the visitor: it starts once the station has been in view a few seconds
+        { // station in view (screen height of the handrail, accounting for a held scene)
+          const vy = S.anchor.y - (sy - S.hold);
+          if (vy > S.vh * 0.1 && vy < S.vh * 0.95) S.stSeen += dt;
+        }
+        if (stationReleased() || S.stSeen >= CONFIG.autoSlip) {
           // His glove slips off the handrail: he drifts away until the tether comes taut
           S.cut = { t: 0, p0: { ...S.pos } };
           S.releaseGoal = 0.6;
-          releaseTool();
           setState('CUT');
         }
         break;
@@ -1343,7 +1637,7 @@
         S.pos.x += S.vel.x * dt;
         S.pos.y += S.vel.y * dt;
         S.rot = damp(S.rot, 8 + Math.sin((t * TAU) / 7.3) * 1.2, 2.6, dt);
-        S.depthScale = 1;
+        S.depthScale = CONFIG.station.depth;
         S.opacity = damp(S.opacity, 1, 4, dt);
         break;
       }
@@ -1354,7 +1648,7 @@
         S.pos.x = c.p0.x + CONFIG.slipVelocity[0] * tt;
         S.pos.y = c.p0.y + CONFIG.slipVelocity[1] * tt;
         S.rot = damp(S.rot, 4, 1.2, dt);
-        S.depthScale = 1;
+        S.depthScale = CONFIG.station.depth;
         S.opacity = 1;
         break;
       }
@@ -1424,7 +1718,7 @@
         break;
       case 'SEATED':
         S.fore.lN = S.fore.lF = CONFIG.seatFore;
-        S.fore.aN = S.fore.aF = lerp(CONFIG.armFore, CONFIG.work.armFore, S.kb);
+        S.fore.aN = S.fore.aF = lerp(CONFIG.armFore, CONFIG.work.armFore, CONFIG.laptop.enabled ? S.kb : 0);
         S.pos.x = S.seat.x;
         S.pos.y = S.seat.y;
         S.vel.x = 0;
@@ -1640,7 +1934,7 @@
     if (S.state !== 'LANDING' && S.state !== 'SEATED') S.ik = damp(S.ik, 0, 4, dt);
     applyArmIK(raw, S.ik);
 
-    // Settled: helmet turns up toward the Earth (upper right), with a rare slow pan
+    // Settled: helmet turns up toward the sky (upper right), with a rare slow pan
     if (S.state === 'SEATED' || landing) {
       const T = landingTimes();
       const lt = S.state === 'SEATED' ? 99 : (S.landing ? S.landing.t : 0);
@@ -1868,24 +2162,6 @@
       S.hookEl.setAttribute('transform', `translate(${(p0.x - o.x).toFixed(1)} ${(p0.y - o.y).toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${(0.95 * w).toFixed(3)})`);
       S.ropeGroup.setAttribute('opacity', op.toFixed(3));
     }
-    if (S.tool) {
-      const tl = S.tool;
-      tl.x += tl.vx * dt;
-      tl.y += tl.vy * dt;
-      tl.ang += tl.va * dt;
-      tl.life -= dt;
-      S.toolEl.setAttribute('transform', `translate(${(tl.x - S.pageOrigin.x).toFixed(1)} ${(tl.y - S.pageOrigin.y).toFixed(1)}) rotate(${tl.ang.toFixed(1)}) scale(${(S.scale / 0.7).toFixed(3)})`);
-      S.toolEl.setAttribute('opacity', clamp(tl.life / 2, 0, 1).toFixed(3));
-      if (tl.life <= 0) S.tool = null;
-    }
-  }
-
-  function releaseTool() {
-    if (!S.toolInHand) return;
-    S.toolInHand = false;
-    S.toolInHandEl.style.display = 'none';
-    const h = handPage();
-    S.tool = { x: h.x, y: h.y, vx: rand(14, 26), vy: rand(-20, -10), ang: rand(-20, 20), va: rand(-24, 24), life: 9 };
   }
 
   /* =====================================================================
@@ -1941,7 +2217,7 @@
       }
       const kk = p.t / p.life;
       el.setAttribute('cx', p.x.toFixed(1));
-      el.setAttribute('cy', (p.y - S.sy).toFixed(1));
+      el.setAttribute('cy', (p.y - S.sy + (S.host === 'page' ? S.hold : 0)).toFixed(1));
       el.setAttribute('r', lerp(p.r0, p.r1, kk).toFixed(2));
       el.setAttribute('fill', p.color);
       el.setAttribute('opacity', (p.alpha * (1 - kk * kk)).toFixed(3));
@@ -1993,10 +2269,6 @@
       S.glowEls.forEach((el) => el.setAttribute('opacity', (S.glow * G[el.dataset.glow]).toFixed(3)));
       if (S.hooks.laptopRim) S.hooks.laptopRim.setAttribute('opacity', (S.glow * G.rim).toFixed(3));
     }
-    if (!S.earthrise && S.state === 'SEATED' && S.glow > 0.5 && reachedPageBottom()) {
-      S.earthrise = true;
-      S.hooks.scene.classList.add('astro-earthrise');
-    }
     // Moon light: hard and airless once he is coming down onto the surface
     const onMoon = S.state === 'LANDING' || S.state === 'SEATED';
     if (onMoon !== S.onMoon) {
@@ -2025,12 +2297,6 @@
       S.appliedOpacity = op;
       S.figure.style.opacity = op.toFixed(3);
       S.figure.style.visibility = op < 0.01 ? 'hidden' : '';
-    }
-    // The cameo passes BEHIND the page content (overlay drops below <main>)
-    const z = S.state === 'CAMEO' ? String(CONFIG.cameo.zIndex) : '';
-    if (z !== S.appliedZ) {
-      S.appliedZ = z;
-      S.overlay.style.zIndex = z;
     }
   }
 
@@ -2222,8 +2488,31 @@
     });
   }
 
+  // Seated, no laptop: arms stay on the armrests; he looks slowly left and right, and every so
+  // often tips his helmet up for a long look at the sky.
+  function idleLoop(raw, t, dt) {
+    const C = CONFIG.idle;
+    const W = S.work;
+    S.kb = 0; S.glow = 0;
+    S.keyOff.aN.x = S.keyOff.aN.y = S.keyOff.aF.x = S.keyOff.aF.y = 0;
+    if (W.idleAt === undefined) { W.idleAt = t + rand(1.5, 3); W.nextSky = t + rand(C.glance[0], C.glance[1]) * 0.5; W.turn = 0; W.turnGoal = 0; W.sky = 0; }
+    if (!W.beat || t >= W.beat.t0 + W.beat.dur) {
+      if (t >= W.nextSky) { W.beat = { kind: 'sky', t0: t, dur: rand(4, 6) }; W.nextSky = t + rand(C.glance[0], C.glance[1]); W.turnGoal = 0; }
+      else if (t >= W.idleAt) { W.beat = { kind: 'turn', t0: t, dur: rand(2.5, 4) }; W.idleAt = t + rand(C.around[0], C.around[1]); W.turnGoal = rand(-1, 1) < 0 ? rand(-7, -4) : rand(4, 7); }
+      else { W.beat = { kind: 'rest', t0: t, dur: 1 }; W.turnGoal = 0; }
+    }
+    const B = W.beat;
+    const q = clamp((t - B.t0) / B.dur, 0, 1);
+    const skyGoal = B.kind === 'sky' ? smooth(q / 0.25) * smooth((1 - q) / 0.25) : 0;
+    W.sky = damp(W.sky, skyGoal, 2, dt);
+    W.turn = damp(W.turn, B.kind === 'turn' ? W.turnGoal * Math.sin(Math.PI * q) : 0, 2.2, dt);
+    S.look = W.sky;
+    S.headDip = 0;
+    raw.head += W.turn;
+  }
+
   // Editing on the Moon. Thick pressurised gloves: slow, deliberate key presses in short bursts,
-  // pauses to watch, a finger sliding along the trackpad, and now and then a long look up at the Earth.
+  // pauses to watch, a finger sliding along the trackpad, and now and then a long look up at the sky.
   function workLoop(raw, t, dt) {
     const C = CONFIG.work;
     const W = S.work;
@@ -2232,10 +2521,11 @@
       S.keyOff.aN.x = S.keyOff.aN.y = S.keyOff.aF.x = S.keyOff.aF.y = 0;
       return;
     }
+    if (!CONFIG.laptop.enabled) { idleLoop(raw, t, dt); return; }
     const w = t - W.t0;
     S.kb = smooth((w - C.reach[0]) / C.reach[1]);
     const wake = smooth((w - C.wake[0]) / C.wake[1]);
-    let lookGoal = 1 - smooth((w - C.reach[0] + 0.3) / 1.2); // from the Earth down to the screen
+    let lookGoal = 1 - smooth((w - C.reach[0] + 0.3) / 1.2); // from the sky down to the screen
     // beats
     if (wake >= 1) {
       if (!W.beat || t >= W.beat.t0 + W.beat.dur) {
@@ -2274,7 +2564,7 @@
     ko.aF.x = damp(ko.aF.x, fx, 14, dt); ko.aF.y = damp(ko.aF.y, fy, 18, dt);
     raw.aN_fi += finN * S.kb;
     raw.aF_fi += finF * S.kb;
-    // glance at the Earth; otherwise the helmet tips down toward the screen
+    // glance up at the sky; otherwise the helmet tips down toward the screen
     S.look = damp(S.look, lookGoal, 2.2, dt);
     S.headDip = damp(S.headDip, 1.6 * S.kb * (1 - S.look), 2.5, dt);
     // screen light: steady while typing, gently changing with the picture while watching or scrubbing
@@ -2285,22 +2575,6 @@
     }
     W.flick = damp(W.flick, W.flickGoal, 6, dt);
     S.glow = wake * W.flick;
-  }
-
-  function renderCameoTool() {
-    const el = S.cameoTool;
-    if (S.state !== 'CAMEO' || S.opacity < 0.02) {
-      if (S.cameoToolShown) { el.setAttribute('opacity', '0'); S.cameoToolShown = false; }
-      return;
-    }
-    const C = CONFIG.cameo;
-    const p = S.camP * 1.08 + 0.12; // a little ahead of him, on its own slow tumble
-    const x = lerp(C.from[0], C.to[0], p) * S.vw;
-    const y = (lerp(C.from[1], C.to[1], p) + 0.09) * S.vh;
-    const sc = (S.scale / 0.7) * S.depthScale * 1.8;
-    el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(S.time * 16).toFixed(1)}) scale(${sc.toFixed(3)})`);
-    el.setAttribute('opacity', (S.opacity * 0.95).toFixed(3));
-    S.cameoToolShown = true;
   }
 
   // Bootprints where his boots first touched the regolith (chair-layer SVG units, so they stay put)

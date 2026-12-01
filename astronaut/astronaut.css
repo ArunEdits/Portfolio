@@ -12,7 +12,7 @@
 #astro-overlay {
   position: fixed;
   inset: 0;
-  z-index: var(--astro-z, 40);  /* above page content (z-10), below header/modal (z-50) */
+  z-index: var(--astro-z, 5);   /* behind the page content (<main> is z-10), above the fixed background (z-0) */
   pointer-events: none;
   user-select: none;
   overflow: hidden;
@@ -24,7 +24,7 @@
   left: 0;
   top: 0;
   width: 100%;
-  z-index: var(--astro-z, 40);
+  z-index: var(--astro-z, 5);
   pointer-events: none;
   user-select: none;
   overflow: hidden;         /* he and the cable never widen the page */
@@ -70,14 +70,14 @@
   opacity: 0.86;
 }
 
-/* ---------- Space station edge (top-right corner of the page) ---------- */
+/* ---------- Space station: enters from the right edge of the page (JS sets its top) ---------- */
 #astro-station {
   position: absolute;
   top: 0;
   right: 0;
-  z-index: var(--astro-station-z, 30); /* above page backgrounds, below the site header (50) */
-  width: clamp(190px, 25vw, 360px);
-  aspect-ratio: 720 / 701;
+  z-index: var(--astro-station-z, 4); /* behind the page content and behind him */
+  width: clamp(120px, 13.5vw, 220px); /* small and far away */
+  aspect-ratio: 760 / 620;
   pointer-events: none;
   user-select: none;
 }
@@ -89,16 +89,27 @@
 }
 #astro-station-anchor {
   position: absolute;
-  left: 32%;              /* handrail under the module's lower edge (SVG 230, 592) */
-  top: 84.5%;
+  left: 33.38%;           /* handrail under the node's lower edge (SVG 253.7, 537.2) */
+  top: 86.65%;            /* keep in sync with STATION_ANCHOR_Y in astronaut.js */
   width: 1px;
   height: 1px;
 }
 @media (max-width: 767px) {
-  #astro-station { width: 180px; }
+  #astro-station { width: 104px; }
 }
 
 /* ---------- Moon scene (very bottom of the page) ---------- */
+/* Published sizes: a host page can read --astro-moon-scene-h to fit its last screen around the Moon */
+:root {
+  --astro-moon-h: clamp(160px, 22vh, 280px);              /* the photographic strip */
+  --astro-moon-scene-h: calc(var(--astro-moon-h) + 210px); /* strip + the sky he lands through */
+}
+@media (max-width: 767px) {
+  :root {
+    --astro-moon-h: 150px;
+    --astro-moon-scene-h: calc(var(--astro-moon-h) + 140px);
+  }
+}
 #astro-moon-scene {
   /* hardened against generic page styles (section/div rules) */
   box-sizing: border-box;
@@ -107,12 +118,12 @@
   max-width: none;
   min-height: 0;
   border: 0;
-  --moon-h: clamp(160px, 22vh, 280px);
+  --moon-h: var(--astro-moon-h);
   --moon-bleed: 28px;        /* extra photo below the fold so the small parallax never reveals a gap */
   position: relative;
-  z-index: 10;
+  z-index: 4;                /* below his overlay (5), so he never vanishes behind the Moon while coming in */
   width: 100%;
-  height: calc(var(--moon-h) + 210px);
+  height: var(--astro-moon-scene-h);
   overflow: hidden;          /* clips the bleed + wide photo: no horizontal scrollbar */
   pointer-events: none;
   user-select: none;
@@ -183,31 +194,6 @@
   object-fit: cover;
   object-position: 50% 100%;
 }
-.astro-moon-earth {
-  position: absolute;
-  left: 86%;
-  top: 22px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 34% 32%, rgba(255, 255, 255, 0.9) 0 4%, transparent 22%),
-    radial-gradient(ellipse 30% 18% at 42% 48%, rgba(120, 190, 120, 0.55), transparent 70%),
-    radial-gradient(ellipse 22% 14% at 64% 66%, rgba(200, 220, 255, 0.6), transparent 70%),
-    radial-gradient(circle at 40% 38%, #5fa8ff 0%, #1951fc 45%, #0b2cb1 72%, #03195b 100%);
-  box-shadow: 0 0 18px 4px rgba(108, 184, 255, 0.45), 0 0 46px 12px rgba(55, 129, 252, 0.22);
-}
-/* Earthrise: once he is working at the bottom, the Earth climbs a few px, very slowly */
-.astro-moon-earth { transition: transform 22s cubic-bezier(0.3, 0, 0.2, 1); }
-#astro-moon-scene.astro-earthrise .astro-moon-earth { transform: translateY(-9px); }
-.astro-moon-earth::after {
-  /* Night side terminator */
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: linear-gradient(115deg, transparent 52%, rgba(2, 3, 10, 0.78) 80%);
-}
 
 .astro-chair-layer {
   position: absolute;
@@ -242,9 +228,7 @@
 
 @media (max-width: 767px) {
   #astro-moon-scene {
-    --moon-h: 120px;
     --moon-bleed: 16px;
-    height: calc(var(--moon-h) + 140px);
   }
   #astro-moon {
     -webkit-mask-image: radial-gradient(ellipse 120% 100% at 50% 100%, #000 99.2%, transparent 100%);
@@ -254,27 +238,8 @@
     left: calc(78% - 110px);
     transform: scale(0.57);
   }
-  .astro-moon-earth {
-    left: 80%;
-    top: 14px;
-    width: 30px;
-    height: 30px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .astro-figure, .astro-moon-earth { transition: none; }
-}
-
-/* Photo credit (public-domain NASA imagery), tucked into the scene's lower-left corner */
-.astro-credit {
-  position: absolute;
-  left: 12px;
-  bottom: 6px;
-  z-index: 6;
-  margin: 0;
-  font: 10px/1.2 system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color: rgba(203, 214, 228, 0.45);
-  pointer-events: auto;
-  user-select: text;
+  .astro-figure { transition: none; }
 }
