@@ -63,8 +63,6 @@
       // and its own hold is lengthened by the zoom so it still holds as long afterwards.
       const zoomPx = Math.round(stHold() * (1 - PH.zoom));
       const fh = under.frame.offsetHeight;
-      // Taller than the screen (About on phones): open onto its top, then glide down through the
-      // rest as the visitor scrolls (the frame pans up by panPx), then hold as usual
       under.zoomPx = zoomPx;
       // Taller than the screen (About on phones): pinned on its top only while the zoom plays, then it
       // scrolls on natively (no script moves it, so it never lags the finger)
@@ -240,6 +238,13 @@
   window.FilmScenes = {
     active,
     progress,
+    // progress of the scene under the statement counted from the end of the zoom (0–1); it starts a
+    // little early (lead, a fraction of the zoom) so it begins as the last words leave the frame
+    afterZoom: (lead = 0.15) => {
+      if (!active || !under || !under.holdPx) return null;
+      const start = (under.zoomPx || 0) * (1 - lead);
+      return clamp01((heldOffset(under) - start) / Math.max(1, under.holdPx - start));
+    },
     sceneStartY,
     // statement phases for the hero script: offset (px held), rise (0–1), zoom start/progress
     statementPhase: () => {

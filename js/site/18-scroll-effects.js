@@ -175,7 +175,11 @@
     else {
       tickers.push(() => {
         // phones (About taller than the screen, not held): the lines come into focus as they scroll in
-        let p = window.FilmScenes && sid && window.innerWidth >= 768 ? window.FilmScenes.progress(sid) : null;
+        // held About: the list starts coming into focus just as "I DESIGN IMPACT." leaves the frame
+        const film = window.FilmScenes;
+        let p = film && sid && window.innerWidth >= 768
+          ? (film.afterZoom ? film.afterZoom(0.15) : film.progress(sid))
+          : null;
         if (p == null) {
           // no film scroll: run on the list's own position (bottom of screen → upper third)
           const r = reel.getBoundingClientRect();
