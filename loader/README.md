@@ -1,0 +1,29 @@
+# Intro loader
+
+This is the intro that plays before the landing page.
+
+1. **Standby.** A slowly turning galaxy. Its "stars" are small, clip-shaped video colour blocks: Premiere Pro's original label colours (Violet, Iris, Caribbean, Lavender, Cerulean, Forest, Rose, Mango) plus Claude's Clay `#D97757`. The text reads **PRESS START** (**TAP TO START** on phones).
+2. **Start.** Any key, a click, a tap or the scroll wheel starts it. If nobody does anything, it starts by itself 6 s after the page has loaded. The galaxy core pulls into a thin vertical slit of light.
+3. **Jump.** The camera flies forward. The blocks stream past on the left and right and stretch into two walls of light (2001-style slit-scan, drawn in these colours). If the page is still loading, the jump keeps going until it's ready.
+4. **Cut.** One white frame, then a hard cut to the hero, and the Earth-rise and title settle in.
+
+Timing: 0.6 s charge, 1.4 s jump, then the cut.
+
+## Behaviour
+- It plays **once per browser session**. Add `?intro` to the URL to see it again, or `?intro=go` to start the jump as soon as the page is ready (for testing).
+- The phases are driven by timers, not animation frames, so the hand-over to the site always happens, even in a background tab.
+- **Skip** (top-right) or **Esc** goes straight to the site.
+- **Sound** (bottom-right) is off by default. When on, it plays a whoosh and hum made with the Web Audio API, so there are no audio files. The choice is remembered.
+- **Reduced motion:** there is no jump. It shows a still frame and fades out as soon as the page has loaded.
+- **No JS:** the loader never appears, because the script creates all of its own markup.
+- If anything goes wrong, it removes itself so the page is never left covered.
+
+## Adding it to a page
+
+```html
+<link rel="stylesheet" href="loader/loader.css">   <!-- in <head> -->
+<body>
+  <script src="loader/loader.js"></script>          <!-- first thing in <body>, not deferred -->
+```
+
+Every id and class starts with `ldr-`. The only global it creates is `window.Loader`, with `start()` and `skip()`. Its tuning values (`PALETTE`, `T`) are at the top of `loader.js`.

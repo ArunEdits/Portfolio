@@ -1,0 +1,138 @@
+/* Loader: a galaxy of video colour blocks → PRESS START → slit-scan zoom → hard cut to the hero.
+   Self-contained: every class/id starts with ldr-. See loader/README.md. */
+
+html.ldr-on,
+html.ldr-on body { overflow: hidden; }
+
+#ldr {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #02030a;
+  color: #e9eef7;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+#ldr canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* HUD */
+.ldr-hud {
+  position: absolute;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(233, 238, 247, 0.55);
+  transition: opacity 260ms ease;
+}
+.ldr-tl { top: 24px; left: 24px; }
+.ldr-bl { bottom: 24px; left: 24px; }
+.ldr-tr { top: 16px; right: 16px; }
+.ldr-br { bottom: 16px; right: 16px; }
+@media (min-width: 640px) {
+  .ldr-tl { top: 32px; left: 40px; }
+  .ldr-bl { bottom: 32px; left: 40px; }
+  .ldr-tr { top: 24px; right: 32px; }
+  .ldr-br { bottom: 24px; right: 32px; }
+}
+.ldr-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: #d97757;
+  vertical-align: 1px;
+}
+
+/* Small text buttons (skip, sound): 44px touch targets */
+.ldr-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+.ldr-btn:hover { color: rgba(255, 255, 255, 0.9); }
+.ldr-btn:focus-visible,
+.ldr-start:focus-visible {
+  outline: 2px solid #d97757;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* PRESS START */
+.ldr-start {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 12px 22px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em; /* keeps the tracked text optically centred */
+  text-transform: uppercase;
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+  animation: ldrPulse 2.4s ease-in-out infinite;
+  transition: opacity 220ms ease;
+}
+.ldr-start::before,
+.ldr-start::after {
+  content: "";
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  margin: 0 16px;
+  vertical-align: middle;
+  background: rgba(255, 255, 255, 0.45);
+}
+@keyframes ldrPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* After the key press the HUD gets out of the way */
+#ldr.ldr-go .ldr-hud,
+#ldr.ldr-go .ldr-start { opacity: 0; pointer-events: none; animation: none; }
+
+/* Reduced motion: no jump, the intro just fades */
+#ldr.ldr-fade { transition: opacity 400ms ease; opacity: 0; }
+
+/* Arrival: the hero settles in right after the hard cut */
+html.ldr-arrive #heroGlobeCanvas {
+  animation: ldrArriveGlobe 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+html.ldr-arrive #heroContent .hero-hello,
+html.ldr-arrive #heroContent .hero-role {
+  animation: ldrArriveText 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+html.ldr-arrive #heroContent .hero-role { animation-delay: 140ms; }
+@keyframes ldrArriveGlobe {
+  from { transform: scale(1.12); filter: brightness(1.8); }
+  to   { transform: none; filter: none; }
+}
+@keyframes ldrArriveText {
+  from { opacity: 0; transform: scale(1.08); filter: blur(10px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ldr-start { animation: none; }
+  html.ldr-arrive #heroGlobeCanvas,
+  html.ldr-arrive #heroContent .hero-hello,
+  html.ldr-arrive #heroContent .hero-role { animation: none; }
+}
