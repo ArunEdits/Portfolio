@@ -1,11 +1,13 @@
-/* Loader: a starfield of video colour bars → PRESS START → 2001-style sideways light walls →
- * the time jump slows to a stop and fades into the hero.
+/* Loader: a starfield of video colour bars → PRESS START → pulled in to light speed → release,
+ * and the landing page opens from the centre of the tunnel.
  *
  * Standby: the "stars" are tiny bars in Premiere Pro's original label colours plus Claude's Clay,
- * slowly turning. They read as stars.
- * Start (any key, click, tap or wheel; or by itself 6 s after the page is ready): the camera flies
- * forward, the stars streak away, and horizontal streaks of colour stream sideways out to the
- * left and right (slit-scan walls, as in 2001's Star Gate); then it slows to a stop and fades.
+ * slowly turning.
+ * Start (any key, click, tap or wheel; or by itself 6 s after the page is ready): pulled in, the
+ * view draws toward the vanishing point while speed builds, and every star glides out into a
+ * left or right stream of horizontal light (2001 Star Gate slit-scan walls). Release (after
+ * Codrops' Hyperspeed: speed and field of view ease back): the view springs back, the walls
+ * burst past and dim, and the landing page opens from the vanishing point.
  *
  * Plays once per browser session (add ?intro to the URL to see it again).
  * Reduced motion: no jump; the intro fades out as soon as the page is ready.
@@ -40,9 +42,9 @@
 
   const T = {
     autoStart: 6000, // ms after ready with no input
-    charge: 600,     // core brightens, camera starts moving
-    jump: 1400,      // light speed
-    brake: 1000,     // the jump slows to a stop while the intro fades into the hero
+    charge: 900,     // pulled in: the view draws toward the centre, stars glide into the side streams
+    jump: 1100,      // light speed
+    release: 1100,   // the view springs back, speed falls away, the landing page opens from the centre
     readyCap: 5000,  // treat the page as ready this long after DOMContentLoaded, whatever is still loading
   };
 
@@ -125,16 +127,18 @@
     }, T.charge + T.jump);
   }
 
-  // the jump slows to a stop while the intro fades into the hero (which settles in underneath)
+  // release: the view springs back, the walls burst past, and the landing page opens from the
+  // centre of the tunnel (an iris on the vanishing point) while the hero settles in underneath
   function cutNow() {
     if (finished || braking) return;
     braking = true;
-    phase = 'brake';
+    phase = 'release';
     phaseAt = performance.now();
-    el.classList.add('ldr-out');
+    el.style.setProperty('--ldr-r', '0px');
+    el.classList.add('ldr-iris');
     root.classList.add('ldr-arrive');
-    setTimeout(() => root.classList.remove('ldr-arrive'), T.brake + 1700);
-    setTimeout(() => finish(true), T.brake); // 'true': the arrival is already running
+    setTimeout(() => root.classList.remove('ldr-arrive'), T.release + 1700);
+    setTimeout(() => finish(true), T.release); // 'true': the arrival is already running
   }
 
   function block(e) {
@@ -210,25 +214,21 @@
   }
 
   // ---------- particles ----------
-  // Two kinds: 'field' = the starfield at standby (tiny bars that read as stars, perspective in
-  // every direction); 'wall' = the light walls of the jump (2001 slit-scan style: horizontal
-  // streaks that stream sideways, out to the left and right, from a horizon line at the centre).
+  // Every particle has two places: a star in the sky (perspective in every direction) and a spot on
+  // a light wall (2001 slit-scan style: perspective sideways only, streaming out to the left or
+  // right from a band at the horizon). A single blend value w (0 = sky, 1 = walls) moves them all
+  // between the two, so the stars glide into the side streams instead of popping.
   function count() {
     return Math.max(200, Math.min(700, Math.round((W * H) / 2000)));
   }
 
-  function spawn(p, far, mode) {
-    p.wall = mode === 'wall';
-    if (p.wall) {
-      p.side = Math.random() < 0.5 ? -1 : 1;
-      p.x = 0.03 + Math.random() * 0.3;          // distance of the wall from the centre line
-      p.y = (Math.random() * 2 - 1) * 0.92;      // height on the wall (fraction of half the screen)
-      p.z = far ? 1 : 0.1 + Math.random() * 0.9;
-    } else {
-      p.x = (Math.random() * 2 - 1) * 1.5;
-      p.y = (Math.random() * 2 - 1) * 1.0;
-      p.z = far ? 1 : 0.3 + Math.random() * 0.7; // never right at the lens: they stay star-sized
-    }
+  function spawn(p, far) {
+    p.x = (Math.random() * 2 - 1) * 1.5;
+    p.y = (Math.random() * 2 - 1) * 1.0;
+    p.side = p.x < 0 ? -1 : 1;                   // a star on the left joins the left wall
+    p.a = 0.03 + Math.random() * 0.3;            // the wall's distance from the centre line
+    p.v = Math.max(-0.92, Math.min(0.92, p.y * 0.9 + (Math.random() - 0.5) * 0.2)); // height on the wall
+    p.z = far ? 1 : 0.3 + Math.random() * 0.7;   // never right at the lens: they stay star-sized
     p.color = PALETTE[(Math.random() * PALETTE.length) | 0];
     p.dot = Math.random() < 0.3;                 // ~30% plain white stars for depth
     p.size = 0.6 + Math.random() * 1.1;
@@ -247,23 +247,21 @@
     CY = H / 2;
     FOCAL = Math.max(W, H) * 0.5;
     const n = count();
-    while (parts.length < n) parts.push(spawn({}, false, 'field'));
+    while (parts.length < n) parts.push(spawn({}, false));
     parts.length = n;
   }
 
   // ---------- drawing ----------
-  function projectField(p, z, rot) {
+  // F: focal length × the field-of-view factor (smaller = wider view = everything drawn in)
+  function place(p, z, w, rot, F) {
     const c = Math.cos(rot), s = Math.sin(rot);
-    const rx = p.x * c - p.y * s;
-    const ry = p.x * s + p.y * c;
-    return [CX + (rx / z) * FOCAL, CY + (ry / z) * FOCAL];
-  }
-
-  // walls: perspective sideways only; height opens up gently from a narrow band at the horizon
-  function projectWall(p, z) {
-    const off = (p.x / z) * FOCAL * 0.5;
+    const fx = CX + ((p.x * c - p.y * s) / z) * F;
+    const fy = CY + ((p.x * s + p.y * c) / z) * F;
+    const off = (p.a / z) * F * 0.85;
     const open = 0.18 + 0.82 * Math.min(1, off / (W * 0.5));
-    return [CX + p.side * off, CY + p.y * (H * 0.5) * open];
+    const wx = CX + p.side * off;
+    const wy = CY + p.v * (H * 0.5) * open;
+    return [fx + (wx - fx) * w, fy + (wy - fy) * w];
   }
 
   function bar(x, y, w, h, color, alpha) {
@@ -272,20 +270,20 @@
     ctx.fillRect(x - w / 2, y - h / 2, w, h);
   }
 
-  // a star at standby: a tiny bar that twinkles
+  // a star: a tiny bar that twinkles, with a faint halo
   function star(p, sx, sy, z, a) {
     const s = (p.size / z) * 1.25;
     if (p.dot) bar(sx, sy, Math.max(1.2, s * 0.55), Math.max(1.2, s * 0.55), '#eef3ff', Math.min(1, a * 1.1));
     else {
       const w = Math.max(1.6, s * 1.6), h = Math.max(1.2, s * 0.55);
-      bar(sx, sy, w * 2.2, h * 2.2, p.color, a * 0.12); // faint halo, so it glows like a star
+      bar(sx, sy, w * 2.2, h * 2.2, p.color, a * 0.12);
       bar(sx, sy, w, h, p.color, Math.min(1, a * 1.15));
     }
   }
 
   function walls(amount, t) {
-    // soft colour along the left and right edges that grows at light speed
-    if (amount <= 0) return;
+    // soft colour along the left and right edges while the walls are up
+    if (amount <= 0.01) return;
     const w = W * 0.4;
     const ci = Math.floor(t / 160) % PALETTE.length;
     for (const side of [-1, 1]) {
@@ -306,17 +304,26 @@
     ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
     for (const p of parts) {
-      const [sx, sy] = projectField(p, p.z, 0);
+      const [sx, sy] = place(p, p.z, 0, 0, FOCAL);
       star(p, sx, sy, p.z, 0.85);
     }
     ctx.globalCompositeOperation = 'source-over';
   }
 
+  // ---------- easing ----------
+  const smooth = (k) => k * k * (3 - 2 * k);
+  const easeInCubic = (k) => k * k * k;
+  const easeOutBack = (k) => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+  // frame-rate independent approach, as in Hyperspeed's lerp(current, target, coefficient)
+  const approach = (cur, target, rate, dt) => cur + (target - cur) * (1 - Math.exp(-rate * dt));
+
   // ---------- loop ----------
   let last = performance.now();
   let rot = 0;
   let speed = 0.018;
-  let walled = false;
+  let fov = 1;      // field-of-view factor
+  let w = 0;        // sky → walls blend
+  let releaseFrom = { fov: 0.6, w: 1 };
 
   function frame() {
     const now = performance.now();
@@ -325,38 +332,44 @@
     last = now;
     const pt = now - phaseAt;
 
-    // phases switch on timers (see start()); here they only shape the picture
-    let wallAmt = 0, mode = 'field', targetSpeed = 0.018, trail = 1;
+    let targetSpeed = 0.018, rate = 3, wallAmt = 0, trail = 1;
     if (phase === 'charge') {
+      // pulled in: the view draws toward the centre while speed builds and the stars glide out
       const k = Math.min(1, pt / T.charge);
-      targetSpeed = 0.018 + k * 0.35;
-      mode = k > 0.3 ? 'wall' : 'field';
+      w = smooth(k);
+      fov = 1 - 0.32 * Math.sin(Math.PI * 0.5 * smooth(k)); // draws in toward the vanishing point
+      targetSpeed = 0.05 + k * k * 1.6;
+      rate = 4;
+      wallAmt = w;
+      trail = 1 - 0.3 * w;
     } else if (phase === 'jump') {
-      // past the end (page still loading) it keeps cruising at light speed
+      // light speed (past the end, while the page still loads, it keeps cruising here)
       const k = Math.min(1, pt / T.jump);
-      wallAmt = Math.min(1, k * 1.6);
-      trail = 0.6;
-      targetSpeed = 0.4 + Math.pow(k, 2) * 5.5;
-      mode = 'wall';
-    } else if (phase === 'brake') {
-      // the time jump stops: speed falls away, the streaks shrink back to short bars, walls dim
-      const k = Math.min(1, pt / T.brake);
-      const e = 1 - Math.pow(1 - k, 3);
-      wallAmt = 1 - e;
-      trail = 0.6 + 0.4 * e;
-      targetSpeed = 0.01;
-      mode = 'wall';
+      w = 1;
+      const open = 1 - Math.pow(1 - Math.min(1, k * 2.5), 3);              // snaps open in ~0.4 s
+      fov = 0.68 + (0.92 - 0.68) * open + 0.025 * Math.sin(now / 70);      // with a slight shudder
+      targetSpeed = 2.2 + k * 3.8;
+      rate = 5;
+      wallAmt = 1;
+      trail = 0.62;
+      releaseFrom = { fov, w };
+    } else if (phase === 'release') {
+      // release: the view springs back (with a little overshoot), speed falls away
+      const k = Math.min(1, pt / T.release);
+      fov = releaseFrom.fov + (1 - releaseFrom.fov) * easeOutBack(Math.min(1, k * 1.25));
+      targetSpeed = 0.02;
+      rate = 3.2;
+      wallAmt = 1 - smooth(k);
+      trail = 0.62 + 0.38 * k;
+      // the landing page opens from the vanishing point: slow at first, then fast
+      const maxR = Math.hypot(W, H) * 0.5 + 80;
+      el.style.setProperty('--ldr-r', (easeInCubic(k) * maxR).toFixed(1) + 'px');
+    } else {
+      rot += dt * 0.03; // standby: the sky turns slowly
     }
 
-    if (mode === 'wall' && !walled) {
-      // the walls form at once: most stars become wall streaks spread through the depth,
-      // the rest streak away radially as the camera starts to move
-      walled = true;
-      for (const p of parts) if (Math.random() < 0.75) spawn(p, false, 'wall');
-    }
-
-    speed += (targetSpeed - speed) * Math.min(1, dt * (phase === 'brake' ? 4 : 6));
-    rot += dt * (phase === 'standby' ? 0.03 : 0.008);
+    speed = approach(speed, targetSpeed, rate, dt);
+    const F = FOCAL * fov;
 
     // clear: a little persistence at speed gives longer light trails
     ctx.globalCompositeOperation = 'source-over';
@@ -365,53 +378,32 @@
     ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
 
-    const moving = speed > 0.06;
-    const dz = Math.min(speed * 0.06, 0.5);  // streak length, in depth
+    const dz = Math.min(speed * 0.06, 0.5); // streak length, in depth
     for (const p of parts) {
       p.z -= speed * dt;
-      if (p.z <= 0.02) { spawn(p, true, mode); continue; }
+      if (p.z <= 0.02) { spawn(p, true); continue; }
+      const [sx, sy] = place(p, p.z, w, rot, F);
+      if (sx < -80 || sx > W + 80 || sy < -80 || sy > H + 80) { spawn(p, true); continue; }
       const near = 1 - p.z;
-      const fadeIn = Math.min(1, near * 5);   // new far ones fade in, no popping
+      const fadeIn = Math.min(1, near * 5); // new far ones fade in, no popping
+      const [tx, ty] = place(p, Math.min(1, p.z + dz), w, rot, F);
+      const len = Math.hypot(sx - tx, sy - ty);
 
-      if (p.wall) {
-        const [sx, sy] = projectWall(p, p.z);
-        if (sx < -60 || sx > W + 60) { spawn(p, true, mode); continue; }
-        const [tx, ty] = projectWall(p, Math.min(1, p.z + dz));
-        const len = Math.abs(sx - tx);
-        const th = Math.min(4, 0.8 + near * 3.2);
-        ctx.globalAlpha = Math.min(0.9, 0.2 + near * 0.75) * fadeIn;
-        ctx.fillStyle = p.dot ? '#eef3ff' : p.color;
-        if (len < 2) {
-          ctx.fillRect(sx - 1, sy - th / 2, 2, th);
-        } else {
-          // a horizontal streak streaming sideways (tail toward the centre, head toward the edge)
-          ctx.beginPath();
-          ctx.moveTo(tx, ty - th * 0.2);
-          ctx.lineTo(sx, sy - th / 2);
-          ctx.lineTo(sx, sy + th / 2);
-          ctx.lineTo(tx, ty + th * 0.2);
-          ctx.closePath();
-          ctx.fill();
-        }
+      if (len < 2.5) {
+        const tw = phase === 'standby' ? 0.55 + 0.45 * Math.sin(now / 480 + p.tw) : 1;
+        star(p, sx, sy, p.z, (0.55 + 0.45 * tw) * fadeIn);
         continue;
       }
-
-      const [sx, sy] = projectField(p, p.z, rot);
-      if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) { spawn(p, true, mode); continue; }
-      if (moving && phase !== 'standby') {
-        // the stars leaving: short radial streaks as the camera starts to move
-        const [tx, ty] = projectField(p, Math.min(1, p.z + dz), rot);
-        ctx.globalAlpha = Math.min(0.85, 0.3 + near * 0.6) * fadeIn;
-        ctx.strokeStyle = p.dot ? '#e8efff' : p.color;
-        ctx.lineWidth = Math.min(3, Math.max(1, (p.size / p.z) * 0.4));
-        ctx.beginPath();
-        ctx.moveTo(tx, ty);
-        ctx.lineTo(sx, sy);
-        ctx.stroke();
-      } else {
-        const tw = 0.55 + 0.45 * Math.sin(now / 480 + p.tw);
-        star(p, sx, sy, p.z, (0.55 + 0.45 * tw) * fadeIn);
-      }
+      // a streak, thickening as it nears; horizontal on the walls
+      const th = Math.min(4, 0.8 + near * 3.2) * (p.dot ? 0.7 : 1);
+      ctx.globalAlpha = Math.min(0.9, 0.25 + near * 0.7) * fadeIn;
+      ctx.strokeStyle = p.dot ? '#eef3ff' : p.color;
+      ctx.lineWidth = th;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(sx, sy);
+      ctx.stroke();
     }
 
     ctx.globalCompositeOperation = 'source-over';
@@ -426,7 +418,7 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       const ac = new AC();
-      const total = (T.charge + T.jump) / 1000 + 0.4;
+      const total = (T.charge + T.jump + T.release * 0.6) / 1000;
       const t0 = ac.currentTime;
 
       const len = Math.ceil(ac.sampleRate * total);

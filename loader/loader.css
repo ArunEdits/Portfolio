@@ -109,11 +109,11 @@ html.ldr-on body { overflow: hidden; }
 #ldr.ldr-go .ldr-hud,
 #ldr.ldr-go .ldr-start { opacity: 0; pointer-events: none; animation: none; }
 
-/* End of the jump: it slows to a stop while the intro fades into the hero */
-#ldr.ldr-out {
-  opacity: 0;
+/* Release: the landing page opens from the vanishing point (radius set by loader.js each frame) */
+#ldr.ldr-iris {
   pointer-events: none;
-  transition: opacity 1000ms cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--ldr-r, 0px), #000 calc(var(--ldr-r, 0px) + 70px));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--ldr-r, 0px), #000 calc(var(--ldr-r, 0px) + 70px));
 }
 
 /* Reduced motion: no jump, the intro just fades */

@@ -3,11 +3,11 @@
 This is the intro that plays before the landing page.
 
 1. **Standby.** A slowly turning starfield. Its "stars" are tiny video colour bars: Premiere Pro's original label colours (Violet, Iris, Caribbean, Lavender, Cerulean, Forest, Rose, Mango) plus Claude's Clay `#D97757`. The text reads **PRESS START** (**TAP TO START** on phones).
-2. **Start.** Any key, a click, a tap or the scroll wheel starts it. If nobody does anything, it starts by itself 6 s after the page has loaded.
-3. **Jump.** The camera flies forward and the stars streak away. Horizontal streaks of colour then stream sideways out to the left and right, forming two walls of light (2001 Star Gate-style slit-scan, drawn in these colours). There's no centre glow and no centre line. If the page is still loading, the jump keeps going until it's ready.
-4. **Stop and fade.** The jump slows to a stop (the streaks shrink back into short bars and the walls dim) while the intro fades into the hero, and the Earth-rise and title settle in underneath.
+2. **Pulled in.** Any key, a click, a tap or the scroll wheel starts it. If nobody does anything, it starts by itself 6 s after the page has loaded. The view draws toward the vanishing point while speed builds, and every star glides out into a left or right stream (no popping).
+3. **Light speed.** Horizontal streaks of colour stream sideways out to the left and right, forming two walls of light (2001 Star Gate-style slit-scan). There's no centre glow and no centre line. If the page is still loading, it keeps going until it's ready.
+4. **Release.** This is adapted from Codrops' Hyperspeed, where speed and field of view ease back when you let go. The view springs back with a small overshoot, the walls burst past and dim as the speed falls away, and the landing page **opens from the centre of the tunnel** (an iris on the vanishing point) while the Earth-rise and title settle in.
 
-Timing: 0.6 s charge, 1.4 s jump, then a 1 s stop-and-fade.
+Timing: 0.9 s pulled in, 1.1 s light speed, 1.1 s release.
 
 ## Behaviour
 - It plays **once per browser session**. Add `?intro` to the URL to see it again, or `?intro=go` to start the jump as soon as the page is ready (for testing).
