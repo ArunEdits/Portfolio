@@ -45,7 +45,8 @@
     charge: 900,     // pulled in: the view draws toward the centre, stars glide into the side streams
     jump: 1100,      // light speed
     release: 1100,   // the view springs back, speed falls away, the landing page opens from the centre
-    readyCap: 5000,  // treat the page as ready this long after DOMContentLoaded, whatever is still loading
+    readyCap: 1500,  // after DOMContentLoaded, wait at most this long for the fonts
+    maxWait: 1200,   // after the jump, wait at most this long for the page, then release anyway
   };
 
   root.classList.add('ldr-on');
@@ -104,9 +105,15 @@
     // nobody pressed anything: start by itself (?intro=go starts at once, for testing)
     setTimeout(start, /[?&]intro=go\b/.test(location.search) ? 0 : T.autoStart);
   }
-  if (document.readyState === 'complete') markReady();
-  else window.addEventListener('load', markReady, { once: true });
-  document.addEventListener('DOMContentLoaded', () => setTimeout(markReady, T.readyCap), { once: true });
+  // ready = the page's structure plus its fonts; images and other files can keep loading behind the
+  // intro (waiting for the full 'load' kept the jump cruising for seconds, which looked like a loop)
+  function whenDomReady() {
+    const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    Promise.race([fonts, new Promise((r) => setTimeout(r, T.readyCap))]).then(markReady, markReady);
+  }
+  if (document.readyState !== 'loading') whenDomReady();
+  else document.addEventListener('DOMContentLoaded', whenDomReady, { once: true });
+  window.addEventListener('load', markReady, { once: true });
 
   // ---------- input ----------
   function start() {
@@ -123,7 +130,8 @@
     }, T.charge);
     setTimeout(() => {
       jumpDone = true;
-      if (ready) cutNow(); // otherwise markReady() cuts as soon as the page is ready
+      if (ready) cutNow(); // otherwise markReady() releases as soon as the page is ready…
+      else setTimeout(cutNow, T.maxWait); // …but never cruise for long: release anyway
     }, T.charge + T.jump);
   }
 

@@ -4,7 +4,7 @@ This is the intro that plays before the landing page.
 
 1. **Standby.** A slowly turning starfield. Its "stars" are tiny video colour bars: Premiere Pro's original label colours (Violet, Iris, Caribbean, Lavender, Cerulean, Forest, Rose, Mango) plus Claude's Clay `#D97757`. The text reads **PRESS START** (**TAP TO START** on phones).
 2. **Pulled in.** Any key, a click, a tap or the scroll wheel starts it. If nobody does anything, it starts by itself 6 s after the page has loaded. The view draws toward the vanishing point while speed builds, and every star glides out into a left or right stream (no popping).
-3. **Light speed.** Horizontal streaks of colour stream sideways out to the left and right, forming two walls of light (2001 Star Gate-style slit-scan). There's no centre glow and no centre line. If the page is still loading, it keeps going until it's ready.
+3. **Light speed.** Horizontal streaks of colour stream sideways out to the left and right, forming two walls of light (2001 Star Gate-style slit-scan). There's no centre glow and no centre line. It only waits for the page's structure and fonts, not every image. If those still aren't ready, it keeps going for at most 1.2 s more, then releases anyway, so it never loops.
 4. **Release.** This is adapted from Codrops' Hyperspeed, where speed and field of view ease back when you let go. The view springs back with a small overshoot, the walls burst past and dim as the speed falls away, and the landing page **opens from the centre of the tunnel** (an iris on the vanishing point) while the Earth-rise and title settle in.
 
 Timing: 0.9 s pulled in, 1.1 s light speed, 1.1 s release.
