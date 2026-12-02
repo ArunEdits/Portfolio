@@ -25,7 +25,7 @@
         <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" rx=".6" fill="currentColor"/><rect x="7.4" y="1.5" width="2.6" height="9" rx=".6" fill="currentColor"/></svg>
       </button>
     </div>
-    <div class="rw-actions"><button type="button" class="rw-all">View all <span>${galleryItems.length}</span></button></div>`;
+    <div class="rw-actions"><button type="button" class="rw-all">View all</button></div>`;
   head.after(rw);
   const tilt = rw.querySelector('.rw-tilt');
   const pauseBtn = rw.querySelector('.rw-pause');
