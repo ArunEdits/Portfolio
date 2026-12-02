@@ -132,6 +132,9 @@
     phase = 'charge';
     phaseAt = performance.now();
     el.classList.add('ldr-go');
+    // the sky only reaches down to depth 0.3; fill the space in front with fading-in lights so
+    // they arrive evenly instead of in one wave followed by a gap
+    for (const p of parts) if (Math.random() < 0.3) { p.z = 0.05 + Math.random() * 0.25; p.age = 0; }
     if (soundOn) playWhoosh();
     // phases run on timers (not animation frames), so the hand-over always happens
     setTimeout(() => {
@@ -248,7 +251,7 @@
     p.a = 0.03 + Math.random() * 0.3;            // the wall's distance from the centre line
     p.v = Math.max(-0.92, Math.min(0.92, p.y * 0.9 + (Math.random() - 0.5) * 0.2)); // height on the wall
     // far respawns get a random depth, so streaks never travel in batches (that read as a pulse/loop)
-    p.z = far ? 0.6 + Math.random() * 0.4 : 0.3 + Math.random() * 0.7;
+    p.z = far ? 0.5 + Math.random() * 0.5 : 0.3 + Math.random() * 0.7;
     p.age = far ? 0 : 1;                         // seconds since spawn, for a gentle fade-in
     p.color = PALETTE[(Math.random() * PALETTE.length) | 0];
     const lane = p.side < 0 ? WARM : COOL;
@@ -297,7 +300,7 @@
 
   // a star: a tiny bar that twinkles, with a faint halo
   function star(p, sx, sy, z, a) {
-    const s = (p.size / z) * 1.25;
+    const s = Math.min(5, (p.size / z) * 1.25);
     if (p.dot) bar(sx, sy, Math.max(1.2, s * 0.55), Math.max(1.2, s * 0.55), '#eef3ff', Math.min(1, a * 1.1));
     else {
       const w = Math.max(1.6, s * 1.6), h = Math.max(1.2, s * 0.55);
@@ -357,30 +360,23 @@
     const pt = now - phaseAt;
 
     let targetSpeed = 0.018, rate = 3, wallAmt = 0, trail = 1;
-    if (phase === 'charge') {
-      // pulled in: the view draws toward the centre while speed builds and the stars glide out
-      const k = Math.min(1, pt / T.charge);
-      w = smooth(k);
-      fov = 1 - 0.32 * Math.sin(Math.PI * 0.5 * smooth(k)); // draws in toward the vanishing point
-      targetSpeed = 0.05 + k * k * 1.6;
+    // One continuous move from start to release (no zoom in-then-out, no snap): the view draws
+    // in gently and holds; speed builds on a single curve across the pull and the jump.
+    if (phase === 'charge' || phase === 'jump') {
+      const t = phase === 'charge' ? pt : T.charge + pt;          // time since start
+      const k = Math.min(1, t / (T.charge + T.jump));             // 0 → 1 over pull + jump
+      const kc = Math.min(1, t / T.charge);                       // 0 → 1 over the pull
+      w = smooth(kc);
+      fov = 1 - 0.16 * smooth(Math.min(1, t / (T.charge + T.jump * 0.5)));
+      targetSpeed = 0.05 + 5.2 * Math.pow(k, 1.6);
       rate = 4;
       wallAmt = w;
-      trail = 1 - 0.3 * w;
-    } else if (phase === 'jump') {
-      // light speed (past the end, while the page still loads, it keeps cruising here)
-      const k = Math.min(1, pt / T.jump);
-      w = 1;
-      const open = 1 - Math.pow(1 - Math.min(1, k * 2.5), 3);              // snaps open in ~0.4 s
-      fov = 0.68 + (0.92 - 0.68) * open;
-      targetSpeed = 2.2 + k * 3.8;
-      rate = 5;
-      wallAmt = 1;
-      trail = 0.62;
+      trail = 1 - 0.38 * w;
       releaseFrom = { fov, w };
     } else if (phase === 'release') {
-      // release: the view springs back (with a little overshoot), speed falls away
+      // release: the view eases back out, speed falls away, the walls dim
       const k = Math.min(1, pt / T.release);
-      fov = releaseFrom.fov + (1 - releaseFrom.fov) * easeOutBack(Math.min(1, k * 1.25));
+      fov = releaseFrom.fov + (1 - releaseFrom.fov) * smooth(k);
       targetSpeed = 0.02;
       rate = 3.2;
       wallAmt = 1 - smooth(k);
