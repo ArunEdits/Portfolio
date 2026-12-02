@@ -1,10 +1,11 @@
-/* Loader: a galaxy of video colour blocks → PRESS START → slit-scan zoom → slows to a stop and fades into the hero.
+/* Loader: a starfield of video colour bars → PRESS START → 2001-style sideways light walls →
+ * the time jump slows to a stop and fades into the hero.
  *
- * Standby: the "stars" are small clip-shaped colour blocks (Premiere Pro's original label colours
- * plus Claude's Clay), slowly turning around a soft galaxy core.
- * Start (any key, click, tap or wheel; or by itself 6 s after the page is ready): the core pulls
- * core brightens, the camera flies forward, the blocks stream past on the left and right
- * and stretch into two walls of light; then the jump slows to a stop and fades into the hero.
+ * Standby: the "stars" are tiny bars in Premiere Pro's original label colours plus Claude's Clay,
+ * slowly turning. They read as stars.
+ * Start (any key, click, tap or wheel; or by itself 6 s after the page is ready): the camera flies
+ * forward, the stars streak away, and horizontal streaks of colour stream sideways out to the
+ * left and right (slit-scan walls, as in 2001's Star Gate); then it slows to a stop and fades.
  *
  * Plays once per browser session (add ?intro to the URL to see it again).
  * Reduced motion: no jump; the intro fades out as soon as the page is ready.
@@ -209,29 +210,29 @@
   }
 
   // ---------- particles ----------
+  // Two kinds: 'field' = the starfield at standby (tiny bars that read as stars, perspective in
+  // every direction); 'wall' = the light walls of the jump (2001 slit-scan style: horizontal
+  // streaks that stream sideways, out to the left and right, from a horizon line at the centre).
   function count() {
-    return Math.max(180, Math.min(520, Math.round((W * H) / 2600)));
+    return Math.max(200, Math.min(700, Math.round((W * H) / 2000)));
   }
 
-  function gauss() {
-    return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; // roughly −1..1, centre-weighted
-  }
-
-  // standby: a centre-weighted field; jump: two walls, left and right
   function spawn(p, far, mode) {
-    if (mode === 'wall') {
-      const side = Math.random() < 0.5 ? -1 : 1;
-      p.x = side * (0.22 + Math.random() * 0.9);
-      p.y = (Math.random() * 2 - 1) * 0.55;
+    p.wall = mode === 'wall';
+    if (p.wall) {
+      p.side = Math.random() < 0.5 ? -1 : 1;
+      p.x = 0.03 + Math.random() * 0.3;          // distance of the wall from the centre line
+      p.y = (Math.random() * 2 - 1) * 0.92;      // height on the wall (fraction of half the screen)
+      p.z = far ? 1 : 0.1 + Math.random() * 0.9;
     } else {
-      p.x = gauss() * 1.1;
-      p.y = gauss() * 0.75;
+      p.x = (Math.random() * 2 - 1) * 1.5;
+      p.y = (Math.random() * 2 - 1) * 1.0;
+      p.z = far ? 1 : 0.3 + Math.random() * 0.7; // never right at the lens: they stay star-sized
     }
-    p.z = far ? 1 : 0.08 + Math.random() * 0.92;
     p.color = PALETTE[(Math.random() * PALETTE.length) | 0];
-    p.dot = Math.random() < 0.3;          // ~30% plain white star dots for depth
-    p.size = 0.6 + Math.random() * 1.1;   // world size
-    p.tw = Math.random() * Math.PI * 2;   // twinkle phase
+    p.dot = Math.random() < 0.3;                 // ~30% plain white stars for depth
+    p.size = 0.6 + Math.random() * 1.1;
+    p.tw = Math.random() * Math.PI * 2;          // twinkle phase
     return p;
   }
 
@@ -251,77 +252,51 @@
   }
 
   // ---------- drawing ----------
-  function project(x, y, z, rot) {
+  function projectField(p, z, rot) {
     const c = Math.cos(rot), s = Math.sin(rot);
-    const rx = x * c - y * s;
-    const ry = x * s + y * c;
+    const rx = p.x * c - p.y * s;
+    const ry = p.x * s + p.y * c;
     return [CX + (rx / z) * FOCAL, CY + (ry / z) * FOCAL];
   }
 
-  function clipBlock(x, y, w, h, color, alpha) {
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = color;
-    if (w < 3) { ctx.fillRect(x - w / 2, y - h / 2, w, h); return; }
-    const r = Math.min(h * 0.22, 4);
-    if (ctx.roundRect) {
-      ctx.beginPath();
-      ctx.roundRect(x - w / 2, y - h / 2, w, h, r);
-      ctx.fill();
-    } else {
-      ctx.fillRect(x - w / 2, y - h / 2, w, h);
-    }
-    if (h > 7) {
-      // the clip's name strip: a lighter band along the top, like a timeline clip
-      ctx.globalAlpha = alpha * 0.55;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(x - w / 2 + r * 0.5, y - h / 2 + 1, w - r, Math.max(1, h * 0.2));
-    }
+  // walls: perspective sideways only; height opens up gently from a narrow band at the horizon
+  function projectWall(p, z) {
+    const off = (p.x / z) * FOCAL * 0.5;
+    const open = 0.18 + 0.82 * Math.min(1, off / (W * 0.5));
+    return [CX + p.side * off, CY + p.y * (H * 0.5) * open];
   }
 
-  function core(k) {
-    // the soft galaxy core
-    if (k <= 0) return;
-    const rx = W * 0.16;
-    const ry = H * 0.09;
-    ctx.save();
-    ctx.translate(CX, CY);
-    ctx.scale(rx / 100, ry / 100);
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 100);
-    g.addColorStop(0, `rgba(255,244,236,${0.55 * k})`);
-    g.addColorStop(0.18, `rgba(217,119,87,${0.32 * k})`);
-    g.addColorStop(0.5, `rgba(166,144,224,${0.12 * k})`);
-    g.addColorStop(1, 'rgba(114,154,204,0)');
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(0, 0, 100, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+  function bar(x, y, w, h, color, alpha) {
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.fillRect(x - w / 2, y - h / 2, w, h);
+  }
+
+  // a star at standby: a tiny bar that twinkles
+  function star(p, sx, sy, z, a) {
+    const s = (p.size / z) * 1.25;
+    if (p.dot) bar(sx, sy, Math.max(1.2, s * 0.55), Math.max(1.2, s * 0.55), '#eef3ff', Math.min(1, a * 1.1));
+    else {
+      const w = Math.max(1.6, s * 1.6), h = Math.max(1.2, s * 0.55);
+      bar(sx, sy, w * 2.2, h * 2.2, p.color, a * 0.12); // faint halo, so it glows like a star
+      bar(sx, sy, w, h, p.color, Math.min(1, a * 1.15));
+    }
   }
 
   function walls(amount, t) {
-    // soft glow along the left and right edges that grows at light speed
+    // soft colour along the left and right edges that grows at light speed
     if (amount <= 0) return;
-    const w = W * 0.42;
-    const ci = Math.floor(t / 140) % PALETTE.length;
+    const w = W * 0.4;
+    const ci = Math.floor(t / 160) % PALETTE.length;
     for (const side of [-1, 1]) {
       const x0 = side < 0 ? 0 : W;
       const g = ctx.createLinearGradient(x0, 0, x0 - side * w, 0);
       g.addColorStop(0, PALETTE[(ci + (side < 0 ? 0 : 4)) % PALETTE.length]);
       g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.globalAlpha = 0.28 * amount;
+      ctx.globalAlpha = 0.16 * amount;
       ctx.fillStyle = g;
       ctx.fillRect(side < 0 ? 0 : W - w, 0, w, H);
     }
-    // keep the top and bottom dark: the walls are tall curtains on either side
-    const v = ctx.createLinearGradient(0, 0, 0, H);
-    v.addColorStop(0, 'rgba(2,3,10,0.85)');
-    v.addColorStop(0.22, 'rgba(2,3,10,0)');
-    v.addColorStop(0.78, 'rgba(2,3,10,0)');
-    v.addColorStop(1, 'rgba(2,3,10,0.85)');
-    ctx.globalAlpha = amount;
-    ctx.fillStyle = v;
-    ctx.fillRect(0, 0, W, H);
   }
 
   function drawStatic() {
@@ -330,12 +305,9 @@
     ctx.fillStyle = '#02030a';
     ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
-    core(1);
     for (const p of parts) {
-      const [sx, sy] = project(p.x, p.y, p.z, 0);
-      const s = (p.size / p.z) * 1.6;
-      if (p.dot) clipBlock(sx, sy, s * 0.6, s * 0.6, '#dfe8ff', 0.6);
-      else clipBlock(sx, sy, s * 2.4, s, p.color, 0.85);
+      const [sx, sy] = projectField(p, p.z, 0);
+      star(p, sx, sy, p.z, 0.85);
     }
     ctx.globalCompositeOperation = 'source-over';
   }
@@ -344,6 +316,7 @@
   let last = performance.now();
   let rot = 0;
   let speed = 0.018;
+  let walled = false;
 
   function frame() {
     const now = performance.now();
@@ -353,67 +326,91 @@
     const pt = now - phaseAt;
 
     // phases switch on timers (see start()); here they only shape the picture
-    let glow = 1, wallAmt = 0, mode = 'field', targetSpeed = 0.018, trail = 1;
+    let wallAmt = 0, mode = 'field', targetSpeed = 0.018, trail = 1;
     if (phase === 'charge') {
       const k = Math.min(1, pt / T.charge);
-      glow = 1 + k * k * 0.6;
       targetSpeed = 0.018 + k * 0.35;
-      mode = k > 0.5 ? 'wall' : 'field';
+      mode = k > 0.3 ? 'wall' : 'field';
     } else if (phase === 'jump') {
       // past the end (page still loading) it keeps cruising at light speed
       const k = Math.min(1, pt / T.jump);
-      glow = 1.4;
       wallAmt = Math.min(1, k * 1.6);
-      trail = 0.55;
-      targetSpeed = 0.4 + Math.pow(k, 2.2) * 7.5;
+      trail = 0.6;
+      targetSpeed = 0.4 + Math.pow(k, 2) * 5.5;
       mode = 'wall';
     } else if (phase === 'brake') {
-      // time jump stops: speed falls away, streaks shrink back into blocks, walls dim
+      // the time jump stops: speed falls away, the streaks shrink back to short bars, walls dim
       const k = Math.min(1, pt / T.brake);
       const e = 1 - Math.pow(1 - k, 3);
-      glow = 1.4 * (1 - e);
       wallAmt = 1 - e;
-      trail = 0.55 + 0.45 * e;
+      trail = 0.6 + 0.4 * e;
       targetSpeed = 0.01;
       mode = 'wall';
     }
 
+    if (mode === 'wall' && !walled) {
+      // the walls form at once: most stars become wall streaks spread through the depth,
+      // the rest streak away radially as the camera starts to move
+      walled = true;
+      for (const p of parts) if (Math.random() < 0.75) spawn(p, false, 'wall');
+    }
+
     speed += (targetSpeed - speed) * Math.min(1, dt * (phase === 'brake' ? 4 : 6));
-    rot += dt * (phase === 'standby' ? 0.035 : 0.01);
+    rot += dt * (phase === 'standby' ? 0.03 : 0.008);
 
     // clear: a little persistence at speed gives longer light trails
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = trail;
     ctx.fillStyle = '#02030a';
     ctx.fillRect(0, 0, W, H);
-
     ctx.globalCompositeOperation = 'lighter';
-    core(glow);
 
-    const streak = phase !== 'standby';
+    const moving = speed > 0.06;
+    const dz = Math.min(speed * 0.06, 0.5);  // streak length, in depth
     for (const p of parts) {
       p.z -= speed * dt;
       if (p.z <= 0.02) { spawn(p, true, mode); continue; }
-      const [sx, sy] = project(p.x, p.y, p.z, rot);
-      if (sx < -120 || sx > W + 120 || sy < -120 || sy > H + 120) { spawn(p, true, mode); continue; }
       const near = 1 - p.z;
-      const s = Math.min(34, (p.size / p.z) * 1.6); // capped: blocks right at the lens stay readable
-      const fadeIn = Math.min(1, near * 6);         // new far blocks fade in, no popping
-      if (streak && speed > 0.25) {
-        const tz = Math.min(1, p.z + Math.min(speed * 0.05, 0.35));
-        const [tx, ty] = project(p.x, p.y, tz, rot);
+      const fadeIn = Math.min(1, near * 5);   // new far ones fade in, no popping
+
+      if (p.wall) {
+        const [sx, sy] = projectWall(p, p.z);
+        if (sx < -60 || sx > W + 60) { spawn(p, true, mode); continue; }
+        const [tx, ty] = projectWall(p, Math.min(1, p.z + dz));
+        const len = Math.abs(sx - tx);
+        const th = Math.min(4, 0.8 + near * 3.2);
+        ctx.globalAlpha = Math.min(0.9, 0.2 + near * 0.75) * fadeIn;
+        ctx.fillStyle = p.dot ? '#eef3ff' : p.color;
+        if (len < 2) {
+          ctx.fillRect(sx - 1, sy - th / 2, 2, th);
+        } else {
+          // a horizontal streak streaming sideways (tail toward the centre, head toward the edge)
+          ctx.beginPath();
+          ctx.moveTo(tx, ty - th * 0.2);
+          ctx.lineTo(sx, sy - th / 2);
+          ctx.lineTo(sx, sy + th / 2);
+          ctx.lineTo(tx, ty + th * 0.2);
+          ctx.closePath();
+          ctx.fill();
+        }
+        continue;
+      }
+
+      const [sx, sy] = projectField(p, p.z, rot);
+      if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) { spawn(p, true, mode); continue; }
+      if (moving && phase !== 'standby') {
+        // the stars leaving: short radial streaks as the camera starts to move
+        const [tx, ty] = projectField(p, Math.min(1, p.z + dz), rot);
         ctx.globalAlpha = Math.min(0.85, 0.3 + near * 0.6) * fadeIn;
         ctx.strokeStyle = p.dot ? '#e8efff' : p.color;
-        ctx.lineWidth = p.dot ? Math.min(2.5, Math.max(1, s * 0.3)) : Math.min(7, Math.max(1, s * 0.45));
-        ctx.lineCap = 'round';
+        ctx.lineWidth = Math.min(3, Math.max(1, (p.size / p.z) * 0.4));
         ctx.beginPath();
         ctx.moveTo(tx, ty);
         ctx.lineTo(sx, sy);
         ctx.stroke();
       } else {
-        const tw = 0.6 + 0.4 * Math.sin(now / 520 + p.tw);
-        if (p.dot) clipBlock(sx, sy, s * 0.6, s * 0.6, '#dfe8ff', 0.55 * tw * fadeIn);
-        else clipBlock(sx, sy, s * 2.4, s, p.color, (0.55 + 0.35 * tw) * fadeIn);
+        const tw = 0.55 + 0.45 * Math.sin(now / 480 + p.tw);
+        star(p, sx, sy, p.z, (0.55 + 0.45 * tw) * fadeIn);
       }
     }
 
