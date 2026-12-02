@@ -155,6 +155,18 @@ html.ldr-on body { overflow: hidden; }
   mask-image: radial-gradient(circle at 50% 50%, transparent var(--ldr-r, 0px), #000 calc(var(--ldr-r, 0px) + 70px));
 }
 
+/* Outro J: the page opens through a horizontal slit along the horizon (half-height set by
+   loader.js each frame). The letterbox bars stay; the slit opens through them. */
+#ldr.ldr-slit {
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom,
+    #000 calc(50% - var(--ldr-h, 0px) - 24px), transparent calc(50% - var(--ldr-h, 0px)),
+    transparent calc(50% + var(--ldr-h, 0px)), #000 calc(50% + var(--ldr-h, 0px) + 24px));
+  mask-image: linear-gradient(to bottom,
+    #000 calc(50% - var(--ldr-h, 0px) - 24px), transparent calc(50% - var(--ldr-h, 0px)),
+    transparent calc(50% + var(--ldr-h, 0px)), #000 calc(50% + var(--ldr-h, 0px) + 24px));
+}
+
 /* Reduced motion: no jump, the intro just fades */
 #ldr.ldr-fade { transition: opacity 400ms ease; opacity: 0; }
 

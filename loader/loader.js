@@ -19,6 +19,9 @@
   const SEEN_KEY = 'ldr-seen';
   const SOUND_KEY = 'ldr-sound';
   const forced = /[?&]intro\b/.test(location.search);
+  // outro: 'j' = the page opens through a widening horizontal slit; 'k' = a shockwave ring
+  // bursts out and the page shows where it has passed. Choose with ?outro=j or ?outro=k.
+  const OUTRO = ((location.search.match(/[?&]outro=([jk])\b/) || [])[1]) || 'j';
   let seen = false;
   try { seen = sessionStorage.getItem(SEEN_KEY) === '1'; } catch (e) { /* storage blocked */ }
   if (seen && !forced) return;
@@ -156,8 +159,13 @@
     braking = true;
     phase = 'release';
     phaseAt = performance.now();
-    el.style.setProperty('--ldr-r', '0px');
-    el.classList.add('ldr-iris');
+    if (OUTRO === 'k') {
+      el.style.setProperty('--ldr-r', '0px');
+      el.classList.add('ldr-iris');
+    } else {
+      el.style.setProperty('--ldr-h', '0px');
+      el.classList.add('ldr-slit');
+    }
     root.classList.add('ldr-arrive');
     setTimeout(() => root.classList.remove('ldr-arrive'), T.release + 1700);
     setTimeout(() => finish(true), T.release); // 'true': the arrival is already running
@@ -359,7 +367,7 @@
     last = now;
     const pt = now - phaseAt;
 
-    let targetSpeed = 0.018, rate = 3, wallAmt = 0, trail = 1;
+    let targetSpeed = 0.018, rate = 3, wallAmt = 0, trail = 1, shockR = -1, shockK = 0;
     // One continuous move from start to release (no zoom in-then-out, no snap): the view draws
     // in gently and holds; speed builds on a single curve across the pull and the jump.
     if (phase === 'charge' || phase === 'jump') {
@@ -381,9 +389,19 @@
       rate = 3.2;
       wallAmt = 1 - smooth(k);
       trail = 0.62 + 0.38 * k;
-      // the landing page opens from the vanishing point: slow at first, then fast
-      const maxR = Math.hypot(W, H) * 0.5 + 80;
-      el.style.setProperty('--ldr-r', (easeInCubic(k) * maxR).toFixed(1) + 'px');
+      if (OUTRO === 'k') {
+        // K: a shockwave ring bursts out (fast, then easing); the page shows where it has passed
+        const maxR = Math.hypot(W, H) * 0.5 + 120;
+        const kk = Math.min(1, k / 0.85);
+        shockR = (1 - Math.pow(1 - kk, 3)) * maxR;
+        shockK = k;
+        el.style.setProperty('--ldr-r', Math.max(0, shockR - 60).toFixed(1) + 'px');
+      } else {
+        // J: the page opens through a thin horizontal slit along the horizon, widening up and down
+        const kj = Math.max(0, Math.min(1, (k - 0.12) / 0.88));
+        const e = kj < 0.5 ? 4 * kj * kj * kj : 1 - Math.pow(-2 * kj + 2, 3) / 2;
+        el.style.setProperty('--ldr-h', (e * (H * 0.5 + 60)).toFixed(1) + 'px');
+      }
     } else {
       rot += dt * 0.03; // standby: the sky turns slowly
     }
@@ -408,12 +426,22 @@
     for (const p of parts) {
       p.z -= speed * dt;
       if (p.z <= 0.02) { spawn(p, true); continue; }
-      const [sx, sy] = place(p, p.z, w, rot, F);
+      let [sx, sy] = place(p, p.z, w, rot, F);
       if (sx < -80 || sx > W + 80 || sy < -80 || sy > H + 80) { spawn(p, true); continue; }
       const near = 1 - p.z;
       p.age += dt;
-      const fadeIn = Math.min(1, p.age / 0.3); // new ones fade in, no popping
-      const [tx, ty] = place(p, Math.min(1, p.z + dz), w, rot, F);
+      let fadeIn = Math.min(1, p.age / 0.3); // new ones fade in, no popping
+      let [tx, ty] = place(p, Math.min(1, p.z + dz), w, rot, F);
+      if (shockR >= 0) {
+        // the shockwave pushes the lights outward as it passes; behind it they settle and dim
+        const dxh = sx - CX, dyh = sy - CY;
+        const d = Math.hypot(dxh, dyh) || 1;
+        const bump = Math.exp(-Math.pow((d - shockR) / 70, 2));
+        const push = bump * 60 * (1 - shockK);
+        sx += (dxh / d) * push; sy += (dyh / d) * push;
+        tx += (dxh / d) * push * 0.6; ty += (dyh / d) * push * 0.6;
+        if (d < shockR) fadeIn *= 0.45;
+      }
       const len = Math.hypot(sx - tx, sy - ty);
 
       if (len < 2.5) {
@@ -441,6 +469,18 @@
       ctx.stroke();
     }
     ctx.restore();
+
+    // the shockwave ring itself: a thin bright edge with a soft glow
+    if (shockR > 0) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = '#ffffff';
+      ctx.globalAlpha = 0.08 * (1 - shockK);
+      ctx.lineWidth = 26;
+      ctx.beginPath(); ctx.arc(CX, CY, shockR, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.5 * (1 - shockK);
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(CX, CY, shockR, 0, Math.PI * 2); ctx.stroke();
+    }
 
     // bloom (only while the lights are bright, to keep standby crisp and cheap)
     const glowAmt = Math.max(wallAmt, Math.min(1, speed / 2));
