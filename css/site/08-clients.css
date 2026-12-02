@@ -43,7 +43,7 @@
   padding: 0 0.32em;
   font-family: "Jost", sans-serif;
   font-weight: 600;
-  font-size: clamp(36px, 8vw, 132px);
+  font-size: clamp(28px, 5.4vw, 88px);
   line-height: 1.05;
   letter-spacing: -0.02em;
   text-transform: uppercase;
@@ -54,5 +54,9 @@
   user-select: none;
 }
 .client-name.is-center { color: #f4f7ff; -webkit-text-stroke-color: rgba(244, 247, 255, 0); }
+/* Prime Video is a word logo, so its own logo stands in for the name: faint like the outlined names, full at the centre */
+.client-name-logo { display: flex; align-items: center; align-self: stretch; padding: 0 0.42em; }
+.client-name-logo img { display: block; height: 1.02em; width: auto; opacity: 0.32; transition: opacity 420ms ease; user-select: none; }
+.client-name-logo.is-center img { opacity: 1; }
 /* while the scroll drives the logo row, its own drift is off */
 .client-logos-track.is-scroll-driven { animation: none; will-change: transform; }
