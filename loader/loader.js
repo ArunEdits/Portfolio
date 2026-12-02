@@ -1,10 +1,10 @@
-/* Loader: a galaxy of video colour blocks → PRESS START → slit-scan zoom → hard cut to the hero.
+/* Loader: a galaxy of video colour blocks → PRESS START → slit-scan zoom → slows to a stop and fades into the hero.
  *
  * Standby: the "stars" are small clip-shaped colour blocks (Premiere Pro's original label colours
  * plus Claude's Clay), slowly turning around a soft galaxy core.
  * Start (any key, click, tap or wheel; or by itself 6 s after the page is ready): the core pulls
- * into a vertical slit, the camera flies forward, the blocks stream past on the left and right
- * and stretch into two walls of light, then one white frame and a hard cut to the hero.
+ * core brightens, the camera flies forward, the blocks stream past on the left and right
+ * and stretch into two walls of light; then the jump slows to a stop and fades into the hero.
  *
  * Plays once per browser session (add ?intro to the URL to see it again).
  * Reduced motion: no jump; the intro fades out as soon as the page is ready.
@@ -39,9 +39,9 @@
 
   const T = {
     autoStart: 6000, // ms after ready with no input
-    charge: 600,     // core → slit, camera starts moving
+    charge: 600,     // core brightens, camera starts moving
     jump: 1400,      // light speed
-    flash: 90,       // the white frame
+    brake: 1000,     // the jump slows to a stop while the intro fades into the hero
     readyCap: 5000,  // treat the page as ready this long after DOMContentLoaded, whatever is still loading
   };
 
@@ -84,7 +84,7 @@
   let ready = false;
   let finished = false;
   let jumpDone = false;
-  let flashing = false;
+  let braking = false;
   let soundOn = false;
   try { soundOn = localStorage.getItem(SOUND_KEY) === '1'; } catch (e) { /* ignore */ }
   setSoundLabel();
@@ -124,11 +124,16 @@
     }, T.charge + T.jump);
   }
 
-  // one white frame, then the hard cut
+  // the jump slows to a stop while the intro fades into the hero (which settles in underneath)
   function cutNow() {
-    if (finished || flashing) return;
-    flashing = true;
-    setTimeout(() => finish(false), T.flash);
+    if (finished || braking) return;
+    braking = true;
+    phase = 'brake';
+    phaseAt = performance.now();
+    el.classList.add('ldr-out');
+    root.classList.add('ldr-arrive');
+    setTimeout(() => root.classList.remove('ldr-arrive'), T.brake + 1700);
+    setTimeout(() => finish(true), T.brake); // 'true': the arrival is already running
   }
 
   function block(e) {
@@ -273,10 +278,11 @@
     }
   }
 
-  function core(k, slit) {
-    // galaxy core; with slit → 1 it pulls into a thin vertical line of light
-    const rx = (W * 0.16) * (1 - slit * 0.97);
-    const ry = (H * 0.09) * (1 + slit * 4.5);
+  function core(k) {
+    // the soft galaxy core
+    if (k <= 0) return;
+    const rx = W * 0.16;
+    const ry = H * 0.09;
     ctx.save();
     ctx.translate(CX, CY);
     ctx.scale(rx / 100, ry / 100);
@@ -324,7 +330,7 @@
     ctx.fillStyle = '#02030a';
     ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
-    core(1, 0);
+    core(1);
     for (const p of parts) {
       const [sx, sy] = project(p.x, p.y, p.z, 0);
       const s = (p.size / p.z) * 1.6;
@@ -342,46 +348,47 @@
   function frame() {
     const now = performance.now();
     if (finished) return;
-    if (flashing) {
-      // the one white frame before the cut
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, W, H);
-      requestAnimationFrame(frame);
-      return;
-    }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const pt = now - phaseAt;
 
     // phases switch on timers (see start()); here they only shape the picture
-    let slit = 0, wallAmt = 0, mode = 'field', targetSpeed = 0.018;
+    let glow = 1, wallAmt = 0, mode = 'field', targetSpeed = 0.018, trail = 1;
     if (phase === 'charge') {
       const k = Math.min(1, pt / T.charge);
-      slit = k * k;
+      glow = 1 + k * k * 0.6;
       targetSpeed = 0.018 + k * 0.35;
       mode = k > 0.5 ? 'wall' : 'field';
     } else if (phase === 'jump') {
       // past the end (page still loading) it keeps cruising at light speed
       const k = Math.min(1, pt / T.jump);
-      slit = 1;
+      glow = 1.4;
       wallAmt = Math.min(1, k * 1.6);
+      trail = 0.55;
       targetSpeed = 0.4 + Math.pow(k, 2.2) * 7.5;
+      mode = 'wall';
+    } else if (phase === 'brake') {
+      // time jump stops: speed falls away, streaks shrink back into blocks, walls dim
+      const k = Math.min(1, pt / T.brake);
+      const e = 1 - Math.pow(1 - k, 3);
+      glow = 1.4 * (1 - e);
+      wallAmt = 1 - e;
+      trail = 0.55 + 0.45 * e;
+      targetSpeed = 0.01;
       mode = 'wall';
     }
 
-    speed += (targetSpeed - speed) * Math.min(1, dt * 6);
+    speed += (targetSpeed - speed) * Math.min(1, dt * (phase === 'brake' ? 4 : 6));
     rot += dt * (phase === 'standby' ? 0.035 : 0.01);
 
     // clear: a little persistence at speed gives longer light trails
     ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = phase === 'jump' ? 0.55 : 1;
+    ctx.globalAlpha = trail;
     ctx.fillStyle = '#02030a';
     ctx.fillRect(0, 0, W, H);
 
     ctx.globalCompositeOperation = 'lighter';
-    core(phase === 'jump' ? 1.4 : 1, slit);
+    core(glow);
 
     const streak = phase !== 'standby';
     for (const p of parts) {
@@ -408,19 +415,6 @@
         if (p.dot) clipBlock(sx, sy, s * 0.6, s * 0.6, '#dfe8ff', 0.55 * tw * fadeIn);
         else clipBlock(sx, sy, s * 2.4, s, p.color, (0.55 + 0.35 * tw) * fadeIn);
       }
-    }
-
-    // the slit itself: a bright vertical line of light at the centre
-    if (slit > 0) {
-      const h = H * (0.15 + slit * 0.75);
-      const g = ctx.createLinearGradient(0, CY - h / 2, 0, CY + h / 2);
-      g.addColorStop(0, 'rgba(255,255,255,0)');
-      g.addColorStop(0.5, 'rgba(255,250,244,1)');
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.globalAlpha = slit;
-      ctx.fillStyle = g;
-      const w = 1.5 + wallAmt * 3;
-      ctx.fillRect(CX - w / 2, CY - h / 2, w, h);
     }
 
     ctx.globalCompositeOperation = 'source-over';

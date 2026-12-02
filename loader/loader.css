@@ -109,6 +109,13 @@ html.ldr-on body { overflow: hidden; }
 #ldr.ldr-go .ldr-hud,
 #ldr.ldr-go .ldr-start { opacity: 0; pointer-events: none; animation: none; }
 
+/* End of the jump: it slows to a stop while the intro fades into the hero */
+#ldr.ldr-out {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1000ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 /* Reduced motion: no jump, the intro just fades */
 #ldr.ldr-fade { transition: opacity 400ms ease; opacity: 0; }
 
