@@ -4,10 +4,10 @@ This is the intro that plays before the landing page.
 
 1. **Standby.** A slowly turning starfield. Its "stars" are tiny video colour bars: Premiere Pro's original label colours (Violet, Iris, Caribbean, Lavender, Cerulean, Forest, Rose, Mango) plus Claude's Clay `#D97757`. The text reads **PRESS START** (**TAP TO START** on phones).
 2. **Pulled in.** Any key, a click, a tap or the scroll wheel starts it. If nobody does anything, it starts by itself 6 s after the page has loaded. The view draws toward the vanishing point while speed builds, and every star glides out into a left or right stream (no popping).
-3. **Light speed.** Horizontal streaks of colour stream sideways out to the left and right, forming two walls of light (2001 Star Gate-style slit-scan). There's no centre glow and no centre line. It only waits for the page's structure and fonts, not every image. If those still aren't ready, it keeps going for at most 1.2 s more, then releases anyway, so it never loops.
-4. **Release.** This is adapted from Codrops' Hyperspeed, where speed and field of view ease back when you let go. The view springs back with a small overshoot, the walls burst past and dim as the speed falls away, and the landing page **opens from the centre of the tunnel** (an iris on the vanishing point) while the Earth-rise and title settle in.
+3. **Light speed.** Two walls of light trails stream sideways out to the left and right (2001 Star Gate slit-scan, styled after Codrops' Hyperspeed). Like Hyperspeed's two lanes of lights, the left wall is warm (Clay, Mango, Rose, Lavender) and the right is cool (Iris, Cerulean, Caribbean, Violet, Forest). Each trail has a soft glow and a bright head, with bloom around the lights. To make it cinematic, letterbox bars close in to widescreen and the camera rolls slowly (one ~2° drift), under a vignette and fine film grain. There's no centre glow and no centre line. It only waits for the page's structure and fonts. If those still aren't ready, it keeps going for at most 1.2 s more, then releases anyway.
+4. **Release.** The letterbox opens again. This is adapted from Codrops' Hyperspeed, where speed and field of view ease back when you let go. The view springs back with a small overshoot, the walls burst past and dim as the speed falls away, and the landing page **opens from the centre of the tunnel** (an iris on the vanishing point) while the Earth-rise and title settle in.
 
-Timing: 0.9 s pulled in, 1.1 s light speed, 1.1 s release.
+Timing: 0.9 s pulled in, 1.4 s light speed, 1.3 s release.
 
 ## Behaviour
 - It plays **once per browser session**. Add `?intro` to the URL to see it again, or `?intro=go` to start the jump as soon as the page is ready (for testing).

@@ -39,12 +39,15 @@
     '#D97757', // Claude Clay
     '#D97757',
   ];
+  // the light walls split by temperature, like Hyperspeed's two lanes of lights
+  const WARM = ['#D97757', '#D97757', '#EDA63B', '#F76FA4', '#E384E3']; // left: Clay, Mango, Rose, Lavender
+  const COOL = ['#729ACC', '#2FBFDE', '#29D698', '#A690E0', '#51B858']; // right: Iris, Cerulean, Caribbean, Violet, Forest
 
   const T = {
     autoStart: 6000, // ms after ready with no input
     charge: 900,     // pulled in: the view draws toward the centre, stars glide into the side streams
-    jump: 1100,      // light speed
-    release: 1100,   // the view springs back, speed falls away, the landing page opens from the centre
+    jump: 1400,      // light speed
+    release: 1300,   // the view springs back, speed falls away, the landing page opens from the centre
     readyCap: 1500,  // after DOMContentLoaded, wait at most this long for the fonts
     maxWait: 1200,   // after the jump, wait at most this long for the page, then release anyway
   };
@@ -59,6 +62,10 @@
   el.setAttribute('aria-label', 'Intro');
   el.innerHTML =
     '<canvas aria-hidden="true"></canvas>' +
+    '<div class="ldr-vignette" aria-hidden="true"></div>' +
+    '<div class="ldr-grain" aria-hidden="true"></div>' +
+    '<div class="ldr-bar ldr-bar-t" aria-hidden="true"></div>' +
+    '<div class="ldr-bar ldr-bar-b" aria-hidden="true"></div>' +
     '<div class="ldr-hud ldr-tl" aria-hidden="true"><span class="ldr-dot"></span>Arun · Edit Bay</div>' +
     '<div class="ldr-hud ldr-bl" aria-live="polite"><span class="ldr-status">Loading</span></div>' +
     '<button type="button" class="ldr-hud ldr-tr ldr-btn ldr-skip">Skip</button>' +
@@ -75,6 +82,10 @@
   // canvas state (declared up front: the reduced-motion path draws one static frame)
   let W = 0, H = 0, DPR = 1, CX = 0, CY = 0, FOCAL = 0;
   let parts = [];
+  // bloom: a small copy of each frame, scaled back up additively = a soft glow around every light
+  const bloom = document.createElement('canvas');
+  const bctx = bloom.getContext('2d');
+  let roll = 0;
 
   function mount() {
     if (finished) return;
@@ -240,6 +251,8 @@
     p.z = far ? 0.6 + Math.random() * 0.4 : 0.3 + Math.random() * 0.7;
     p.age = far ? 0 : 1;                         // seconds since spawn, for a gentle fade-in
     p.color = PALETTE[(Math.random() * PALETTE.length) | 0];
+    const lane = p.side < 0 ? WARM : COOL;
+    p.wcol = lane[(Math.random() * lane.length) | 0];
     p.dot = Math.random() < 0.3;                 // ~30% plain white stars for depth
     p.size = 0.6 + Math.random() * 1.1;
     p.tw = Math.random() * Math.PI * 2;          // twinkle phase
@@ -256,6 +269,8 @@
     CX = W / 2;
     CY = H / 2;
     FOCAL = Math.max(W, H) * 0.5;
+    bloom.width = Math.max(1, Math.round(W / 6));
+    bloom.height = Math.max(1, Math.round(H / 6));
     const n = count();
     while (parts.length < n) parts.push(spawn({}, false));
     parts.length = n;
@@ -387,6 +402,12 @@
     ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
 
+    // a slow camera roll while you travel: one gentle drift (about 2°), never a wobble
+    const rollTarget = phase === 'standby' ? 0 : phase === 'release' ? 0 : 0.035 * (phase === 'jump' ? 1 : w);
+    roll = approach(roll, rollTarget, 1.6, dt);
+    ctx.save();
+    if (roll) { ctx.translate(CX, CY); ctx.rotate(roll); ctx.translate(-CX, -CY); }
+
     const dz = Math.min(speed * 0.06, 0.5); // streak length, in depth
     for (const p of parts) {
       p.z -= speed * dt;
@@ -404,16 +425,35 @@
         star(p, sx, sy, p.z, (0.55 + 0.45 * tw) * fadeIn);
         continue;
       }
-      // a streak, thickening as it nears; horizontal on the walls
+      // a light trail: a soft glow along its whole length and a bright core at the head,
+      // thickening as it nears; warm on the left wall, cool on the right
       const th = Math.min(4, 0.8 + near * 3.2) * (p.dot ? 0.7 : 1);
-      ctx.globalAlpha = Math.min(0.9, 0.25 + near * 0.7) * fadeIn;
-      ctx.strokeStyle = p.dot ? '#eef3ff' : p.color;
-      ctx.lineWidth = th;
+      const a = Math.min(0.85, 0.18 + near * 0.7) * fadeIn;
+      ctx.strokeStyle = p.dot ? '#eef3ff' : (w > 0.5 ? p.wcol : p.color);
       ctx.lineCap = 'round';
+      ctx.globalAlpha = a * 0.2;
+      ctx.lineWidth = th * 2.4;
       ctx.beginPath();
       ctx.moveTo(tx, ty);
       ctx.lineTo(sx, sy);
       ctx.stroke();
+      ctx.globalAlpha = a;
+      ctx.lineWidth = th;
+      ctx.beginPath();
+      ctx.moveTo(tx + (sx - tx) * 0.55, ty + (sy - ty) * 0.55);
+      ctx.lineTo(sx, sy);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // bloom (only while the lights are bright, to keep standby crisp and cheap)
+    const glowAmt = Math.max(wallAmt, Math.min(1, speed / 2));
+    if (glowAmt > 0.05) {
+      bctx.globalCompositeOperation = 'copy';
+      bctx.drawImage(canvas, 0, 0, bloom.width, bloom.height);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.45 * glowAmt;
+      ctx.drawImage(bloom, 0, 0, W, H);
     }
 
     ctx.globalCompositeOperation = 'source-over';

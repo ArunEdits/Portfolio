@@ -23,6 +23,45 @@ html.ldr-on body { overflow: hidden; }
   display: block;
 }
 
+/* Cinematic layers: vignette, film grain, letterbox bars */
+.ldr-vignette,
+.ldr-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ldr-vignette {
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.6) 100%);
+}
+.ldr-grain {
+  inset: -50%;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: ldrGrain 0.6s steps(5) infinite;
+}
+@keyframes ldrGrain {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-6%, 4%); }
+  40%  { transform: translate(5%, -7%); }
+  60%  { transform: translate(-3%, 6%); }
+  80%  { transform: translate(7%, 2%); }
+  100% { transform: translate(0, 0); }
+}
+/* letterbox: closes in to widescreen when the jump starts, opens again on the release */
+.ldr-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #000;
+  pointer-events: none;
+  transition: height 900ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.ldr-bar-t { top: 0; }
+.ldr-bar-b { bottom: 0; }
+#ldr.ldr-go .ldr-bar { height: 11vh; }
+#ldr.ldr-go.ldr-iris .ldr-bar { height: 0; transition-duration: 1100ms; }
+
 /* HUD */
 .ldr-hud {
   position: absolute;
@@ -138,7 +177,8 @@ html.ldr-arrive #heroContent .hero-role { animation-delay: 140ms; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ldr-start { animation: none; }
+  .ldr-start,
+  .ldr-grain { animation: none; }
   html.ldr-arrive #heroGlobeCanvas,
   html.ldr-arrive #heroContent .hero-hello,
   html.ldr-arrive #heroContent .hero-role { animation: none; }
