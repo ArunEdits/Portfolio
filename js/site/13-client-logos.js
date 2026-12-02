@@ -25,11 +25,14 @@
     const halfN = namesTrack.scrollWidth / 2;            // both tracks hold their set twice
     const halfL = logosTrack.scrollWidth / 2;
     const mid = window.innerWidth / 2;
-    // 0 when the band sits in the middle of the screen: then Prime Video is centred in the names
-    // and the Prime Video + Divo logos are centred below it (names move left, logos right)
+    // 0 when the band sits in the middle of the screen: then the Divo + Prime Video logos are centred
+    // (names move left, logos right)
     const t = window.innerHeight / 2 - (r.top + r.height / 2);
+    // names: Divo sits at the centre as the band rises into view, then Prime Video, aha and
+    // KadhaiShorts pass through the centre as the page scrolls on
+    const tEnter = -(window.innerHeight / 2 + r.height / 2);
     const n0 = names[0];
-    const nameX = mid - r.left - (n0.offsetLeft + n0.offsetWidth / 2) - t * 0.9;
+    const nameX = mid - r.left - (n0.offsetLeft + n0.offsetWidth / 2) - (t - tEnter) * 0.9 * Math.min(1, window.innerWidth / 1000);   // slower on narrow screens
     const l0 = logos[0];
     const l1 = logos[1] || l0;
     const logoAnchor = (l0.offsetLeft + l1.offsetLeft + l1.offsetWidth) / 2;
