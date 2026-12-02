@@ -236,7 +236,9 @@
     p.side = p.x < 0 ? -1 : 1;                   // a star on the left joins the left wall
     p.a = 0.03 + Math.random() * 0.3;            // the wall's distance from the centre line
     p.v = Math.max(-0.92, Math.min(0.92, p.y * 0.9 + (Math.random() - 0.5) * 0.2)); // height on the wall
-    p.z = far ? 1 : 0.3 + Math.random() * 0.7;   // never right at the lens: they stay star-sized
+    // far respawns get a random depth, so streaks never travel in batches (that read as a pulse/loop)
+    p.z = far ? 0.6 + Math.random() * 0.4 : 0.3 + Math.random() * 0.7;
+    p.age = far ? 0 : 1;                         // seconds since spawn, for a gentle fade-in
     p.color = PALETTE[(Math.random() * PALETTE.length) | 0];
     p.dot = Math.random() < 0.3;                 // ~30% plain white stars for depth
     p.size = 0.6 + Math.random() * 1.1;
@@ -293,11 +295,10 @@
     // soft colour along the left and right edges while the walls are up
     if (amount <= 0.01) return;
     const w = W * 0.4;
-    const ci = Math.floor(t / 160) % PALETTE.length;
     for (const side of [-1, 1]) {
       const x0 = side < 0 ? 0 : W;
       const g = ctx.createLinearGradient(x0, 0, x0 - side * w, 0);
-      g.addColorStop(0, PALETTE[(ci + (side < 0 ? 0 : 4)) % PALETTE.length]);
+      g.addColorStop(0, side < 0 ? '#D97757' : '#729ACC'); // steady: Clay on the left, Iris on the right
       g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.globalAlpha = 0.16 * amount;
       ctx.fillStyle = g;
@@ -355,7 +356,7 @@
       const k = Math.min(1, pt / T.jump);
       w = 1;
       const open = 1 - Math.pow(1 - Math.min(1, k * 2.5), 3);              // snaps open in ~0.4 s
-      fov = 0.68 + (0.92 - 0.68) * open + 0.025 * Math.sin(now / 70);      // with a slight shudder
+      fov = 0.68 + (0.92 - 0.68) * open;
       targetSpeed = 2.2 + k * 3.8;
       rate = 5;
       wallAmt = 1;
@@ -393,7 +394,8 @@
       const [sx, sy] = place(p, p.z, w, rot, F);
       if (sx < -80 || sx > W + 80 || sy < -80 || sy > H + 80) { spawn(p, true); continue; }
       const near = 1 - p.z;
-      const fadeIn = Math.min(1, near * 5); // new far ones fade in, no popping
+      p.age += dt;
+      const fadeIn = Math.min(1, p.age / 0.3); // new ones fade in, no popping
       const [tx, ty] = place(p, Math.min(1, p.z + dz), w, rot, F);
       const len = Math.hypot(sx - tx, sy - ty);
 
