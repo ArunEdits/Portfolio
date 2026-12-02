@@ -35,8 +35,35 @@
   const aspectOf = (it) => aspects.get(it.src) || getItemAspect(it);
   let rows = [];
 
+  // Every row mixes all shapes, and the 42 pieces are dealt across the rows (each title once on the
+  // wall). One Viduthalai thumbnail leads each row, so they are seen first.
+  const isVid = (i) => /viduthalai/i.test(i.title);
   function rowSets() {
-    return [yt.slice(0, half), po.concat(po), weave(yt.slice(half), ba, 2), weave(po.concat(yt.slice(0, half)).sort((a, b) => (a.src > b.src ? 1 : -1)), ba.slice().reverse(), 3)];
+    const n = 4;
+    const vid = galleryItems.filter(isVid);
+    const rest = galleryItems.filter((i) => !isVid(i));
+    const cats = [
+      rest.filter((i) => i.category === 'YouTube-Thumbnails'),
+      rest.filter((i) => i.category.startsWith('OTT-Posters')),
+      rest.filter((i) => i.category === 'Channel-Banners'),
+    ];
+    const deal = Array.from({ length: n }, () => ({ yt: [], po: [], ba: [] }));
+    cats[0].forEach((it, k) => deal[k % n].yt.push(it));
+    cats[1].forEach((it, k) => deal[(k + 1) % n].po.push(it));
+    cats[2].forEach((it, k) => deal[(n - 1 - k) % n].ba.push(it));   // banners go to the rows with fewer thumbnails
+    return deal.map((d, ri) => {
+      const out = [];
+      // rhythm: two thumbnails, a poster, two thumbnails, a banner …
+      let turn = 0;
+      while (d.yt.length || d.po.length || d.ba.length) {
+        out.push(...d.yt.splice(0, 2));
+        if (turn % 2 === 0 ? d.po.length : !d.ba.length && d.po.length) out.push(d.po.shift());
+        else if (d.ba.length) out.push(d.ba.shift());
+        turn++;
+      }
+      if (vid[ri]) out.splice(Math.min(2, out.length), 0, vid[ri]);
+      return out;
+    });
   }
 
   function makeItem(it, h) {
@@ -59,7 +86,7 @@
   function build() {
     const phone = phoneMq.matches;
     const h = phone ? 104 : Math.max(150, Math.min(230, window.innerWidth * 0.145));
-    const gap = phone ? 10 : 16;
+    const gap = phone ? 6 : 10;
     tilt.style.setProperty('--rw-h', `${h}px`);
     tilt.style.setProperty('--rw-gap', `${gap}px`);
     const span = tilt.offsetWidth || window.innerWidth * 1.5;
@@ -79,7 +106,14 @@
       seq.concat(seq).forEach((it) => track.append(makeItem(it, h)));
       const dir = ri % 2 === 0 ? -1 : 1;                   // right-to-left, left-to-right, …
       const speed = (phone ? 18 : 26) * [1, 0.82, 1.12, 0.9][ri % 4];
-      const r = { row, track, width, dir, speed, x: keep[ri] != null ? keep[ri] % width : -width * (0.15 + 0.2 * ri), paused: false };
+      // start with the row's Viduthalai piece near the middle of the stage (a little staggered per row)
+      let x0 = -width * (0.15 + 0.2 * ri);
+      const vi = set.findIndex(isVid);
+      if (vi >= 0) {
+        const left = set.slice(0, vi).reduce((w, it) => w + aspectOf(it) * h + gap, 0) + width;   // in the second copy
+        x0 = span / 2 - (left + aspectOf(set[vi]) * h / 2) + [-0.12, 0.1, -0.04, 0.14][ri % 4] * window.innerWidth;
+      }
+      const r = { row, track, width, dir, speed, x: keep[ri] != null ? keep[ri] : x0, paused: false };
       row.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && e.target.closest('.rw-item')) r.paused = true; });
       row.addEventListener('pointerout', (e) => { if (!row.contains(e.relatedTarget) || !e.relatedTarget.closest('.rw-item')) r.paused = false; });
       return r;
