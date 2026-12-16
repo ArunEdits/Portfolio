@@ -1,0 +1,194 @@
+/* 12-work-modal — part of the page styles, loaded in order from index.html */
+/* C1 / C2: Unified #work tab switcher & active inline YouTube card state */
+/* AD5: Sliding jump-pill indicator & optical typography */
+.work-tab-btn {
+  position: relative;
+  z-index: 1;
+  color: rgba(203, 233, 253, 0.78);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  transition: color 220ms ease;
+}
+.work-tab-btn:hover {
+  color: #e6f2ff;
+}
+.work-tab-btn.is-active {
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(203, 233, 253, 0.32);
+}
+.work-tab-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 0;
+  border-radius: 9999px;
+  background: rgba(11, 44, 177, 0.72);
+  border: 1px solid rgba(108, 184, 255, 0.5);
+  box-shadow: 0 0 18px rgba(55, 129, 252, 0.38), inset 0 1px 1px rgba(203, 233, 253, 0.28);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+.work-hub-tabs {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  align-self: flex-start;
+}
+/* AD1: Origin-anchored modal transitions */
+#projectModal {
+  opacity: 0;
+  transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+#projectModal.is-open {
+  opacity: 1;
+}
+#projectModal.is-closing {
+  opacity: 0;
+  pointer-events: none;
+}
+#projectModalShell {
+  transform: scale(0.94);
+  opacity: 0;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  will-change: transform, opacity;
+}
+#projectModal.is-open #projectModalShell {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+/* AD2: Instant pointer-down press compression */
+#navCtaBtn:active,
+.work-tab-btn:active,
+.gallery-filter-btn:active,
+.work-playlist-btn:active,
+.about-visual-switch:active,
+#carouselPrevBtn:active,
+#carouselNextBtn:active,
+#modalCloseBtn:active,
+#modalExternalLink:active,
+#inlineCinemaPlayBtn:active,
+#contactForm button[type="submit"]:active,
+#sprocketContainer .sp-step-btn:active,
+#sprocketContainer .sp-cut-btn:active {
+  transform: scale(0.95);
+  transition: transform 90ms ease-out !important;
+}
+#sprocketContainer .sp-arc-card:active .sp-arc-card-inner,
+.youtube-card:active,
+.gallery-card:active {
+  transform: scale(0.985);
+  transition: transform 90ms ease-out !important;
+}
+/* AD4: Accessibility fallbacks for reduced-transparency and high-contrast */
+@media (prefers-reduced-transparency: reduce) {
+  #siteHeader.is-over-content #homeLink,
+  .work-hub-tabs,
+  .work-tab-indicator,
+  #projectModal,
+  #projectModalShell,
+  [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  #siteHeader.is-over-content #homeLink,
+  .work-hub-tabs,
+  #projectModalShell,
+  [class*="backdrop-blur"] {
+    background-color: #050c24 !important;
+  }
+  #projectModal {
+    background-color: rgba(2, 3, 10, 0.96) !important;
+  }
+  #sprocketContainer .sp-reel-pill,
+  #sprocketContainer .sp-cut-btn,
+  #sprocketContainer .sp-step-btn {
+    background: #071236 !important;
+  }
+}
+@media (prefers-contrast: more) {
+  #siteHeader.is-over-content #homeLink,
+  .work-hub-tabs,
+  #projectModalShell,
+  #sprocketContainer .sp-arc-card-inner,
+  #sprocketContainer .sp-cut-btn {
+    border-color: rgba(169, 214, 255, 0.8) !important;
+  }
+  .work-tab-btn,
+  .text-on-surface-variant {
+    color: #d6ebff !important;
+  }
+}
+.youtube-card.is-playing {
+  border-color: rgba(108, 184, 255, 0.85);
+  box-shadow: 0 18px 48px rgba(25, 81, 252, 0.38), 0 0 28px rgba(108, 184, 255, 0.28);
+}
+.youtube-card.is-playing .yt-card-status {
+  color: #6cb8ff;
+}
+.work-hub-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+@media (min-width: 1024px) {
+  .work-hub-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+@media (min-width: 1024px) {
+  .work-hub-tabs { align-self: flex-end; }
+}
+#inlineCinemaStage {
+  box-shadow: 0 24px 70px rgba(2, 3, 10, 0.85), 0 0 40px rgba(25, 81, 252, 0.2);
+}
+.work-playlist-btn {
+  background: rgba(2, 3, 10, 0.55);
+  color: rgba(203, 233, 253, 0.78);
+  border: 1px solid rgba(108, 184, 255, 0.22);
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+.work-playlist-btn:hover {
+  color: #cbe9fd;
+  border-color: rgba(108, 184, 255, 0.55);
+}
+.work-playlist-btn.is-active {
+  background: rgba(11, 44, 177, 0.7);
+  color: #ffffff;
+  border-color: rgba(108, 184, 255, 0.75);
+  box-shadow: 0 0 14px rgba(55, 129, 252, 0.45);
+}
+.work-scroll-section {
+  scroll-margin-top: 5.5rem;
+}
+.about-visual-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: rgba(11, 44, 177, 0.38);
+  border: 1px solid rgba(108, 184, 255, 0.35);
+  color: rgba(203, 233, 253, 0.88);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+.about-visual-switch:hover {
+  background: rgba(25, 81, 252, 0.65);
+  border-color: rgba(108, 184, 255, 0.75);
+  color: #ffffff;
+}
+.about-visual-switch.is-keycap {
+  background: rgba(25, 81, 252, 0.72);
+  border-color: rgba(108, 184, 255, 0.8);
+  color: #ffffff;
+}

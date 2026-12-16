@@ -1,0 +1,197 @@
+/* Loader: a galaxy of video colour blocks → PRESS START → slit-scan zoom → hard cut to the hero.
+   Self-contained: every class/id starts with ldr-. See loader/README.md. */
+
+html.ldr-on,
+html.ldr-on body { overflow: hidden; }
+
+#ldr {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #02030a;
+  color: #e9eef7;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+#ldr canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Cinematic layers: vignette, film grain, letterbox bars */
+.ldr-vignette,
+.ldr-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ldr-vignette {
+  background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.6) 100%);
+}
+.ldr-grain {
+  inset: -50%;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: ldrGrain 0.6s steps(5) infinite;
+}
+@keyframes ldrGrain {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-6%, 4%); }
+  40%  { transform: translate(5%, -7%); }
+  60%  { transform: translate(-3%, 6%); }
+  80%  { transform: translate(7%, 2%); }
+  100% { transform: translate(0, 0); }
+}
+/* letterbox: closes in to widescreen when the jump starts, opens again on the release */
+.ldr-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #000;
+  pointer-events: none;
+  transition: height 900ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.ldr-bar-t { top: 0; }
+.ldr-bar-b { bottom: 0; }
+#ldr.ldr-go .ldr-bar { height: 11vh; }
+#ldr.ldr-go.ldr-iris .ldr-bar { height: 0; transition-duration: 1100ms; }
+
+/* HUD */
+.ldr-hud {
+  position: absolute;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(233, 238, 247, 0.55);
+  transition: opacity 260ms ease;
+}
+.ldr-tl { top: 24px; left: 24px; }
+.ldr-bl { bottom: 24px; left: 24px; }
+.ldr-tr { top: 16px; right: 16px; }
+.ldr-br { bottom: 16px; right: 16px; }
+@media (min-width: 640px) {
+  .ldr-tl { top: 32px; left: 40px; }
+  .ldr-bl { bottom: 32px; left: 40px; }
+  .ldr-tr { top: 24px; right: 32px; }
+  .ldr-br { bottom: 24px; right: 32px; }
+}
+.ldr-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: #d97757;
+  vertical-align: 1px;
+}
+
+/* Small text buttons (skip, sound): 44px touch targets */
+.ldr-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+.ldr-btn:hover { color: rgba(255, 255, 255, 0.9); }
+.ldr-btn:focus-visible,
+.ldr-start:focus-visible {
+  outline: 2px solid #d97757;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* PRESS START */
+.ldr-start {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 12px 22px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em; /* keeps the tracked text optically centred */
+  text-transform: uppercase;
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+  animation: ldrPulse 2.4s ease-in-out infinite;
+  transition: opacity 220ms ease;
+}
+.ldr-start::before,
+.ldr-start::after {
+  content: "";
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  margin: 0 16px;
+  vertical-align: middle;
+  background: rgba(255, 255, 255, 0.45);
+}
+@keyframes ldrPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* After the key press the HUD gets out of the way */
+#ldr.ldr-go .ldr-hud,
+#ldr.ldr-go .ldr-start { opacity: 0; pointer-events: none; animation: none; }
+
+/* Release: the landing page opens from the vanishing point (radius set by loader.js each frame) */
+#ldr.ldr-iris {
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--ldr-r, 0px), #000 calc(var(--ldr-r, 0px) + 70px));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--ldr-r, 0px), #000 calc(var(--ldr-r, 0px) + 70px));
+}
+
+/* Outro J: the page opens through a horizontal slit along the horizon (half-height set by
+   loader.js each frame). The letterbox bars stay; the slit opens through them. */
+#ldr.ldr-slit {
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom,
+    #000 calc(50% - var(--ldr-h, 0px) - 24px), transparent calc(50% - var(--ldr-h, 0px)),
+    transparent calc(50% + var(--ldr-h, 0px)), #000 calc(50% + var(--ldr-h, 0px) + 24px));
+  mask-image: linear-gradient(to bottom,
+    #000 calc(50% - var(--ldr-h, 0px) - 24px), transparent calc(50% - var(--ldr-h, 0px)),
+    transparent calc(50% + var(--ldr-h, 0px)), #000 calc(50% + var(--ldr-h, 0px) + 24px));
+}
+
+/* Reduced motion: no jump, the intro just fades */
+#ldr.ldr-fade { transition: opacity 400ms ease; opacity: 0; }
+
+/* Arrival: the hero settles in right after the hard cut */
+html.ldr-arrive #heroGlobeCanvas {
+  animation: ldrArriveGlobe 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+html.ldr-arrive #heroContent .hero-hello,
+html.ldr-arrive #heroContent .hero-role {
+  animation: ldrArriveText 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+html.ldr-arrive #heroContent .hero-role { animation-delay: 140ms; }
+@keyframes ldrArriveGlobe {
+  from { transform: scale(1.12); filter: brightness(1.8); }
+  to   { transform: none; filter: none; }
+}
+@keyframes ldrArriveText {
+  from { opacity: 0; transform: scale(1.08); filter: blur(10px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ldr-start,
+  .ldr-grain { animation: none; }
+  html.ldr-arrive #heroGlobeCanvas,
+  html.ldr-arrive #heroContent .hero-hello,
+  html.ldr-arrive #heroContent .hero-role { animation: none; }
+}

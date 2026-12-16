@@ -1,0 +1,139 @@
+/* 17-rolling-wall — Thumbnails & Posters opens as a tilted wall whose rows roll in alternating directions
+   (js/site/20-rolling-wall.js). "View all" or a filter switches to the poster wall (16-poster-wall). */
+#workTabGallery.rw-mode .pw-wall,
+#workTabGallery.rw-mode .pw-count { display: none !important; }
+#workTabGallery:not(.rw-mode) .rw { display: none; }
+
+.rw { position: relative; margin-top: 8px; }
+.rw-stage {
+  position: relative;
+  height: clamp(460px, 74vh, 780px);
+  overflow: hidden;
+  /* the wall melts into the page on every edge */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+  mask-composite: intersect;
+}
+.rw-tilt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rw-gap, 16px);
+  /* depth like a streaming-app wall: far on the left, close on the right, rows running down to the right */
+  transform: translate(-50%, -50%) perspective(1700px) rotateY(-16deg) rotateX(6deg) rotateZ(8deg);
+}
+.rw-row { position: relative; height: var(--rw-h, 210px); pointer-events: none; }   /* only the pieces take the pointer */
+.rw-track { position: absolute; left: 0; top: 0; height: 100%; display: flex; gap: var(--rw-gap, 16px); will-change: transform; }
+.rw-item {
+  position: relative;
+  flex: none;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #070b1c;
+  cursor: zoom-in;
+  pointer-events: auto;
+  box-shadow: 0 0 0 1px rgba(108, 184, 255, 0.10), 0 14px 28px -16px rgba(0, 0, 0, 0.9);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease, filter 260ms ease;
+}
+/* a soft light passes once across the piece under the pointer */
+.rw-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.16) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.rw-item:hover::after { transform: translateX(120%); transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+/* the rest of the wall steps back a little */
+.rw-stage:has(.rw-item:hover) .rw-item:not(:hover) { filter: brightness(0.72) saturate(0.9); }
+.rw-item img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.rw-item:hover,
+.rw-item:focus-visible {
+  transform: translateY(-3px) scale(1.035);
+  filter: brightness(1.08);
+  z-index: 3;
+  outline: none;
+  box-shadow: 0 0 0 1px rgba(203, 233, 253, 0.55), 0 22px 40px -16px rgba(0, 0, 0, 0.95), 0 0 26px -8px rgba(55, 129, 252, 0.5);
+}
+.rw-item:active { transform: translateY(-1px) scale(1.02); }
+
+/* pause / play: a 32px disc at the stage's lower right */
+.rw-pause {
+  position: absolute;
+  right: clamp(14px, 3vw, 40px);
+  bottom: 14px;
+  z-index: 5;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(108, 184, 255, 0.45);
+  background: rgba(2, 3, 10, 0.75);
+  color: #cbe9fd;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.rw-pause::after { content: ""; position: absolute; inset: -6px; }   /* 44px hit area */
+.rw-pause:hover { background: rgba(25, 81, 252, 0.6); border-color: #cbe9fd; }
+.rw-pause:focus-visible { outline: 2px solid #6cb8ff; outline-offset: 3px; }
+.rw-pause svg { width: 12px; height: 12px; }
+
+.rw-actions { display: flex; justify-content: center; margin-top: 18px; }
+.rw-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  border: 1px solid rgba(108, 184, 255, 0.45);
+  background: rgba(11, 44, 177, 0.3);
+  color: #f4f7ff;
+  font: 600 15px/1 "Jost", sans-serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+.rw-all:hover { background: rgba(25, 81, 252, 0.6); border-color: #cbe9fd; transform: translateY(-1px); }
+.rw-all:active { transform: translateY(1px) scale(0.985); }
+.rw-all:focus-visible { outline: 2px solid #6cb8ff; outline-offset: 3px; }
+.rw-all span { font: 500 12px/1 "JetBrains Mono", monospace; letter-spacing: 0.16em; color: #6cb8ff; }
+
+/* in the poster wall: a way back to the rolling view, beside the count */
+.rw-back {
+  margin-left: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #cbe9fd;
+  font: 500 12px/1 "JetBrains Mono", monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(108, 184, 255, 0.5);
+  cursor: pointer;
+  min-height: 44px;
+}
+.rw-back:hover { color: #fff; text-decoration-color: #fff; }
+#workTabGallery.rw-mode .rw-back { display: none; }
+
+@media (max-width: 639px) {
+  .rw-stage { height: clamp(360px, 52vh, 460px); }
+  .rw-tilt { width: 190%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rw-item { transition: none; }
+  .rw-item:hover { transform: none; }
+  .rw-item:hover::after { transition: none; transform: translateX(-120%); }
+  .rw-pause { display: none; }
+}

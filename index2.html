@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arun — Video Editor, Graphic Designer &amp; Digital Marketing Executive</title>
+  <meta name="description" content="Portfolio of Arun — Video editor, graphic designer, and digital marketing executive crafting trailers, promos, thumbnails, OTT masters, and brand visuals for films, OTT, and YouTube.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23cbe9fd'/%3E%3Cstop offset='50%25' stop-color='%233781fc'/%3E%3Cstop offset='100%25' stop-color='%230b2cb1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%2302030a'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%236cb8ff' stroke-opacity='0.35' stroke-width='2'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='28' fill='url(%23g)'%3EA%3C/text%3E%3C/svg%3E">
+  <!-- Compiled Tailwind (rebuild with `npm run build:css` after changing classes) -->
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/site/01-base.css">
+  <link rel="stylesheet" href="css/site/02-header.css">
+  <link rel="stylesheet" href="css/site/03-hero-type.css">
+  <link rel="stylesheet" href="css/site/04-titles-statement.css">
+  <link rel="stylesheet" href="css/site/05-reels.css">
+  <link rel="stylesheet" href="css/site/06-film-contact.css">
+  <link rel="stylesheet" href="css/site/07-stage-marquee.css">
+  <link rel="stylesheet" href="css/site/08-clients.css">
+  <link rel="stylesheet" href="css/site/09-gallery-carousel.css">
+  <link rel="stylesheet" href="css/site/10-galaxy.css">
+  <link rel="stylesheet" href="css/site/11-experience.css">
+  <link rel="stylesheet" href="css/site/12-work-modal.css">
+  <link rel="stylesheet" href="css/site/13-sprocket.css">
+  <link rel="stylesheet" href="css/site/14-design-pass.css">
+  <link rel="stylesheet" href="astronaut/astronaut.css">
+  <link rel="stylesheet" href="css/site/15-effects.css">
+  <link rel="stylesheet" href="css/site/16-poster-wall.css">
+  <link rel="stylesheet" href="css/site/17-rolling-wall.css">
+  <link rel="stylesheet" href="loader/loader.css">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-electric-blue/40 selection:text-frost-blue">
+  <!-- Intro loader (loader/README.md): galaxy of colour blocks → press start → slit-scan jump -->
+  <script src="loader/loader.js"></script>
+
+  <!-- Ambient Background Layers -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+    <!-- Deep black-navy vertical gradient wash -->
+    <div class="absolute inset-0 bg-gradient-to-b from-abyss-black via-deep-navy/25 to-abyss-black"></div>
+
+    <!-- Faint galaxy starfield carried through the whole page -->
+    <div class="global-starfield"></div>
+
+    <!-- Subtle floating light dust particles -->
+    <span class="dust-particle absolute top-[18%] left-[14%] w-1 h-1 rounded-full bg-frost-blue/60 shadow-[0_0_8px_#6cb8ff]" style="--dur: 6.5s; --delay: 0s;"></span>
+    <span class="dust-particle absolute top-[26%] left-[78%] w-1.5 h-1.5 rounded-full bg-ice-glow/50 shadow-[0_0_10px_#3781fc]" style="--dur: 8s; --delay: 1.2s;"></span>
+    <span class="dust-particle absolute top-[44%] left-[22%] w-1 h-1 rounded-full bg-sky-blue/60 shadow-[0_0_8px_#3781fc]" style="--dur: 7.4s; --delay: 2.1s;"></span>
+    <span class="dust-particle absolute top-[58%] left-[84%] w-1 h-1 rounded-full bg-frost-blue/50 shadow-[0_0_8px_#6cb8ff]" style="--dur: 9s; --delay: 0.7s;"></span>
+    <span class="dust-particle absolute top-[74%] left-[12%] w-1.5 h-1.5 rounded-full bg-ice-glow/40 shadow-[0_0_10px_#1951fc]" style="--dur: 8.5s; --delay: 1.8s;"></span>
+    <span class="dust-particle absolute top-[86%] left-[68%] w-1 h-1 rounded-full bg-frost-blue/55 shadow-[0_0_8px_#6cb8ff]" style="--dur: 6.8s; --delay: 2.6s;"></span>
+  </div>
+
+  <!-- Right-Aligned Bare Navigation Header (hides past landing page) -->
+  <header id="siteHeader" class="fixed top-5 sm:top-7 inset-x-0 z-50 px-5 sm:px-10 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <a id="homeLink" href="#home" aria-label="Arun — back to top" class="pointer-events-auto inline-flex items-center gap-2 text-frost-blue font-headline text-title-lg tracking-tight hover:text-ice-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+        <span class="w-2 h-2 rounded-full bg-electric-blue shadow-[0_0_8px_#3781fc]" aria-hidden="true"></span>
+        <span aria-hidden="true">A<span class="home-rest">run</span></span>
+      </a>
+
+      <nav id="siteNav" aria-label="Primary Navigation" class="pointer-events-auto relative flex items-center">
+        <div id="navLinksWrap" class="hidden md:flex items-center gap-7 overflow-hidden">
+          <a href="#about" data-nav-link="about" class="nav-link font-label text-label-lg whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
+            About
+          </a>
+        </div>
+
+        <a id="navCtaBtn" href="mailto:arunkumar.edits@gmail.com" class="relative z-10 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-deep-navy via-cobalt-blue to-electric-blue text-on-primary font-label text-label-sm sm:text-label-lg whitespace-nowrap border border-ice-glow/45 shadow-[0_0_22px_rgba(25,81,252,0.5),inset_0_1px_1px_rgba(203,233,253,0.4)] hover:shadow-[0_0_32px_rgba(55,129,252,0.85),inset_0_1px_2px_rgba(203,233,253,0.65)] transition-shadow duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+          <span>Contact</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Mobile quick-jump links row (collapses cleanly on scroll) -->
+    <nav id="mobileQuickNav" aria-label="Mobile Quick Navigation" class="md:hidden pointer-events-auto flex items-center justify-center gap-6 pt-3 overflow-hidden">
+      <a href="#about" data-nav-link="about" class="nav-link font-label text-label-sm whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
+        About
+      </a>
+    </nav>
+  </header>
+
+  <main class="relative z-10 min-h-screen">
+
+    <!-- HERO SECTION (E1 2001 Earth-Rise + E2 Compact Editorial Scale + E4 Log 01/06 Orbital Sequence + H5 Eyebrow) -->
+    <div class="film-scene" data-film-scene="00" data-film-title="Opening" data-film-hold="2.15" data-film-statement><div class="film-frame" data-film-frame>
+    <section id="home" class="relative min-h-screen flex flex-col justify-center px-5 sm:px-10 pt-20 pb-[30vh] overflow-hidden">
+      <div id="heroStage" class="absolute inset-0 flex flex-col justify-center px-5 sm:px-10 pt-24 pb-[50vh]">
+        <!-- Live 3D Rotating Earth-Rise & Sun Horizon Canvas (2001-inspired) -->
+        <canvas id="heroGlobeCanvas" class="pointer-events-none absolute inset-0 w-full h-full z-0" aria-hidden="true"></canvas>
+        <!-- Seamless bottom edge melt into #02030a -->
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-abyss-black via-abyss-black/85 to-transparent z-[1]" aria-hidden="true"></div>
+
+        <!-- Left-Rail Minimal Hero Typography (E4 + H2 + E2 + H5) -->
+        <div id="heroContent" class="hero-layout">
+          <!-- Title: centered in the sky above the sun (the page's main heading) -->
+          <h1 class="hero-hello">I&#39;m Arun</h1>
+          <p class="hero-role">Video Editor &amp; Graphic Designer</p>
+
+          <!-- Corner slate, paired with the scroll cue in the opposite corner -->
+          <span class="hero-slate hero-enter font-mono uppercase">Log 01/06 · Orbital</span>
+        </div>
+
+        <!-- Stanza27-inspired Scroll Cue (bottom-right corner) -->
+        <button id="heroScrollCue" type="button" aria-label="Scroll to portfolio sections" class="absolute bottom-5 sm:bottom-7 right-5 sm:right-10 z-10 p-2 text-frost-blue/80 hover:text-frost-blue transition-opacity duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow rounded-full">
+          <svg viewBox="0 0 22 42" width="20" height="38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="10" width="14" height="22" rx="7"></rect>
+            <path d="M11 14v4"></path>
+            <path class="scroll-cue-chevron" d="M7 36 11 40 15 36"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+    </div></div>
+
+    <!-- STATEMENT: with the film scroll it plays as a mask over the hero (see #statementMask);
+         otherwise (reduced motion / no JS) it is this plain section -->
+    <section id="statement" class="statement-static" aria-label="Statement">
+      <h2 class="statement-static-text">I Edit Stories.<br>I Design Impact.</h2>
+    </section>
+
+    <!-- INNER SECTIONS WITH SUBTLE GRID TEXTURE -->
+    <div id="innerFlowContainer" class="relative bg-grid-texture">
+      <!-- ABOUT ME SECTION (Editorial Split + Contact-Sheet Card) -->
+      <div class="film-scene" data-film-scene="01" data-film-title="About" data-film-hold="0.8" data-film-out="fade" data-film-under><div class="film-frame" data-film-frame>
+      <section id="about" class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28 overflow-visible">
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div class="lg:col-span-5 flex flex-col gap-5">
+            <div class="flex flex-col gap-2">
+              <span class="reveal-text font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 02/06 · Mission Profile</span>
+              <h2 class="section-title reveal-text font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface" style="--reveal-delay: 60ms;">
+                About Me
+              </h2>
+            </div>
+            <p class="font-label text-label-lg text-ice-glow/90">
+              Film, OTT &amp; Digital Visuals
+            </p>
+
+            <!-- Tactile Contact-Sheet / Polaroid-Inspired Dark Card (steady container for crisp hover/iframe) -->
+            <div class="group relative mt-2 block w-full max-w-[350px] p-3 pb-4 rounded-xl -rotate-2 bg-surface-container/95 border border-ice-glow/30 shadow-[0_22px_56px_rgba(2,3,10,0.9),0_0_32px_rgba(25,81,252,0.18),inset_0_1px_1px_rgba(203,233,253,0.18)] hover:border-ice-glow/65 hover:shadow-[0_26px_64px_rgba(25,81,252,0.32)] transition-[border-color,box-shadow] duration-state-change">
+              <div class="flex items-center justify-between pb-2.5 px-1 font-mono text-[11px] tracking-widest text-ice-glow/75 uppercase">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-ember-arrow shadow-[0_0_8px_#e8472b]" aria-hidden="true"></span>
+                  <span>CUT 01 // EDIT BAY</span>
+                </span>
+                <button id="aboutVisualToggle" type="button" role="switch" aria-checked="false" aria-label="Toggle between photo and 3D Keycap Cluster" class="about-visual-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+                  <span id="aboutVisualToggleLabel">Keycap ⇄</span>
+                </button>
+              </div>
+              <div class="rounded-lg overflow-hidden bg-abyss-black border border-ice-glow/15">
+                <img id="aboutAstronautImg" src="images/about_astronaut.jpg" alt="Astronaut in deep crimson frame — Edit Bay visual" class="w-full h-[380px] block object-cover" style="object-position: 50% 35%;">
+                <iframe id="aboutKeycapFrame" data-src="images/edit_keycap_cluster_3d.html" title="Interactive 3D Edit Keycap Cluster" class="hidden w-full h-[380px] block border-0" loading="lazy"></iframe>
+              </div>
+              <div class="flex items-center justify-between pt-3 px-1">
+                <span class="font-headline text-sm text-on-surface tracking-tight">Premiere · DaVinci · After FX</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editorial 2-Beat Narrative Split -->
+          <div class="lg:col-span-7 flex flex-col gap-5 sm:gap-6">
+          <div class="flex flex-col gap-6 p-6 sm:p-9 rounded-xl bg-deep-navy/30 backdrop-blur-xl border border-ice-glow/20 shadow-[0_16px_48px_rgba(2,3,10,0.65),inset_0_1px_1px_rgba(203,233,253,0.16)]">
+            <!-- Beat 1: Positioning Manifesto with Expressive Script Accent -->
+            <p class="reveal-text font-display text-2xl sm:text-3xl leading-[1.2] tracking-tight text-on-surface text-balance" style="--reveal-delay: 60ms;">
+              From <span class="heading-accent text-blue-gradient">on-set cuts</span> to theatrical trailers &amp; high-CTR screens.
+            </p>
+
+            <!-- Beat 2: Concise Craft & Collaboration Paragraph -->
+            <p class="font-body text-body-md md:text-body-lg text-on-surface-variant text-pretty">
+              No filler, no guesswork — 6+ years inside film production houses and digital studios turning raw footage and creative briefs into OTT-compliant masters, scroll-stopping thumbnails, and cohesive campaign visuals built to perform.
+            </p>
+
+            <!-- Stat Pills -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <span data-component-id="badge-pill" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cobalt-blue/25 backdrop-blur-md border border-sky-blue/35 text-frost-blue shadow-[inset_0_1px_1px_rgba(203,233,253,0.2)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-blue"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">6+ Years</span>
+              </span>
+              <span data-component-id="badge-pill" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cobalt-blue/25 backdrop-blur-md border border-sky-blue/35 text-frost-blue shadow-[inset_0_1px_1px_rgba(203,233,253,0.2)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-blue"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Film and OTT</span>
+              </span>
+              <span data-component-id="badge-pill" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cobalt-blue/25 backdrop-blur-md border border-sky-blue/35 text-frost-blue shadow-[inset_0_1px_1px_rgba(203,233,253,0.2)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-blue"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">YouTube</span>
+              </span>
+              <span data-component-id="badge-pill" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cobalt-blue/25 backdrop-blur-md border border-sky-blue/35 text-frost-blue shadow-[inset_0_1px_1px_rgba(203,233,253,0.2)]">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-blue"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Graphic Design</span>
+              </span>
+            </div>
+          </div>
+          </div>
+        </div>
+      </section>
+      </div></div>
+
+    </div>
+  </main>
+
+  <!-- Statement mask: black screen with the words cut out as windows (white + multiply = see-through).
+       Built for the film scroll only; driven by initFilmScenes. -->
+  <div id="statementMask" class="statement-mask" aria-hidden="true">
+    <div class="statement-mask-text">
+      <span class="sm-line"><span><span class="sm-pv">I</span> ED<span class="sm-pv">I</span><span class="sm-pv" data-stem="t">T</span></span> <span>S<span class="sm-pv" data-stem="t">T</span>OR<span class="sm-pv">I</span>ES.</span></span>
+      <span class="sm-line"><span><span class="sm-pv">I</span> DES<span class="sm-pv">I</span>GN</span> <span><span class="sm-pv">I</span>MPAC<span class="sm-pv" data-stem="t">T</span>.</span></span>
+    </div>
+  </div>
+
+  <script src="js/site/01-film-scenes.js"></script>
+
+
+  <!-- Artwork & Video Showcase Modal (AD1: Origin-Anchored) -->
+  <div id="projectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-abyss-black/85 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="projectModalShell" class="w-full max-w-3xl rounded-xl overflow-hidden bg-surface-container/95 border border-ice-glow/35 shadow-[0_24px_80px_rgba(2,3,10,0.95),0_0_40px_rgba(25,81,252,0.28)]">
+      <div class="w-full max-h-[70vh] relative overflow-hidden bg-abyss-black flex items-center justify-center">
+        <img id="modalImage" src="" alt="" class="w-full max-h-[70vh] object-contain">
+        <div id="modalReelWrap" class="hidden w-full relative bg-abyss-black"></div>
+        <div id="modalVideoWrap" class="hidden w-full aspect-video relative bg-abyss-black">
+          <iframe id="modalVideoFrame" title="YouTube Showcase Player" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+      </div>
+      <div class="p-6 flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-4">
+          <h3 id="modalTitle" class="font-headline text-headline-md text-on-surface"></h3>
+          <button id="modalCloseBtn" type="button" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Close dialog" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-deep-navy/60 border border-ice-glow/30 text-frost-blue hover:border-ice-glow/70 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p id="modalDesc" class="font-body text-body-md text-on-surface-variant"></p>
+          <a id="modalExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cobalt-blue/40 border border-ice-glow/35 font-label text-label-sm text-frost-blue hover:bg-electric-blue/70 hover:border-frost-blue/70 transition-colors shrink-0">
+            Watch on YouTube ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/site/02-header-nav.js"></script>
+  <script src="js/site/03-modal.js"></script>
+  <script src="js/site/04-about-visual.js"></script>
+  <script src="js/site/06-text-reveal.js"></script>
+  <script src="js/site/11-cursor.js"></script>
+  <script src="js/site/12-hero-globe.js"></script>
+  <script src="js/site/16-hero-scroll-cue.js"></script>
+  <!-- Smooth scroll: Lenis 1.3.30 (MIT, darkroomengineering/lenis — js/vendor/lenis.LICENSE.txt) -->
+  <script src="js/vendor/lenis.min.js"></script>
+  <script src="js/site/18-scroll-effects.js"></script>
+</body>
+</html>

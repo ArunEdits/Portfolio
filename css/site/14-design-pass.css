@@ -1,0 +1,150 @@
+/* 14-design-pass — part of the page styles, loaded in order from index.html */
+/* ================= Design pass: hierarchy, readability, touch, phone layout ================= */
+/* the ampersand in titles is set light and lowercase-sized */
+.section-title .title-amp {
+  font-family: "Jost", sans-serif;
+  font-weight: 300;
+  text-transform: none;
+  font-size: 0.92em;
+  margin: 0 0.1em;
+}
+/* First Work chapter heading (Trailers & Reels), matching Thumbnails & Posters and OTT & Commercial */
+.work-chapter-head { margin-top: 40px; margin-bottom: -8px; }
+@media (min-width: 768px) { .work-chapter-head { margin-top: 56px; } }
+
+
+/* Contact: the email as plain text (no pill), the same size as before; underline on hover */
+.contact-mail {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;          /* still an easy tap target */
+  font-size: clamp(16px, 1.7vw, 24px);
+  letter-spacing: -0.01em;
+}
+
+/* Readability floor: no text under 12px, labels at ~90% strength */
+html .text-\[11px\] { font-size: 12px; }
+html .text-ice-glow\/75, html .text-ice-glow\/80, html .text-ice-glow\/85 { color: rgba(108, 184, 255, 0.92); }
+html .text-on-surface-variant\/75 { color: rgba(159, 179, 217, 0.92); }
+html .text-frost-blue\/85 { color: rgba(203, 233, 253, 0.95); }
+.about-visual-switch, #aboutVisualToggleLabel { font-size: 12px; }
+.odyssey-year-end { font-size: 12px; color: rgba(108, 184, 255, 0.9); }
+.panoramic-caption-label { font-size: 12px; line-height: 16px; }
+.reel-card-tag { font-size: 11px; }
+.reel-badge { font-size: 12px; }
+body #sprocketContainer .sp-brand-label,
+body #sprocketContainer .sp-reel-pill,
+body #sprocketContainer .sp-kicker,
+body #sprocketContainer .sp-jump-label,
+body #sprocketContainer .sp-cut-btn,
+body #sprocketContainer .sp-film-pill,
+body #sprocketContainer .sp-scroll-hint { font-size: 12px; }
+body #sprocketContainer .sp-jump-label { color: rgba(108, 184, 255, 0.92); }
+body #sprocketContainer .sp-scroll-hint { color: rgba(203, 233, 253, 0.85); }
+body #sprocketContainer .sp-hud-label { font-size: 10px; }
+body #sprocketContainer .sp-ratio-tag { font-size: 11px; }
+
+/* Phones and touch screens: every control at least 44px to tap */
+@media (pointer: coarse), (max-width: 767px) {
+  .work-tab-btn,
+  .gallery-filter-btn,
+  .about-visual-switch,
+  .reel-deck-ext,
+  #viewModeStripBtn,
+  #viewModeGridBtn,
+  .hit-44,
+  body #sprocketContainer .sp-cut-btn { position: relative; }
+  .work-tab-btn::after,
+  .gallery-filter-btn::after,
+  .about-visual-switch::after,
+  .reel-deck-ext::after,
+  #viewModeStripBtn::after,
+  #viewModeGridBtn::after,
+  .hit-44::after,
+  body #sprocketContainer .sp-cut-btn::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+  body #sprocketContainer .sp-step-btn,
+  #carouselPrevBtn,
+  #carouselNextBtn,
+  .reel-deck-nav { width: 44px; height: 44px; }
+  body #sprocketContainer .sp-cut-dots { row-gap: 10px; }
+}
+
+/* Phone layout fixes */
+@media (max-width: 639px) {
+  /* Work tabs: three equal pills that fit the screen instead of being cut off */
+  .work-hub-tabs { width: 100%; }
+  .work-hub-tabs .work-tab-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 6px;
+    white-space: normal;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .work-hub-tabs .work-tab-indicator { border-radius: 18px; }
+  .work-hub-tabs, .work-hub-tabs .work-tab-btn { border-radius: 22px; }
+  /* Sprocket top bar: labels stay on one line; the pill moves under the label when needed */
+  body #sprocketContainer .sp-top-bar { flex-wrap: wrap; gap: 8px 12px; }
+  body #sprocketContainer .sp-brand-label,
+  body #sprocketContainer .sp-reel-pill { white-space: nowrap; letter-spacing: 0.08em; }
+  /* Thumbnails header: title on its own line, then filters (scrollable) and the view toggle on one line */
+  #workTabGallery .section-title { flex-basis: 100%; }
+  #workTabGallery [role="tablist"] { flex: 1 1 0; }
+  /* Credits at the readable minimum */
+  .end-credits p { font-size: 12px; }
+  /* Contact: the slate sits centred in its space instead of leaving an empty screen above it */
+  .contact-slate { justify-content: center; padding-top: 72px; }
+}
+
+/* ================= Design pass 2 (critique follow-up) ================= */
+/* Readable body copy: regular weight and a brighter grey on navy */
+.text-body-lg { font-weight: 400; }
+.text-on-surface-variant { color: #b8c6e2; }
+/* Less gap between the thumbnails strip and OTT & Commercial */
+#workTabServices { padding-top: 32px; }
+@media (min-width: 768px) { #workTabServices { padding-top: 40px; } }
+/* Featured reel: one counter, no extra badges or how-to hints */
+#sprocketContainer .sp-reel-pill,
+#sprocketContainer .sp-sub,
+#sprocketContainer .sp-hint,
+#sprocketContainer .sp-film-pill,
+#sprocketContainer .sp-scroll-hint { display: none !important; }
+#sprocketContainer .sp-bottom-controls { gap: 10px; }
+/* Featured reel: the trailer is the hero, the wheel steps back.
+   Wheel centre sits at x = -205px (left -600 + 395); cards pivot around it. */
+@media (min-width: 1121px) {
+  #sprocketContainer { --sp-card-left: clamp(300px, 26vw, 420px); }
+  #sprocketContainer .sp-reel-wrap { left: -600px; }
+  #sprocketContainer .sp-beam,
+  #sprocketContainer .sp-beam-core { left: 170px; }
+  #sprocketContainer .sp-arc-card {
+    left: var(--sp-card-left);
+    width: clamp(380px, 31vw, 460px);
+    margin-top: -150px;
+    transform-origin: calc(-1 * (var(--sp-card-left) + 205px)) 50%;
+  }
+  #sprocketContainer .sp-arc-card .sp-arc-card-inner { padding: 10px 10px 14px; }
+}
+@media (min-width: 1121px) and (max-height: 760px) {
+  #sprocketContainer .sp-arc-card { width: 360px; margin-top: -130px; }
+}
+
+/* Phones: About scrolls straight on into Experience, without a dead half screen between them */
+@media (max-width: 767px) {
+  #about { padding-bottom: 40px; }
+  #experience { padding-top: 40px; }
+}
+
+/* Phones and tablets (About in one column): the tilted photo card sits centred */
+@media (max-width: 1023px) {
+  #about .max-w-\[350px\] { margin-left: auto; margin-right: auto; }
+}

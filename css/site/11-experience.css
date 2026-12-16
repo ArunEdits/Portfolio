@@ -1,0 +1,333 @@
+/* 11-experience — part of the page styles, loaded in order from index.html */
+/* ===== Experience: Galactic Odyssey chronology ===== */
+.odyssey-starfield {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+}
+.odyssey-starfield::before,
+.odyssey-starfield::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -20px;
+  bottom: -220px;
+  will-change: transform;
+}
+/* Far star layer: slow drift */
+.odyssey-starfield::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px, rgba(244, 247, 255, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 140px 84px, rgba(203, 233, 253, 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 92px 190px, rgba(244, 247, 255, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 222px 150px, rgba(108, 184, 255, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 58px 238px, rgba(244, 247, 255, 0.35), transparent),
+    radial-gradient(1.5px 1.5px at 190px 22px, rgba(203, 233, 253, 0.5), transparent);
+  background-size: 260px 260px;
+  transform: translate3d(0, calc(var(--odyssey-p, 0) * -70px), 0);
+}
+/* Near star layer: faster drift = depth */
+.odyssey-starfield::after {
+  background-image:
+    radial-gradient(2px 2px at 60px 120px, rgba(244, 247, 255, 0.85), transparent),
+    radial-gradient(2.5px 2.5px at 310px 60px, rgba(203, 233, 253, 0.7), transparent),
+    radial-gradient(2px 2px at 200px 330px, rgba(108, 184, 255, 0.75), transparent),
+    radial-gradient(1.5px 1.5px at 390px 260px, rgba(244, 247, 255, 0.6), transparent);
+  background-size: 440px 440px;
+  transform: translate3d(0, calc(var(--odyssey-p, 0) * -170px), 0);
+}
+.odyssey-nebula {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 40% 34% at 72% 38%, rgba(11, 44, 177, 0.26), transparent 70%),
+    radial-gradient(ellipse 34% 28% at 22% 74%, rgba(55, 129, 252, 0.12), transparent 70%);
+}
+
+.odyssey-timeline {
+  --axis-x: 22px;
+  position: relative;
+}
+.odyssey-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+.odyssey-axis {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--axis-x);
+  width: 1px;
+  transform: translateX(-50%);
+  background: rgba(108, 184, 255, 0.16);
+}
+/* Light-year tick scale */
+.odyssey-axis::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  width: 7px;
+  background: repeating-linear-gradient(to bottom, rgba(108, 184, 255, 0.26) 0 1px, transparent 1px 32px);
+}
+.odyssey-axis-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: calc(var(--odyssey-p, 0) * 100%);
+  background: linear-gradient(to bottom, rgba(108, 184, 255, 0.15), #6cb8ff 40%, #cbe9fd);
+  box-shadow: 0 0 12px rgba(108, 184, 255, 0.85);
+}
+.odyssey-comet {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--odyssey-p, 0) * 100%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 10px 2px #cbe9fd, 0 0 26px 6px rgba(55, 129, 252, 0.75);
+  opacity: var(--comet-o, 0);
+  transition: opacity 400ms ease;
+}
+.odyssey-comet::before {
+  content: '';
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  width: 2px;
+  height: 72px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: linear-gradient(to top, rgba(203, 233, 253, 0.9), transparent);
+}
+
+.odyssey-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  grid-template-areas: "body year" "body info";
+  column-gap: 18px;
+  row-gap: 10px;
+  align-items: start;
+}
+.odyssey-year {
+  grid-area: year;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.odyssey-year-start {
+  font-family: "Jost", sans-serif;
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+.odyssey-year-end {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(108, 184, 255, 0.75);
+  white-space: nowrap;
+}
+.odyssey-body-slot {
+  grid-area: body;
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+.odyssey-info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 30rem;
+}
+
+/* Celestial bodies — the alignment */
+.odyssey-body {
+  position: relative;
+  display: block;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1), opacity 700ms ease, filter 700ms ease, box-shadow 900ms ease;
+}
+.odyssey-body::before,
+.odyssey-body::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+/* Faint orbit ring */
+.odyssey-body::before {
+  border: 1px solid rgba(108, 184, 255, 0.2);
+}
+/* Arrival pulse ring */
+.odyssey-body::after {
+  border: 1px solid rgba(203, 233, 253, 0.6);
+  opacity: 0;
+}
+.odyssey-body--moon {
+  width: 20px;
+  height: 20px;
+  background:
+    radial-gradient(circle at 64% 64%, rgba(44, 56, 96, 0.6) 0 13%, transparent 15%),
+    radial-gradient(circle at 34% 60%, rgba(44, 56, 96, 0.5) 0 9%, transparent 11%),
+    radial-gradient(circle at 56% 30%, rgba(44, 56, 96, 0.4) 0 7%, transparent 9%),
+    radial-gradient(circle at 35% 30%, #f4f7ff 0%, #b7c4dd 38%, #56658c 72%, #1b2340 100%);
+  box-shadow: 0 0 14px rgba(203, 233, 253, 0.3);
+}
+.odyssey-body--earth {
+  width: 28px;
+  height: 28px;
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.8) 0 5%, transparent 22%),
+    radial-gradient(ellipse 34% 20% at 44% 46%, rgba(108, 184, 255, 0.6), transparent 70%),
+    radial-gradient(ellipse 22% 16% at 66% 70%, rgba(108, 184, 255, 0.45), transparent 70%),
+    radial-gradient(circle at 42% 38%, #3781fc 0%, #1951fc 30%, #0b2cb1 58%, #03195b 82%, #02030a 100%);
+  box-shadow: 0 0 0 2px rgba(108, 184, 255, 0.16), 0 0 22px rgba(55, 129, 252, 0.7);
+}
+.odyssey-body--sun {
+  width: 36px;
+  height: 36px;
+  background: radial-gradient(circle, #ffffff 0%, #eef8ff 34%, #a9d6ff 58%, #3781fc 84%, #1951fc 100%);
+  box-shadow: 0 0 22px 6px rgba(203, 233, 253, 0.5), 0 0 60px 18px rgba(55, 129, 252, 0.4);
+}
+.odyssey-body--sun::before {
+  inset: -12px;
+}
+/* The monolith: terminus of the alignment */
+.odyssey-body--monolith {
+  width: 12px;
+  height: 46px;
+  border-radius: 1px;
+  background: linear-gradient(165deg, #1c2546 0%, #070b1c 40%, #02030a 100%);
+  border: 1px solid rgba(108, 184, 255, 0.55);
+  box-shadow: 0 0 18px rgba(108, 184, 255, 0.35);
+}
+.odyssey-body--monolith::before {
+  display: none;
+}
+.odyssey-body--monolith::after {
+  inset: -8px;
+  border-radius: 3px;
+}
+
+/* Scroll-driven states (only once JS is running) */
+.odyssey-ready .odyssey-body {
+  opacity: 0.3;
+  filter: saturate(0.2) brightness(0.65);
+  transform: scale(0.8);
+  box-shadow: none;
+}
+.odyssey-ready .odyssey-year,
+.odyssey-ready .odyssey-info {
+  opacity: 0.22;
+  transform: translateY(10px);
+  transition: opacity 700ms ease, transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.odyssey-ready .is-lit .odyssey-body {
+  opacity: 1;
+  filter: none;
+  transform: scale(1);
+}
+.odyssey-ready .is-lit .odyssey-body--moon { box-shadow: 0 0 14px rgba(203, 233, 253, 0.3); }
+.odyssey-ready .is-lit .odyssey-body--earth { box-shadow: 0 0 0 2px rgba(108, 184, 255, 0.16), 0 0 22px rgba(55, 129, 252, 0.7); }
+.odyssey-ready .is-lit .odyssey-body--sun {
+  box-shadow: 0 0 22px 6px rgba(203, 233, 253, 0.5), 0 0 60px 18px rgba(55, 129, 252, 0.4);
+  animation: odysseyCorona 5s ease-in-out 900ms infinite;
+}
+.odyssey-ready .is-lit .odyssey-body--monolith {
+  box-shadow: 0 0 18px rgba(108, 184, 255, 0.35);
+  animation: odysseyMonolith 6s ease-in-out 1s infinite;
+}
+.odyssey-ready .is-lit .odyssey-body::after {
+  animation: odysseyArrival 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.odyssey-ready .is-lit .odyssey-year,
+.odyssey-ready .is-lit .odyssey-info {
+  opacity: 1;
+  transform: none;
+}
+.odyssey-ready .is-lit .odyssey-info { transition-delay: 120ms; }
+
+@keyframes odysseyArrival {
+  0% { opacity: 0.9; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(2); }
+}
+@keyframes odysseyCorona {
+  0%, 100% { box-shadow: 0 0 22px 6px rgba(203, 233, 253, 0.5), 0 0 60px 18px rgba(55, 129, 252, 0.4); }
+  50% { box-shadow: 0 0 28px 9px rgba(203, 233, 253, 0.62), 0 0 80px 26px rgba(55, 129, 252, 0.5); }
+}
+/* Slow cold-blue breathing along the monolith's edges */
+@keyframes odysseyMonolith {
+  0%, 100% { box-shadow: 0 0 18px rgba(108, 184, 255, 0.35), inset 0 0 0 rgba(203, 233, 253, 0); border-color: rgba(108, 184, 255, 0.55); }
+  50% { box-shadow: 0 0 34px 4px rgba(108, 184, 255, 0.55), inset 0 0 6px rgba(203, 233, 253, 0.25); border-color: rgba(203, 233, 253, 0.9); }
+}
+
+/* Tablet & desktop: centred vertical axis — years left, role right */
+@media (min-width: 768px) {
+  .odyssey-timeline { --axis-x: 50%; }
+  .odyssey-list { gap: 112px; }
+  .odyssey-stop {
+    grid-template-columns: 1fr 128px 1fr;
+    grid-template-areas: "year body info";
+    column-gap: 0;
+  }
+  .odyssey-year {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    text-align: right;
+  }
+  .odyssey-year-start { font-size: 48px; }
+  .odyssey-body-slot { padding-top: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .odyssey-body, .odyssey-year, .odyssey-info { transition: none !important; }
+  .odyssey-body::after, .odyssey-body--sun, .odyssey-body--monolith { animation: none !important; }
+  .odyssey-comet { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dust-particle, .marquee-track, .hero-enter, .scroll-cue-chevron, .global-starfield::after, .orbit-divider > span {
+    animation: none !important;
+  }
+  .hero-enter,
+  .reveal-text,
+  .reveal-text.is-pending {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+@keyframes scrollCuePulse {
+  0%, 100% { transform: translateY(0); opacity: 0.45; }
+  50% { transform: translateY(3px); opacity: 1; }
+}
+.scroll-cue-chevron {
+  animation: scrollCuePulse 2s ease-in-out infinite;
+}

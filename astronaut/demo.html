@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Astronaut module — standalone demo</title>
+  <link rel="stylesheet" href="astronaut.css">
+  <style>
+    /* Demo page only: a plain dark page with a few tall sections, so the whole story can play */
+    html { background: #04060d; color: #cfd8e6; font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    body { margin: 0; overflow-x: hidden; }
+    header { position: fixed; inset: 0 0 auto 0; z-index: 50; padding: 14px 24px; background: rgba(4, 6, 13, 0.7); backdrop-filter: blur(6px); font-weight: 600; }
+    main { position: relative; z-index: 10; }
+    section { min-height: 110vh; max-width: 760px; margin: 0 auto; padding: 120px 24px 40px; }
+    h1, h2 { margin: 0 0 12px; color: #fff; }
+    .note { opacity: 0.7; }
+    #experience { border-left: 2px solid rgba(108, 184, 255, 0.35); }
+  </style>
+</head>
+<body>
+  <header>Astronaut module — demo</header>
+  <main>
+    <section>
+      <h1>Top of the page</h1>
+      <p class="note">The station sits in the top-right corner. He works at the handrail, then his grip slips (after ~4 s, or as soon as you scroll).</p>
+    </section>
+    <section id="experience" data-astronaut-cameo>
+      <h2>Experience</h2>
+      <p class="note">He drifts slowly past far behind this section, with the clapperboard he lost.</p>
+    </section>
+    <section>
+      <h2>More content</h2>
+      <p class="note">Keep scrolling to the bottom: he comes in from deep space and lands at the laptop table.</p>
+    </section>
+  </main>
+
+  <!-- The moon scene is built here (full width, at the very bottom of the page) -->
+  <div data-astronaut="moon"></div>
+  <script src="astronaut.js" defer></script>
+</body>
+</html>

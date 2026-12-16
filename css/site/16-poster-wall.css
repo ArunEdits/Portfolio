@@ -1,0 +1,22 @@
+/* 16-poster-wall — Thumbnails & Posters as a wall: every piece of the current filter, edge to edge, rows justified to the full width */
+#panoramicView, #gridViewContainer, #workTabGallery .fs-meta, #workTabGallery .fs-ghost { display: none !important; }
+/* the strip / grid toggle is not needed: the wall shows every piece */
+#workTabGallery div:has(> #viewModeStripBtn) { display: none !important; }
+.pw-count { font: 500 12px/1 "JetBrains Mono", monospace; letter-spacing: .2em; text-transform: uppercase; color: rgba(108, 184, 255, .85); white-space: nowrap; }
+.pw-wall { position: relative; width: 100%; padding: 0 clamp(8px, 1.2vw, 18px); box-sizing: border-box; margin-top: 8px; }
+.pw-row { display: flex; gap: var(--pw-gap); margin-bottom: var(--pw-gap); }
+.pw-item {
+  position: relative; flex: none; padding: 0; border: 0; margin: 0; cursor: zoom-in;
+  border-radius: 6px; overflow: hidden; background: #070b1c;
+  box-shadow: 0 0 0 1px rgba(108, 184, 255, .10);
+  transition: transform 180ms cubic-bezier(.22, 1, .36, 1), box-shadow 180ms ease;
+}
+.pw-item img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 600ms cubic-bezier(.22, 1, .36, 1), filter 300ms ease; }
+.pw-wall:hover .pw-item img { filter: brightness(.72) saturate(.9); }
+.pw-wall .pw-item:hover img, .pw-wall .pw-item:focus-visible img { filter: none; transform: scale(1.03); }
+.pw-item:hover, .pw-item:focus-visible { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(108, 184, 255, .55), 0 14px 30px -12px rgba(0, 0, 0, .9), 0 0 24px -6px rgba(55, 129, 252, .5); z-index: 2; outline: none; }
+.pw-item:active { transform: translateY(0) scale(.99); }
+@media (hover: none) { .pw-wall:hover .pw-item img { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .pw-item, .pw-item img { transition: none; } .pw-item:hover { transform: none; } .pw-wall .pw-item:hover img { transform: none; } }
+/* phones: the count sits on its own line under the filters */
+@media (max-width: 639px) { .pw-count { flex-basis: 100%; } }
