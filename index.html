@@ -30,8 +30,11 @@
   <link rel="stylesheet" href="css/site/15-effects.css">
   <link rel="stylesheet" href="css/site/16-poster-wall.css">
   <link rel="stylesheet" href="css/site/17-rolling-wall.css">
+  <link rel="stylesheet" href="loader/loader.css">
 </head>
 <body class="bg-surface text-on-surface font-body antialiased selection:bg-electric-blue/40 selection:text-frost-blue">
+  <!-- Intro loader (loader/README.md): galaxy of colour blocks → press start → slit-scan jump -->
+  <script src="loader/loader.js"></script>
 
   <!-- Ambient Background Layers -->
   <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
@@ -63,15 +66,9 @@
           <a href="#about" data-nav-link="about" class="nav-link font-label text-label-lg whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
             About
           </a>
-          <a href="#work" data-nav-link="work" data-open-work-tab="videos" class="nav-link font-label text-label-lg whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
-            Work
-          </a>
-          <a href="#work" data-nav-link="gallery" data-open-work-tab="gallery" class="nav-link font-label text-label-lg whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
-            Gallery
-          </a>
         </div>
 
-        <a id="navCtaBtn" href="#contact" class="relative z-10 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-deep-navy via-cobalt-blue to-electric-blue text-on-primary font-label text-label-sm sm:text-label-lg whitespace-nowrap border border-ice-glow/45 shadow-[0_0_22px_rgba(25,81,252,0.5),inset_0_1px_1px_rgba(203,233,253,0.4)] hover:shadow-[0_0_32px_rgba(55,129,252,0.85),inset_0_1px_2px_rgba(203,233,253,0.65)] transition-shadow duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
+        <a id="navCtaBtn" href="mailto:arunkumar.edits@gmail.com" class="relative z-10 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-deep-navy via-cobalt-blue to-electric-blue text-on-primary font-label text-label-sm sm:text-label-lg whitespace-nowrap border border-ice-glow/45 shadow-[0_0_22px_rgba(25,81,252,0.5),inset_0_1px_1px_rgba(203,233,253,0.4)] hover:shadow-[0_0_32px_rgba(55,129,252,0.85),inset_0_1px_2px_rgba(203,233,253,0.65)] transition-shadow duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
           <span>Contact</span>
         </a>
       </nav>
@@ -81,14 +78,6 @@
     <nav id="mobileQuickNav" aria-label="Mobile Quick Navigation" class="md:hidden pointer-events-auto flex items-center justify-center gap-6 pt-3 overflow-hidden">
       <a href="#about" data-nav-link="about" class="nav-link font-label text-label-sm whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
         About
-      </a>
-      <span class="w-1 h-1 rounded-full bg-ice-glow/35" aria-hidden="true"></span>
-      <a href="#work" data-nav-link="work" data-open-work-tab="videos" class="nav-link font-label text-label-sm whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
-        Work
-      </a>
-      <span class="w-1 h-1 rounded-full bg-ice-glow/35" aria-hidden="true"></span>
-      <a href="#work" data-nav-link="gallery" data-open-work-tab="gallery" class="nav-link font-label text-label-sm whitespace-nowrap transition-colors duration-state-change text-on-surface-variant hover:text-frost-blue">
-        Gallery
       </a>
     </nav>
   </header>
@@ -145,6 +134,9 @@
                 About Me
               </h2>
             </div>
+            <p class="font-label text-label-lg text-ice-glow/90">
+              Film, OTT &amp; Digital Visuals
+            </p>
 
             <!-- Tactile Contact-Sheet / Polaroid-Inspired Dark Card (steady container for crisp hover/iframe) -->
             <div class="group relative mt-2 block w-full max-w-[350px] p-3 pb-4 rounded-xl -rotate-2 bg-surface-container/95 border border-ice-glow/30 shadow-[0_22px_56px_rgba(2,3,10,0.9),0_0_32px_rgba(25,81,252,0.18),inset_0_1px_1px_rgba(203,233,253,0.18)] hover:border-ice-glow/65 hover:shadow-[0_26px_64px_rgba(25,81,252,0.32)] transition-[border-color,box-shadow] duration-state-change">
@@ -160,6 +152,9 @@
               <div class="rounded-lg overflow-hidden bg-abyss-black border border-ice-glow/15">
                 <img id="aboutAstronautImg" src="images/about_astronaut.jpg" alt="Astronaut in deep crimson frame — Edit Bay visual" class="w-full h-[380px] block object-cover" style="object-position: 50% 35%;">
                 <iframe id="aboutKeycapFrame" data-src="images/edit_keycap_cluster_3d.html" title="Interactive 3D Edit Keycap Cluster" class="hidden w-full h-[380px] block border-0" loading="lazy"></iframe>
+              </div>
+              <div class="flex items-center justify-between pt-3 px-1">
+                <span class="font-headline text-sm text-on-surface tracking-tight">Premiere · DaVinci · After FX</span>
               </div>
             </div>
           </div>
@@ -202,379 +197,6 @@
       </section>
       </div></div>
 
-      <!-- EXPERIENCE TIMELINE SECTION -->
-      <!-- Galactic Odyssey chronology: Moon → Earth → Sun alignment, comet traces the axis on scroll -->
-      <div class="film-scene" data-film-scene="02" data-film-title="Experience" data-film-hold="0.45" data-film-in="fade"><div class="film-frame" data-film-frame>
-      <section id="experience" class="relative max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
-        <div class="odyssey-starfield" aria-hidden="true"><div class="odyssey-nebula"></div></div>
-
-        <div class="relative z-10 flex flex-col gap-14 md:gap-20">
-          <div class="flex flex-col gap-2">
-            <span class="reveal-text font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 03/06 · Flight Time</span>
-            <h2 class="section-title reveal-text font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5" style="--reveal-delay: 60ms;">
-              <span>Experience</span>
-            </h2>
-          </div>
-
-          <div id="odysseyTimeline" class="odyssey-timeline">
-          <div class="odyssey-axis" aria-hidden="true">
-            <div class="odyssey-axis-fill"></div>
-            <div class="odyssey-comet"></div>
-          </div>
-          <ol class="odyssey-list" aria-label="Experience timeline, earliest to latest">
-            <li class="odyssey-stop">
-              <div class="odyssey-year">
-                <span class="odyssey-year-start text-blue-gradient">2017</span>
-                <span class="odyssey-year-end">→ 2022</span>
-              </div>
-              <div class="odyssey-body-slot" aria-hidden="true"><span class="odyssey-body odyssey-body--moon"></span></div>
-              <div class="odyssey-info">
-                <h3 class="font-headline text-title-lg text-on-surface">Video Editor &amp; Assistant Cinematographer</h3>
-                <p class="font-title text-title-md text-frost-blue">Effects Lab Studio</p>
-              </div>
-            </li>
-
-            <li class="odyssey-stop">
-              <div class="odyssey-year">
-                <span class="odyssey-year-start text-blue-gradient">2023</span>
-                <span class="odyssey-year-end">→ 2025</span>
-              </div>
-              <div class="odyssey-body-slot" aria-hidden="true"><span class="odyssey-body odyssey-body--earth"></span></div>
-              <div class="odyssey-info">
-                <h3 class="font-headline text-title-lg text-on-surface">Video Editor &amp; Digital Marketing Executive</h3>
-                <p class="font-title text-title-md text-frost-blue">DIVO</p>
-              </div>
-            </li>
-
-            <li class="odyssey-stop">
-              <div class="odyssey-year">
-                <span class="odyssey-year-start text-blue-gradient">2025</span>
-                <span class="odyssey-year-end">→ 2026</span>
-              </div>
-              <div class="odyssey-body-slot" aria-hidden="true"><span class="odyssey-body odyssey-body--sun"></span></div>
-              <div class="odyssey-info">
-                <h3 class="font-headline text-title-lg text-on-surface">Film Editor &amp; Spot Editor</h3>
-                <p class="font-title text-title-md text-frost-blue">KadhaiShorts</p>
-              </div>
-            </li>
-
-            <!-- Terminus: the monolith (visual only) -->
-            <li class="odyssey-stop odyssey-stop--terminus" aria-hidden="true">
-              <div class="odyssey-body-slot"><span class="odyssey-body odyssey-body--monolith"></span></div>
-            </li>
-          </ol>
-          </div>
-        </div>
-      </section>
-      </div></div>
-
-      <!-- DOCKED STUDIO & OTT MARQUEE (after Experience) -->
-      <section aria-label="Studios and OTT Platforms" class="relative py-8 md:py-10 border-y border-outline-variant/40 bg-deep-navy/25 backdrop-blur-sm overflow-hidden">
-        <div class="max-w-6xl mx-auto px-5 sm:px-8 mb-5 flex items-center justify-between gap-4">
-          <p class="font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">
-            Log 04/06 · Worked With
-          </p>
-          <span class="font-mono text-[11px] text-on-surface-variant/75 hidden sm:inline">50+ Delivered Releases</span>
-        </div>
-
-        <!-- Name roll: the studio names set large (decorative; the logos below carry the names for screen readers) -->
-        <div class="client-names-wrap relative w-full overflow-hidden" aria-hidden="true">
-          <div class="client-names-track"><span class="client-name">Divo</span><span class="client-name client-name-logo"><img src="images/clients/prime-video.webp" alt="Prime Video" decoding="async" draggable="false"></span><span class="client-name">aha</span><span class="client-name">KadhaiShorts</span><span class="client-name">Lyca Productions</span><span class="client-name">Raaj Kamal Films</span><span class="client-name">Indo Overseas Films</span><span class="client-name">MX Player</span><span class="client-name">Sathya Jyothi Films</span><span class="client-name">AGS Entertainment</span><span class="client-name">Passion Studios</span><span class="client-name">Thirupathi Brothers</span><span class="client-name">Divo</span><span class="client-name client-name-logo" aria-hidden="true"><img src="images/clients/prime-video.webp" alt="" decoding="async" draggable="false"></span><span class="client-name">aha</span><span class="client-name">KadhaiShorts</span><span class="client-name">Lyca Productions</span><span class="client-name">Raaj Kamal Films</span><span class="client-name">Indo Overseas Films</span><span class="client-name">MX Player</span><span class="client-name">Sathya Jyothi Films</span><span class="client-name">AGS Entertainment</span><span class="client-name">Passion Studios</span><span class="client-name">Thirupathi Brothers</span></div>
-        </div>
-        <div class="marquee-wrap client-logos-wrap relative w-full overflow-hidden">
-          <div class="marquee-track client-logos-track">
-            <!-- Set 1 -->
-            <span class="client-logo" style="--logo-k:0.95"><img src="images/clients/divo.webp" alt="Divo Movies" title="Divo Movies" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.8"><img src="images/clients/prime-video.webp" alt="Prime Video" title="Prime Video" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.82"><img src="images/clients/aha.webp" alt="aha" title="aha" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:1.05"><img src="images/clients/lyca-productions.webp" alt="Lyca Productions" title="Lyca Productions" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.95"><img src="images/clients/rkfi.webp" alt="Raaj Kamal Films International" title="Raaj Kamal Films International" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.95"><img src="images/clients/indo-overseas-films.webp" alt="Indo Overseas Films" title="Indo Overseas Films" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.62"><img src="images/clients/mx-player.webp" alt="MX Player" title="MX Player" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:1.05"><img src="images/clients/sathya-jyothi-films.webp" alt="Sathya Jyothi Films" title="Sathya Jyothi Films" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:1.0"><img src="images/clients/ags-entertainment.webp" alt="AGS Entertainment" title="AGS Entertainment" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.88"><img src="images/clients/passion-studios.webp" alt="Passion Studios" title="Passion Studios" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:1.15"><img src="images/clients/thirupathi-brothers.webp" alt="Thirupathi Brothers" title="Thirupathi Brothers" decoding="async" draggable="false"></span>
-            <!-- Set 2 (seamless loop) -->
-            <span class="client-logo" style="--logo-k:0.95" aria-hidden="true"><img src="images/clients/divo.webp" alt="" title="Divo Movies" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.8" aria-hidden="true"><img src="images/clients/prime-video.webp" alt="" title="Prime Video" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.82" aria-hidden="true"><img src="images/clients/aha.webp" alt="" title="aha" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:1.05" aria-hidden="true"><img src="images/clients/lyca-productions.webp" alt="" title="Lyca Productions" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.95" aria-hidden="true"><img src="images/clients/rkfi.webp" alt="" title="Raaj Kamal Films International" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.95" aria-hidden="true"><img src="images/clients/indo-overseas-films.webp" alt="" title="Indo Overseas Films" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.62" aria-hidden="true"><img src="images/clients/mx-player.webp" alt="" title="MX Player" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:1.05" aria-hidden="true"><img src="images/clients/sathya-jyothi-films.webp" alt="" title="Sathya Jyothi Films" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:1.0" aria-hidden="true"><img src="images/clients/ags-entertainment.webp" alt="" title="AGS Entertainment" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:0.88" aria-hidden="true"><img src="images/clients/passion-studios.webp" alt="" title="Passion Studios" decoding="async" draggable="false"></span>
-            <span class="client-logo" style="--logo-k:1.15" aria-hidden="true"><img src="images/clients/thirupathi-brothers.webp" alt="" title="Thirupathi Brothers" decoding="async" draggable="false"></span>
-          </div>
-        </div>
-      </section>
-
-      <!-- UNIFIED WORK & GALLERY SHOWCASE HUB (C1 + C2 + C3) -->
-      <section id="work" data-film-scene="03" data-film-title="Work" class="relative py-20 md:py-28">
-        <div class="max-w-6xl mx-auto px-5 sm:px-8">
-          <div class="work-hub-header">
-            <div class="flex flex-col gap-3">
-              <span class="reveal-text font-mono text-[11px] uppercase tracking-[0.28em] text-ice-glow/85">Log 05/06 · Selected Cuts</span>
-              <h2 class="section-title reveal-text font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface flex items-center gap-2.5" style="--reveal-delay: 60ms;">
-                <span>Work / Projects</span>
-              </h2>
-              <p class="font-body text-body-md text-on-surface-variant max-w-md">
-                Trailers, inline edits, artwork packaging, OTT mastering, and commercial visual production.
-              </p>
-            </div>
-
-            <!-- F4 + AD5: 3-Section Smooth-Scroll Jump Pills with Sliding Indicator -->
-            <div id="workHubTabs" role="group" aria-label="Jump to portfolio work section" class="work-hub-tabs filter-scroll inline-flex flex-nowrap items-center gap-1.5 p-1.5 rounded-full bg-deep-navy/55 backdrop-blur-md border border-ice-glow/25 overflow-x-auto shrink-0">
-              <span id="workTabIndicator" class="work-tab-indicator" aria-hidden="true"></span>
-              <button type="button" id="tabBtnVideos" aria-pressed="true" data-work-tab="videos" class="work-tab-btn is-active shrink-0 whitespace-nowrap px-4 py-2 rounded-full font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                Trailers &amp; Reels
-              </button>
-              <button type="button" id="tabBtnGallery" aria-pressed="false" data-work-tab="gallery" class="work-tab-btn shrink-0 whitespace-nowrap px-4 py-2 rounded-full font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                Thumbnails &amp; Posters
-              </button>
-              <button type="button" id="tabBtnServices" aria-pressed="false" data-work-tab="services" class="work-tab-btn shrink-0 whitespace-nowrap px-4 py-2 rounded-full font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                OTT &amp; Commercial
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- SECTION 1: TRAILERS & REELS (Toggled between Full-Bleed 35mm Sprocket & Classic Inline Cinema Stage) -->
-        <div id="workTabVideos" class="work-scroll-section flex flex-col gap-10">
-          <!-- B1 + B2 + B5: Out-of-box full-bleed 35mm Sprocket Showcase mount (populated by js/reel-sprocket.js) -->
-          <div id="sprocketContainer" class="hidden w-full"></div>
-
-          <div class="max-w-6xl mx-auto px-5 sm:px-8 w-full flex flex-col gap-10">
-            <!-- C2: Featured Inline Cinema Player Stage (Classic mode) -->
-            <div id="inlineCinemaStage" class="w-full max-w-2xl mx-auto rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/30">
-              <div class="aspect-video w-full relative overflow-hidden bg-abyss-black">
-                <button id="inlineCinemaPosterBtn" type="button" aria-label="Play featured YouTube edit" class="group absolute inset-0 w-full h-full block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                  <img id="inlineCinemaPosterImg" src="https://i.ytimg.com/vi/MxyMBRS0SOQ/maxresdefault.jpg" alt="Featured YouTube Edit Preview" class="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
-                  <span class="absolute inset-0 bg-gradient-to-t from-abyss-black/85 via-abyss-black/10 to-transparent pointer-events-none" aria-hidden="true"></span>
-                </button>
-                <iframe id="inlineCinemaFrame" title="Featured YouTube Edit Player" class="hidden absolute inset-0 w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-              </div>
-
-              <!-- Bottom Player Control Bar (Play button at bottom + Title + External link) -->
-              <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/35 bg-abyss-black/75">
-                <div class="flex flex-col gap-1 min-w-0">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-ember-arrow shadow-[0_0_8px_#e8472b] shrink-0" aria-hidden="true"></span>
-                    <h3 id="inlineCinemaTitle" class="font-headline text-title-md text-on-surface line-clamp-1">The Chaser — Promo Cut (Prime Video)</h3>
-                  </div>
-                  <p id="inlineCinemaMeta" class="font-label text-label-sm text-ice-glow/85">IOF - Tamil · Cut 01 / 05</p>
-                </div>
-                <div class="flex items-center gap-2.5 shrink-0">
-                  <button id="inlineCinemaPlayBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cobalt-blue/65 border border-ice-glow/45 text-frost-blue hover:bg-electric-blue/70 transition-colors font-label text-label-sm shadow-[0_0_14px_rgba(55,129,252,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M8 5.14v14l11-7-11-7z"/>
-                    </svg>
-                    <span id="inlineCinemaPlayLabel">Play</span>
-                  </button>
-                  <a id="inlineCinemaExtLink" href="https://youtu.be/MxyMBRS0SOQ?si=DwSpM-j5F_t9qhfK" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-deep-navy/60 border border-ice-glow/30 font-label text-label-sm text-on-surface-variant hover:text-frost-blue hover:border-ice-glow/65 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                    YouTube ↗
-                  </a>
-                </div>
-              </div>
-
-              <!-- Direct Video Chooser Strip -->
-              <div class="px-5 py-3 border-t border-outline-variant/35 bg-abyss-black/85 flex flex-col gap-2">
-                <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-ice-glow/80">Choose Video (Click any to switch &amp; play)</span>
-                <div id="inlineCinemaPlaylist" class="flex flex-wrap items-center gap-2"></div>
-              </div>
-            </div>
-
-            <!-- YouTube Promos & Features Selector Grid -->
-            <div id="youtubeCardsSection" class="flex flex-col gap-5">
-              <div class="flex items-center justify-between gap-4">
-                <h4 class="font-headline text-title-lg text-frost-blue flex items-center gap-2">
-                  <span class="material-symbols-outlined text-[20px] text-ice-glow" aria-hidden="true">smart_display</span>
-                  <span>YouTube Edits &amp; Promos</span>
-                </h4>
-                <span class="font-mono text-mono-sm text-ice-glow/80">05 Videos · Click to Switch</span>
-              </div>
-              <div id="youtubeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-            </div>
-
-            <!-- Vertical Stories (Instagram reels) -->
-            <div class="flex flex-col gap-5">
-              <div class="flex items-center justify-between gap-4">
-                <h4 class="font-headline text-title-lg text-frost-blue flex items-center gap-2">
-                  <span class="material-symbols-outlined text-[20px] text-ice-glow" aria-hidden="true">movie</span>
-                  <span>Vertical Stories</span>
-                </h4>
-                <span id="reelsCount" class="font-mono text-mono-sm text-ice-glow/80">04 Reels</span>
-              </div>
-
-              <!-- Curved 3D fan deck: tap a side card to bring it forward, tap the front card to play -->
-              <div id="reelDeck" class="reel-deck" style="position:relative" role="region" aria-roledescription="carousel" aria-label="Vertical Stories: Instagram reels">
-                <div id="reelDeckStage" class="reel-deck-stage">
-                  <div class="reel-deck-glow" aria-hidden="true"></div>
-                </div>
-                <button id="reelPrevBtn" type="button" aria-label="Previous reel" class="reel-deck-nav is-prev">
-                  <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
-                </button>
-                <button id="reelNextBtn" type="button" aria-label="Next reel" class="reel-deck-nav is-next">
-                  <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-                </button>
-                <!-- Active reel info -->
-                <div class="reel-deck-info" aria-live="polite">
-                  <div style="min-width:0">
-                    <div class="reel-deck-info-head">
-                      <span id="reelBadge" class="reel-badge"></span>
-                      <h5 id="reelTitle" class="reel-deck-title"></h5>
-                    </div>
-                    <p id="reelDesc" class="reel-deck-desc"></p>
-                  </div>
-                  <a id="reelExternal" href="#" target="_blank" rel="noopener noreferrer" class="reel-deck-ext">Open on Instagram ↗</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- SECTION 2: THUMBNAILS & POSTERS (F4 Stacked Flow — Full-bleed 5-Image Carousel + Grid with 4-Filter Toolbar) -->
-        <div id="workTabGallery" class="work-scroll-section pt-20 md:pt-24">
-          <div class="max-w-6xl mx-auto px-5 sm:px-8 pb-8">
-            <div class="orbit-divider mb-12" aria-hidden="true"><span></span></div>
-            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-outline-variant/40 pb-4">
-              <div class="flex items-center justify-between gap-3 sm:gap-6 w-full flex-wrap">
-                <h3 class="section-title reveal-text font-headline text-title-lg md:text-headline-md text-on-surface flex items-center gap-2 shrink-0">
-                  <span>Thumbnails <span class="title-amp">&amp;</span> Posters</span>
-                </h3>
-                <!-- C3 Filter Tabs: All · YouTube · OTT Posters · Banners -->
-                <div role="tablist" aria-label="Filter gallery by deliverable type" class="filter-scroll flex flex-nowrap items-center gap-1.5 sm:gap-3 min-w-0 overflow-x-auto">
-                  <button type="button" data-gallery-filter="all" aria-pressed="true" class="gallery-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full border font-label text-label-sm transition-[background-color,color,border-color,box-shadow] duration-state-change bg-cobalt-blue/65 text-frost-blue border-ice-glow/45 shadow-[0_0_14px_rgba(55,129,252,0.35)]">
-                    All
-                  </button>
-                  <button type="button" data-gallery-filter="YouTube-Thumbnails" aria-pressed="false" class="gallery-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full border border-transparent font-label text-label-sm text-on-surface-variant hover:text-frost-blue transition-[background-color,color,border-color,box-shadow] duration-state-change">
-                    YouTube
-                  </button>
-                  <button type="button" data-gallery-filter="OTT-Posters" aria-pressed="false" class="gallery-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full border border-transparent font-label text-label-sm text-on-surface-variant hover:text-frost-blue transition-[background-color,color,border-color,box-shadow] duration-state-change">
-                    OTT Posters
-                  </button>
-                  <button type="button" data-gallery-filter="Channel-Banners" aria-pressed="false" class="gallery-filter-btn shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full border border-transparent font-label text-label-sm text-on-surface-variant hover:text-frost-blue transition-[background-color,color,border-color,box-shadow] duration-state-change">
-                    Banners
-                  </button>
-                </div>
-
-                <!-- Strip / Grid View Mode Toggle -->
-                <div class="flex items-center gap-2 pl-3 border-l border-outline-variant/50 shrink-0">
-                  <button id="viewModeStripBtn" type="button" aria-label="Carousel strip view" aria-pressed="true" class="p-1.5 rounded-md text-frost-blue bg-cobalt-blue/40 border border-ice-glow/40 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                    <svg width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true">
-                      <rect x="6" y="1" width="10" height="12" rx="1" stroke="currentColor" stroke-width="1.2"/>
-                      <line x1="1" y1="2.5" x2="3.5" y2="2.5" stroke="currentColor" stroke-width="1.2"/>
-                      <line x1="1" y1="11.5" x2="3.5" y2="11.5" stroke="currentColor" stroke-width="1.2"/>
-                      <line x1="18.5" y1="2.5" x2="21" y2="2.5" stroke="currentColor" stroke-width="1.2"/>
-                      <line x1="18.5" y1="11.5" x2="21" y2="11.5" stroke="currentColor" stroke-width="1.2"/>
-                    </svg>
-                  </button>
-                  <button id="viewModeGridBtn" type="button" aria-label="Grid view" aria-pressed="false" class="p-1.5 rounded-md text-on-surface-variant border border-transparent hover:text-frost-blue transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                    <svg width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true">
-                      <rect x="1.5" y="1" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/>
-                      <rect x="12.5" y="1" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/>
-                      <rect x="1.5" y="8" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/>
-                      <rect x="12.5" y="8" width="8" height="5" rx="0.8" stroke="currentColor" stroke-width="1.2"/>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 5-IMAGE CAROUSEL VIEW (flat geometry, no skew/tilt, glossy reflection) -->
-          <div id="panoramicView" class="relative w-full">
-            <div id="panoramicStage" class="relative w-full overflow-hidden select-none" style="height: 260px;" aria-label="Thumbnail carousel. Hover to pause, drag to spin." role="region">
-              <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20 blur-md scale-110" aria-hidden="true">
-                <img src="images/macbook_pro_core.svg" alt="" class="w-[460px] max-w-[90vw]">
-              </div>
-              <div id="panoramicTrack" class="absolute inset-0" style="transform-style: preserve-3d;"></div>
-            </div>
-
-            <div class="flex items-center justify-center gap-4 pt-6">
-              <button id="carouselPrevBtn" type="button" aria-label="Previous work" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-deep-navy/55 border border-ice-glow/30 text-frost-blue hover:bg-cobalt-blue/60 hover:border-ice-glow/70 transition-[background-color,border-color] duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-              </button>
-              <button id="carouselNextBtn" type="button" aria-label="Next work" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-deep-navy/55 border border-ice-glow/30 text-frost-blue hover:bg-cobalt-blue/60 hover:border-ice-glow/70 transition-[background-color,border-color] duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ice-glow">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- GRID VIEW (All matching items shown immediately — no Show All gate) -->
-          <div id="gridViewContainer" class="hidden max-w-6xl mx-auto px-5 sm:px-8 pt-4">
-            <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-start"></div>
-          </div>
-        </div>
-
-        <!-- SECTION 3: OTT & COMMERCIAL (F4 Stacked Flow — No text-only popup modals) -->
-        <div id="workTabServices" class="work-scroll-section pt-20 md:pt-24">
-          <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col gap-8">
-            <div class="orbit-divider mb-4" aria-hidden="true"><span></span></div>
-            <h3 class="section-title reveal-text font-headline text-title-lg md:text-headline-md text-on-surface flex items-center gap-2">
-              <span>OTT <span class="title-amp">&amp;</span> Commercial</span>
-            </h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7 items-stretch">
-              <article class="h-full rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/25 shadow-[0_18px_48px_rgba(2,3,10,0.8),inset_0_1px_1px_rgba(203,233,253,0.22)] hover:border-ice-glow/65 hover:shadow-[0_24px_60px_rgba(25,81,252,0.32),inset_0_1px_1px_rgba(203,233,253,0.4)] transition-[border-color,box-shadow] duration-state-change flex flex-col">
-                <div class="aspect-video w-full relative overflow-hidden bg-abyss-black">
-                  <img src="Assets/OTT-Posters-Square/the-verdict-amazon-prime.webp" alt="The Verdict — Amazon Prime OTT Poster and Mastering" class="w-full h-full object-contain bg-abyss-black" loading="lazy">
-                  <div class="absolute inset-0 bg-gradient-to-t from-abyss-black/80 via-transparent to-transparent pointer-events-none"></div>
-                </div>
-                <div class="p-6 flex-1 flex flex-col justify-between gap-5">
-                  <div class="flex flex-col gap-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="font-mono text-mono-sm text-ice-glow/80">01 · OTT DELIVERY</span>
-                      <span class="font-label text-label-sm text-frost-blue">Prime Video · Aha · MX Player</span>
-                    </div>
-                    <h3 class="font-headline text-title-lg text-on-surface">OTT Movie Mastering</h3>
-                    <p class="font-body text-body-md text-on-surface-variant">
-                      Full technical mastering, color-space conformance, and multi-track audio packaging verified against strict streaming QC specs.
-                    </p>
-                  </div>
-                  <div class="flex flex-wrap gap-2 pt-3 border-t border-outline-variant/35">
-                    <span class="px-3 py-1 rounded-full bg-cobalt-blue/25 border border-ice-glow/25 font-label text-label-sm text-frost-blue">4K / HD Masters</span>
-                    <span class="px-3 py-1 rounded-full bg-cobalt-blue/25 border border-ice-glow/25 font-label text-label-sm text-frost-blue">Color Conformance</span>
-                    <span class="px-3 py-1 rounded-full bg-cobalt-blue/25 border border-ice-glow/25 font-label text-label-sm text-frost-blue">Audio &amp; Sub QC</span>
-                  </div>
-                </div>
-              </article>
-
-              <article class="h-full rounded-xl overflow-hidden bg-deep-navy/45 backdrop-blur-xl border border-ice-glow/25 shadow-[0_18px_48px_rgba(2,3,10,0.8),inset_0_1px_1px_rgba(203,233,253,0.22)] hover:border-ice-glow/65 hover:shadow-[0_24px_60px_rgba(25,81,252,0.32),inset_0_1px_1px_rgba(203,233,253,0.4)] transition-[border-color,box-shadow] duration-state-change flex flex-col">
-                <div class="aspect-video w-full relative overflow-hidden bg-abyss-black">
-                  <img src="images/work_ecommerce.svg" alt="E-commerce Product Photoshoots for Amazon and Meesho" class="w-full h-full object-contain bg-abyss-black" loading="lazy">
-                  <div class="absolute inset-0 bg-gradient-to-t from-abyss-black/80 via-transparent to-transparent pointer-events-none"></div>
-                </div>
-                <div class="p-6 flex-1 flex flex-col justify-between gap-5">
-                  <div class="flex flex-col gap-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="font-mono text-mono-sm text-ice-glow/80">02 · COMMERCIAL VISUALS</span>
-                      <span class="font-label text-label-sm text-frost-blue">Amazon · Meesho</span>
-                    </div>
-                    <h3 class="font-headline text-title-lg text-on-surface">E-commerce Product Photoshoots</h3>
-                    <p class="font-body text-body-md text-on-surface-variant">
-                      Clean studio product photography, color-accurate retouching, and conversion-focused A+ catalog creatives built for marketplace listings.
-                    </p>
-                  </div>
-                  <div class="flex flex-wrap gap-2 pt-3 border-t border-outline-variant/35">
-                    <span class="px-3 py-1 rounded-full bg-cobalt-blue/25 border border-ice-glow/25 font-label text-label-sm text-frost-blue">Studio Lighting</span>
-                    <span class="px-3 py-1 rounded-full bg-cobalt-blue/25 border border-ice-glow/25 font-label text-label-sm text-frost-blue">Color Retouching</span>
-                    <span class="px-3 py-1 rounded-full bg-cobalt-blue/25 border border-ice-glow/25 font-label text-label-sm text-frost-blue">A+ Listing Assets</span>
-                  </div>
-                </div>
-              </article>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- CONTACT SECTION -->
-      <section id="contact" data-film-scene="04" data-film-title="Contact" class="contact-slate relative px-5 sm:px-8">
-        <span class="contact-kicker reveal-text"><span class="contact-rec" aria-hidden="true"></span>Log 06/06 · Roll camera</span>
-        <h2 class="contact-title reveal-text" style="--reveal-delay: 80ms;">Your Story<br> Starts Here<span class="contact-dot" aria-hidden="true"></span><span class="sr-only">.</span></h2>
-        <a class="contact-mail reveal-text" style="--reveal-delay: 160ms;" href="mailto:arunkumar.edits@gmail.com">arunkumar.edits@gmail.com</a>
-      </section>
     </div>
   </main>
 
@@ -588,19 +210,6 @@
   </div>
 
   <script src="js/site/01-film-scenes.js"></script>
-
-
-  <!-- Astronaut story module (astronaut/README.md): the moon scene is built here -->
-  <div class="end-ground">
-    <div data-astronaut="moon"></div>
-    <footer class="end-credits px-5 sm:px-8">
-      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-4 text-center sm:text-left">
-        <p class="font-label text-label-sm">© 2026 Arun. Video Editor, Graphic Designer &amp; Digital Marketing Executive.</p>
-        <p class="font-mono text-mono-sm text-ice-glow/75">Chennai</p>
-      </div>
-    </footer>
-  </div>
-
 
 
   <!-- Artwork & Video Showcase Modal (AD1: Origin-Anchored) -->
@@ -630,26 +239,15 @@
     </div>
   </div>
 
-  <script src="js/reel-sprocket.js"></script>
   <script src="js/site/02-header-nav.js"></script>
   <script src="js/site/03-modal.js"></script>
   <script src="js/site/04-about-visual.js"></script>
-  <script src="js/site/05-video-data.js"></script>
   <script src="js/site/06-text-reveal.js"></script>
-  <script src="js/site/07-video-stage.js"></script>
-  <script src="js/site/08-reel-deck.js"></script>
-  <script src="js/site/09-gallery.js"></script>
-  <script src="js/site/10-contact-form.js"></script>
   <script src="js/site/11-cursor.js"></script>
   <script src="js/site/12-hero-globe.js"></script>
-  <script src="js/site/13-client-logos.js"></script>
   <script src="js/site/16-hero-scroll-cue.js"></script>
-  <script src="js/site/17-experience-timeline.js"></script>
   <!-- Smooth scroll: Lenis 1.3.30 (MIT, darkroomengineering/lenis — js/vendor/lenis.LICENSE.txt) -->
   <script src="js/vendor/lenis.min.js"></script>
   <script src="js/site/18-scroll-effects.js"></script>
-  <script src="js/site/19-poster-wall.js"></script>
-  <script src="js/site/20-rolling-wall.js"></script>
-  <script src="astronaut/astronaut.js" defer></script>
 </body>
 </html>
