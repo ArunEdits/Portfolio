@@ -121,7 +121,7 @@
     activeCut = item;
     isPlaying = Boolean(autoplay && window.location.protocol !== 'file:');
     stageTitle.textContent = item.title;
-    stageSub.textContent = `${item.channel} · ${item.meta} — ${item.desc}`;
+    stageSub.textContent = `${item.channel} · ${item.meta} · ${item.desc}`;
     stageExt.href = item.url;
 
     stageImg.onerror = () => {
@@ -340,6 +340,7 @@
     }));
 
     if (toggleMoreBtn) {
+      toggleMoreBtn.setAttribute('aria-expanded', String(showAll));
       if (list.length <= 12) {
         toggleMoreBtn.classList.add('hidden');
       } else {
@@ -430,4 +431,327 @@
     );
     observedSections.forEach((sec) => observer.observe(sec));
   }
+
+  // 5. Scroll Gradient Reveal WebGL Shader (zero-dependency port inspired by @cycloto/scroll-gradient-reveal)
+  function initMeshShader() {
+    const canvas = document.getElementById('bgShader');
+    if (!canvas) return;
+    const gl = canvas.getContext('webgl', { antialias: false });
+    if (!gl) return;
+
+    const VERT = `attribute vec2 a_position;
+void main() {
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+
+    const FRAG = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform vec4 u_wave;      // rise, waveHeight, waveWidth, wavePos
+uniform vec4 u_look;      // softness, grain, seed, driftX
+uniform vec3 u_before;    // base dark color (#09090b)
+uniform vec3 u_after;     // rising slate-charcoal fill
+uniform vec3 u_crest;     // soft edge glow tint along wave crest
+
+float grainHash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+
+  float rise = u_wave.x;
+  float waveHeight = u_wave.y;
+  float waveWidth = max(u_wave.z, 0.08);
+  float wavePos = u_wave.w;
+  float softness = max(u_look.x, 0.04);
+  float grainAmt = u_look.y;
+  float drift = u_look.w;
+
+  // Primary Gaussian hill + gentle subtle harmonic undulation along horizontal axis
+  float dx = (uv.x - (wavePos + drift * 0.08)) / waveWidth;
+  float mainHill = waveHeight * exp(-dx * dx);
+  float subSwell = 0.06 * sin(uv.x * 4.2 + u_time * 0.45 + drift * 2.0);
+  float horizon = rise + mainHill + subSwell;
+
+  // Smooth blurred gradient reveal rising from bottom (uv.y = 0) upward (uv.y = 1)
+  float fillMask = 1.0 - smoothstep(horizon - softness, horizon + softness, uv.y);
+
+  // Delicate luminous rim diffused right across the rising crest boundary
+  float crestDist = (uv.y - horizon) / (softness * 1.15);
+  float crestGlow = exp(-crestDist * crestDist * 1.8) * 0.55;
+
+  vec3 col = mix(u_before, u_after, fillMask);
+  col = mix(col, u_crest, crestGlow * (0.35 + 0.65 * fillMask));
+
+  // Crisp spatial film grain (clean editorial plate texture, zero flickering noise)
+  if (grainAmt > 0.0001) {
+    float g = grainHash(gl_FragCoord.xy + vec2(u_look.z * 17.0, u_look.z * 31.0));
+    col += (g - 0.5) * grainAmt;
+  }
+
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}`;
+
+    const compileShader = (type, src) => {
+      const shader = gl.createShader(type);
+      if (!shader) return null;
+      gl.shaderSource(shader, src);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        gl.deleteShader(shader);
+        return null;
+      }
+      return shader;
+    };
+
+    const vert = compileShader(gl.VERTEX_SHADER, VERT);
+    const frag = compileShader(gl.FRAGMENT_SHADER, FRAG);
+    if (!vert || !frag) return;
+
+    const program = gl.createProgram();
+    if (!program) return;
+    gl.attachShader(program, vert);
+    gl.attachShader(program, frag);
+    gl.linkProgram(program);
+    gl.deleteShader(vert);
+    gl.deleteShader(frag);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program);
+      return;
+    }
+    gl.useProgram(program);
+
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 3, -1, -1, 3]),
+      gl.STATIC_DRAW
+    );
+    const posLoc = gl.getAttribLocation(program, 'a_position');
+    gl.enableVertexAttribArray(posLoc);
+    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+    const uni = {
+      resolution: gl.getUniformLocation(program, 'u_resolution'),
+      time: gl.getUniformLocation(program, 'u_time'),
+      wave: gl.getUniformLocation(program, 'u_wave'),
+      look: gl.getUniformLocation(program, 'u_look'),
+      before: gl.getUniformLocation(program, 'u_before'),
+      after: gl.getUniformLocation(program, 'u_after'),
+      crest: gl.getUniformLocation(program, 'u_crest'),
+    };
+
+    // Pure neutral monochrome palette (#09090b -> #1e1e20 with #2e2e31 crest)
+    gl.uniform3f(uni.before, 9 / 255, 9 / 255, 11 / 255);
+    gl.uniform3f(uni.after, 30 / 255, 30 / 255, 32 / 255);
+    gl.uniform3f(uni.crest, 46 / 255, 46 / 255, 49 / 255);
+
+    const SETTINGS = {
+      waveHeight: 0.42,
+      waveWidth: 0.36,
+      softness: 0.38,
+      grain: 0.082,
+      seed: 1453.0,
+    };
+
+    // Section scroll states for rising wave reveal (smoothly interpolated on scroll)
+    const sectionTargets = [
+      { el: document.querySelector('.hero'), rise: -0.22, wavePos: 0.56, waveHeight: 0.38, waveWidth: 0.34 },
+      { el: document.getElementById('work'), rise: 0.42, wavePos: 0.44, waveHeight: 0.48, waveWidth: 0.38 },
+      { el: document.getElementById('artwork'), rise: 0.14, wavePos: 0.62, waveHeight: 0.34, waveWidth: 0.42 },
+      { el: document.getElementById('about'), rise: 0.36, wavePos: 0.36, waveHeight: 0.46, waveWidth: 0.38 },
+      { el: document.getElementById('contact'), rise: 0.58, wavePos: 0.28, waveHeight: 0.52, waveWidth: 0.4 },
+    ].filter((s) => Boolean(s.el));
+
+    let sectionMetrics = [];
+    const measureSections = () => {
+      const sy = window.scrollY || window.pageYOffset || 0;
+      sectionMetrics = sectionTargets.map((item) => {
+        const rect = item.el.getBoundingClientRect();
+        return {
+          ...item,
+          top: rect.top + sy,
+          height: Math.max(rect.height, 240),
+        };
+      });
+    };
+
+    const sampleScrollTargets = () => {
+      const sy = window.scrollY || window.pageYOffset || 0;
+      const vh = window.innerHeight || 900;
+      const focalY = sy + vh * 0.48;
+
+      if (!sectionMetrics.length) measureSections();
+
+      let wSum = 0;
+      let rise = 0;
+      let wavePos = 0;
+      let waveHeight = 0;
+      let waveWidth = 0;
+
+      sectionMetrics.forEach((sec) => {
+        const center = sec.top + sec.height * 0.5;
+        const span = Math.max(sec.height * 0.62, vh * 0.55);
+        const dist = (focalY - center) / span;
+        const weight = Math.exp(-dist * dist * 1.2);
+        wSum += weight;
+        rise += sec.rise * weight;
+        wavePos += sec.wavePos * weight;
+        waveHeight += sec.waveHeight * weight;
+        waveWidth += sec.waveWidth * weight;
+      });
+
+      if (wSum > 0.0001) {
+        rise /= wSum;
+        wavePos /= wSum;
+        waveHeight /= wSum;
+        waveWidth /= wSum;
+      } else {
+        rise = 0.05;
+        wavePos = 0.5;
+        waveHeight = SETTINGS.waveHeight;
+        waveWidth = SETTINGS.waveWidth;
+      }
+
+      return { rise, wavePos, waveHeight, waveWidth };
+    };
+
+    measureSections();
+    let cur = sampleScrollTargets();
+    let bounds = canvas.getBoundingClientRect();
+    let raf = 0;
+    let visible = document.visibilityState === 'visible';
+    let lastNow = null;
+    const start = performance.now();
+
+    const resizeCanvas = () => {
+      bounds = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rawWidth = Math.max(1, Math.round(bounds.width * dpr));
+      const rawHeight = Math.max(1, Math.round(bounds.height * dpr));
+      const pixelScale = Math.min(
+        1,
+        Math.sqrt(2000000 / Math.max(1, rawWidth * rawHeight))
+      );
+      const width = Math.max(1, Math.round(rawWidth * pixelScale));
+      const height = Math.max(1, Math.round(rawHeight * pixelScale));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+        gl.viewport(0, 0, width, height);
+      }
+    };
+
+    const drawFrame = (now) => {
+      resizeCanvas();
+      const dt = lastNow === null ? 0 : Math.min((now - lastNow) / 1000, 0.05);
+      lastNow = now;
+
+      const reduced = prefersReducedMotion();
+      const target = sampleScrollTargets();
+
+      if (reduced || dt === 0) {
+        cur = target;
+      } else {
+        // Mirrors scroll-gradient-reveal smoothness (~0.12 exponential settle)
+        const smooth = 1 - Math.exp(-7.5 * dt);
+        cur.rise += (target.rise - cur.rise) * smooth;
+        cur.wavePos += (target.wavePos - cur.wavePos) * smooth;
+        cur.waveHeight += (target.waveHeight - cur.waveHeight) * smooth;
+        cur.waveWidth += (target.waveWidth - cur.waveWidth) * smooth;
+      }
+
+      const elapsed = reduced ? 0 : (now - start) / 1000;
+      const gentleDrift = reduced ? 0 : Math.sin(elapsed * 0.25);
+
+      gl.uniform2f(uni.resolution, canvas.width, canvas.height);
+      gl.uniform1f(uni.time, elapsed);
+      gl.uniform4f(uni.wave, cur.rise, cur.waveHeight, cur.waveWidth, cur.wavePos);
+      gl.uniform4f(uni.look, SETTINGS.softness, SETTINGS.grain, SETTINGS.seed, gentleDrift);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+
+    const requestRender = () => {
+      if (visible && raf === 0) {
+        raf = requestAnimationFrame(render);
+      }
+    };
+
+    function render(now) {
+      raf = 0;
+      if (!visible) return;
+      drawFrame(now);
+      if (!prefersReducedMotion()) {
+        requestRender();
+      }
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!prefersReducedMotion()) {
+        requestRender();
+      } else {
+        drawFrame(performance.now());
+      }
+    }, { passive: true });
+
+    if ('ResizeObserver' in window) {
+      const resizeObserver = new ResizeObserver(() => {
+        measureSections();
+        if (prefersReducedMotion()) {
+          drawFrame(performance.now());
+        } else {
+          requestRender();
+        }
+      });
+      resizeObserver.observe(canvas);
+      resizeObserver.observe(document.body);
+    } else {
+      window.addEventListener('resize', () => {
+        measureSections();
+        drawFrame(performance.now());
+      });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      visible = document.visibilityState === 'visible';
+      if (visible) {
+        lastNow = null;
+        requestRender();
+      } else if (raf !== 0) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        lastNow = null;
+      }
+    });
+
+    if (window.matchMedia) {
+      const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const onMotionChange = () => {
+        lastNow = null;
+        if (motionQuery.matches && raf !== 0) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+          drawFrame(performance.now());
+        } else {
+          requestRender();
+        }
+      };
+      if (typeof motionQuery.addEventListener === 'function') {
+        motionQuery.addEventListener('change', onMotionChange);
+      }
+    }
+
+    requestRender();
+  }
+
+  initMeshShader();
 })();

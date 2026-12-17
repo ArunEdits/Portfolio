@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
   <title>Arun — Video Editor, Graphic Designer &amp; Digital Marketing Executive</title>
   <meta name="description" content="Portfolio of Arun — Video editor, graphic designer, and digital marketing executive crafting trailers, promos, thumbnails, OTT masters, and brand visuals.">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/Jost-Variable.woff2" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/minimal.css">
 </head>
 <body>
+  <canvas id="bgShader" class="bg-shader" aria-hidden="true"></canvas>
   <a class="skip-link" href="#top">Skip to content</a>
 
   <header class="site-header">
@@ -26,32 +29,12 @@
   </header>
 
   <main id="top">
-    <div class="hero-stage-light" aria-hidden="true">
-      <svg class="hero-spotlight" viewBox="0 0 3787 2842" fill="none">
-        <g filter="url(#heroSpotlightFilter)">
-          <ellipse cx="1924.71" cy="273.501" rx="1924.71" ry="273.501" transform="matrix(-0.822377 -0.568943 -0.568943 0.822377 3631.88 2291.09)" fill="url(#heroSpotlightTint)" fill-opacity="0.18" />
-        </g>
-        <defs>
-          <linearGradient id="heroSpotlightTint" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#cbe9fd" />
-            <stop offset="100%" stop-color="#6cb8ff" />
-          </linearGradient>
-          <filter id="heroSpotlightFilter" x="0.860352" y="0.838989" width="3785.16" height="2840.26" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-            <feFlood flood-opacity="0" result="BackgroundImageFix" />
-            <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
-            <feGaussianBlur stdDeviation="151" result="effect1_foregroundBlur" />
-          </filter>
-        </defs>
-      </svg>
-      <div class="hero-floor-pool"></div>
-    </div>
-
     <!-- Hero -->
     <section class="section hero">
       <div class="wrap">
         <h1 class="hero-title">I edit <span class="accent-word">stories</span> for film, OTT &amp; digital.</h1>
         <p class="hero-lead">
-          6+ years inside film production houses and digital studios turning raw footage and briefs into theatrical promos, OTT-compliant masters, high-CTR thumbnails, and cohesive campaign visuals. 50+ delivered releases.
+          6+ years inside film production houses and digital studios turning raw footage and briefs into theatrical promos, OTT-compliant masters, high-CTR thumbnails, and cohesive campaign visuals. 50+ delivered&nbsp;releases.
         </p>
         <div class="hero-actions">
           <a href="#work" class="btn btn-primary"><span class="hide-xs">Watch selected cuts</span><span class="show-xs">Watch cuts</span></a>
@@ -73,7 +56,7 @@
         <div class="video-layout">
           <div class="stage-box">
             <div class="stage-media">
-              <img id="stageImg" src="https://i.ytimg.com/vi/MxyMBRS0SOQ/maxresdefault.jpg" alt="The Chaser — Promo Cut (Prime Video)">
+              <img id="stageImg" src="https://i.ytimg.com/vi/MxyMBRS0SOQ/maxresdefault.jpg" alt="The Chaser — Promo Cut (Prime Video)" width="1280" height="720" fetchpriority="high" decoding="async">
               <button id="stageOverlay" type="button" class="stage-play-overlay" aria-label="Play selected video">
                 <span class="play-pill" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
@@ -86,7 +69,7 @@
             <div class="stage-bar">
               <div class="stage-info">
                 <h3 id="stageTitle" class="stage-title">The Chaser — Promo Cut (Prime Video)</h3>
-                <p id="stageSub" class="stage-sub">IOF - Tamil · 24 FPS · PROMO — Fast-paced OTT promo cut with punchy SFX stems and beat-synced transitions.</p>
+                <p id="stageSub" class="stage-sub">IOF - Tamil · 24 FPS · PROMO · Fast-paced OTT promo cut with punchy SFX stems and beat-synced transitions.</p>
               </div>
               <div class="stage-actions">
                 <button id="stageReset" type="button" class="btn btn-ghost hidden">Reset preview</button>
@@ -140,9 +123,9 @@
             <h2 class="section-title">Thumbnails &amp; Posters</h2>
           </div>
           <div class="filter-bar" role="group" aria-label="Filter artwork by category">
-            <button type="button" class="filter-btn is-active" data-filter="all" data-label="All" aria-pressed="true">All</button>
-            <button type="button" class="filter-btn" data-filter="YouTube-Thumbnails" data-label="YouTube" aria-pressed="false">YouTube</button>
-            <button type="button" class="filter-btn" data-filter="OTT-Posters" data-label="OTT Posters" aria-pressed="false">OTT Posters</button>
+            <button type="button" class="filter-btn is-active" data-filter="all" data-label="All" aria-pressed="true" aria-controls="galleryGrid">All</button>
+            <button type="button" class="filter-btn" data-filter="YouTube-Thumbnails" data-label="YouTube" aria-pressed="false" aria-controls="galleryGrid">YouTube</button>
+            <button type="button" class="filter-btn" data-filter="OTT-Posters" data-label="OTT Posters" aria-pressed="false" aria-controls="galleryGrid">OTT Posters</button>
           </div>
         </div>
 
@@ -151,7 +134,7 @@
         </div>
 
         <div class="gallery-more-wrap">
-          <button id="toggleMoreBtn" type="button" class="btn btn-ghost"></button>
+          <button id="toggleMoreBtn" type="button" class="btn btn-ghost" aria-expanded="false" aria-controls="galleryGrid"></button>
         </div>
 
         <div class="services-grid">
@@ -223,17 +206,17 @@
         <div class="clients-wrap">
           <span class="mono">Worked With · Studios &amp; OTT Platforms</span>
           <div class="clients-grid">
-            <div class="client-item"><img src="images/clients/divo.webp" alt="Divo Movies" decoding="async"></div>
-            <div class="client-item"><img src="images/clients/prime-video.webp" alt="Prime Video" decoding="async"></div>
-            <div class="client-item"><img src="images/clients/aha.webp" alt="aha" decoding="async"></div>
-            <div class="client-item"><img src="images/clients/lyca-productions.webp" alt="Lyca Productions" decoding="async"></div>
-            <div class="client-item"><img src="images/clients/rkfi.webp" alt="Raaj Kamal Films International" decoding="async"></div>
-            <div class="client-item"><img src="images/clients/indo-overseas-films.webp" alt="Indo Overseas Films" decoding="async"></div>
-            <div class="client-item"><img src="images/clients/mx-player.webp" alt="MX Player" decoding="async"></div>
-            <div class="client-item"><img src="images/clients/sathya-jyothi-films.webp" alt="Sathya Jyothi Films" decoding="async"></div>
-            <div class="client-item"><img src="images/clients/ags-entertainment.webp" alt="AGS Entertainment" decoding="async"></div>
-            <div class="client-item"><img src="images/clients/passion-studios.webp" alt="Passion Studios" decoding="async"></div>
-            <div class="client-item"><img src="images/clients/thirupathi-brothers.webp" alt="Thirupathi Brothers" decoding="async"></div>
+            <div class="client-item"><img src="images/clients/divo.webp" alt="Divo Movies" loading="lazy" decoding="async"></div>
+            <div class="client-item"><img src="images/clients/prime-video.webp" alt="Prime Video" loading="lazy" decoding="async"></div>
+            <div class="client-item"><img src="images/clients/aha.webp" alt="aha" loading="lazy" decoding="async"></div>
+            <div class="client-item"><img src="images/clients/lyca-productions.webp" alt="Lyca Productions" loading="lazy" decoding="async"></div>
+            <div class="client-item"><img src="images/clients/rkfi.webp" alt="Raaj Kamal Films International" loading="lazy" decoding="async"></div>
+            <div class="client-item"><img src="images/clients/indo-overseas-films.webp" alt="Indo Overseas Films" loading="lazy" decoding="async"></div>
+            <div class="client-item"><img src="images/clients/mx-player.webp" alt="MX Player" loading="lazy" decoding="async"></div>
+            <div class="client-item"><img src="images/clients/sathya-jyothi-films.webp" alt="Sathya Jyothi Films" loading="lazy" decoding="async"></div>
+            <div class="client-item"><img src="images/clients/ags-entertainment.webp" alt="AGS Entertainment" loading="lazy" decoding="async"></div>
+            <div class="client-item"><img src="images/clients/passion-studios.webp" alt="Passion Studios" loading="lazy" decoding="async"></div>
+            <div class="client-item"><img src="images/clients/thirupathi-brothers.webp" alt="Thirupathi Brothers" loading="lazy" decoding="async"></div>
             <div class="client-item client-wordmark"><span>RS Infotainment</span></div>
           </div>
         </div>
