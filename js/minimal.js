@@ -7,6 +7,7 @@
   // Sync single email source across Hero & Contact
   document.querySelectorAll('[data-contact-email]').forEach((el) => {
     el.setAttribute('href', `mailto:${CONTACT_EMAIL}`);
+    if (el.querySelector('svg')) return;
     const fullSpan = el.querySelector('.hide-xs');
     if (fullSpan) {
       fullSpan.textContent = CONTACT_EMAIL;
@@ -21,7 +22,7 @@
       url: 'https://youtu.be/MxyMBRS0SOQ?si=DwSpM-j5F_t9qhfK',
       title: 'The Chaser — Promo Cut (Prime Video)',
       channel: 'IOF - Tamil',
-      meta: '24 FPS · PROMO',
+      meta: 'PROMO',
       desc: 'Fast-paced OTT promo cut with punchy SFX stems and beat-synced transitions.',
     },
     {
@@ -29,7 +30,7 @@
       url: 'https://youtu.be/kUqGrTA9hn0?si=Mrl-v8Re2AbI-rht',
       title: 'Creation Of The Gods (தமிழ்) — Promo',
       channel: 'IOF - Tamil',
-      meta: '24 FPS · TRAILER',
+      meta: 'TRAILER',
       desc: 'High-impact theatrical teaser cut built around dramatic audio risers.',
     },
     {
@@ -37,7 +38,7 @@
       url: 'https://youtu.be/RNb4cQMOO5s?si=L0Xvsblj3ky-BJXg',
       title: 'Making of Viduthalai — A Cinematic Journey #1',
       channel: 'RS Infotainment',
-      meta: '24 FPS · BTS',
+      meta: 'BTS',
       desc: 'Documentary-style making-of featurette balancing on-set grit and score.',
     },
     {
@@ -45,7 +46,7 @@
       url: 'https://youtu.be/lc3Tirei3U8?si=eVNebYUElILUlZtS',
       title: 'Wandering Earth 2 — Promo',
       channel: 'IOF - Tamil',
-      meta: '24 FPS · PROMO',
+      meta: 'PROMO',
       desc: 'Sci-fi trailer cut engineered for YouTube and OTT discovery.',
     },
     {
@@ -53,7 +54,7 @@
       url: 'https://youtu.be/5wh5kfMoi8E?si=ewi-4bA_IfIQKG2V',
       title: 'Thalapathy Vijay — Birthday Special Edit',
       channel: 'Seven Screen Studio',
-      meta: '60 FPS · REEL',
+      meta: 'REEL',
       desc: 'Fast-cut celebratory tribute reel crafted for social engagement.',
     },
   ];
@@ -164,6 +165,14 @@
     });
   }
 
+  if (stageImg) {
+    stageImg.addEventListener('error', () => {
+      if (activeCut && !stageImg.src.includes('hqdefault.jpg')) {
+        stageImg.src = `https://i.ytimg.com/vi/${activeCut.id}/hqdefault.jpg`;
+      }
+    });
+  }
+
   if (cutList) {
     youtubeWorks.forEach((item, idx) => {
       const li = document.createElement('li');
@@ -183,7 +192,15 @@
       btn.querySelector('.cut-name').textContent = item.title;
       btn.querySelector('.cut-meta').textContent = `${item.channel} · ${item.meta}`;
       const stateLabel = btn.querySelector('.cut-state');
-      btn.addEventListener('click', () => selectCut(item, false));
+      btn.addEventListener('click', () => selectCut(item, isPlaying));
+      btn.addEventListener('keydown', (e) => {
+        const prev = e.key === 'ArrowUp' || e.key === 'ArrowLeft';
+        const next = e.key === 'ArrowDown' || e.key === 'ArrowRight';
+        if (!prev && !next) return;
+        e.preventDefault();
+        const nextIdx = (idx + (next ? 1 : -1) + cutButtons.length) % cutButtons.length;
+        cutButtons[nextIdx].btn.focus();
+      });
       li.appendChild(btn);
       cutList.appendChild(li);
       cutButtons.push({ btn, data: item, stateLabel });
@@ -208,13 +225,17 @@
   const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
   const lightbox = document.getElementById('lightbox');
   const lightboxMedia = document.getElementById('lightboxMedia');
+  const lightboxCounter = document.getElementById('lightboxCounter');
   const lightboxTitle = document.getElementById('lightboxTitle');
   const lightboxSub = document.getElementById('lightboxSub');
   const lightboxPrev = document.getElementById('lightboxPrev');
   const lightboxNext = document.getElementById('lightboxNext');
   const lightboxClose = document.getElementById('lightboxClose');
+  const lightboxX = document.getElementById('lightboxX');
+  const backgroundLandmarks = Array.from(document.querySelectorAll('header, main, footer'));
 
   let activeFilter = 'all';
+  let activeFilterLabel = 'All';
   let showAll = false;
   let lastTrigger = null;
   let currentList = galleryItems;
@@ -231,6 +252,9 @@
       img.alt = item.title;
       lightboxMedia.replaceChildren(img);
     }
+    if (lightboxCounter) {
+      lightboxCounter.textContent = `${currentIndex + 1} / ${currentList.length} · ${activeFilterLabel}`;
+    }
     lightboxTitle.textContent = item.title;
     lightboxSub.textContent = item.label;
     const multi = currentList.length > 1;
@@ -244,6 +268,9 @@
     showLightboxItem(index);
     lightbox.hidden = false;
     document.body.style.overflow = 'hidden';
+    backgroundLandmarks.forEach((el) => {
+      el.inert = true;
+    });
     lightboxClose.focus();
   }
 
@@ -251,6 +278,9 @@
     lightbox.hidden = true;
     if (lightboxMedia) lightboxMedia.replaceChildren();
     document.body.style.overflow = '';
+    backgroundLandmarks.forEach((el) => {
+      el.inert = false;
+    });
     if (lastTrigger && typeof lastTrigger.focus === 'function') {
       lastTrigger.focus();
     }
@@ -275,6 +305,9 @@
 
   if (lightbox) {
     lightboxClose.addEventListener('click', closeLightbox);
+    if (lightboxX) {
+      lightboxX.addEventListener('click', closeLightbox);
+    }
     if (lightboxPrev) {
       lightboxPrev.addEventListener('click', () => showLightboxItem(currentIndex - 1));
     }
@@ -284,6 +317,18 @@
     lightbox.addEventListener('click', (e) => {
       if (e.target === lightbox) closeLightbox();
     });
+    let touchStartX = null;
+    lightbox.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 1) touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    lightbox.addEventListener('touchend', (e) => {
+      if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) > 40) {
+        showLightboxItem(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+      }
+    }, { passive: true });
     document.addEventListener('keydown', (e) => {
       if (lightbox.hidden) return;
       if (e.key === 'Escape') {
@@ -309,6 +354,7 @@
     const visible = list.slice(0, limit);
 
     galleryGrid.classList.toggle('is-expanded', showAll);
+    galleryGrid.classList.toggle('is-posters', activeFilter === 'OTT-Posters');
     galleryGrid.replaceChildren(...visible.map((item, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -316,6 +362,11 @@
       btn.innerHTML = `
         <div class="art-thumb${item.tall ? ' is-tall' : ''}">
           <img decoding="async" alt="">
+          <span class="art-expand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+            </svg>
+          </span>
         </div>
         <div class="art-caption">
           <strong></strong>
@@ -325,16 +376,26 @@
       const thumb = btn.querySelector('.art-thumb');
       const img = btn.querySelector('img');
       if (idx >= 12) img.loading = 'lazy';
-      img.addEventListener('load', () => img.classList.add('is-loaded'));
+      const markLoaded = () => {
+        img.classList.add('is-loaded');
+        thumb.classList.add('is-loaded');
+      };
+      img.addEventListener('load', markLoaded);
       img.addEventListener('error', () => {
         img.classList.add('is-error');
         thumb.classList.add('is-broken');
+        if (!thumb.querySelector('.art-broken-msg')) {
+          const msg = document.createElement('span');
+          msg.className = 'art-broken-msg';
+          msg.textContent = 'Preview unavailable';
+          thumb.appendChild(msg);
+        }
       });
       img.src = item.src;
       img.alt = item.title;
-      if (img.complete && img.naturalWidth > 0) img.classList.add('is-loaded');
-      btn.querySelector('strong').textContent = item.title;
-      btn.querySelector('span').textContent = item.label;
+      if (img.complete && img.naturalWidth > 0) markLoaded();
+      btn.querySelector('.art-caption strong').textContent = item.title;
+      btn.querySelector('.art-caption span').textContent = item.label;
       btn.addEventListener('click', () => openLightbox(list, idx, btn));
       return btn;
     }));
@@ -353,6 +414,7 @@
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       activeFilter = btn.dataset.filter || 'all';
+      activeFilterLabel = btn.dataset.label || btn.textContent.trim();
       showAll = false;
       filterBtns.forEach((b) => {
         const active = b === btn;
@@ -378,30 +440,7 @@
 
   renderGallery();
 
-  // 3. Copy email to clipboard + inline feedback when clicking email links
-  const copyTimers = new WeakMap();
-  document.querySelectorAll('[data-contact-email]').forEach((link) => {
-    link.addEventListener('click', async () => {
-      const statusId = link.dataset.statusTarget;
-      const statusEl = statusId ? document.getElementById(statusId) : null;
-      if (copyTimers.has(link)) {
-        clearTimeout(copyTimers.get(link));
-      }
-      try {
-        await navigator.clipboard.writeText(CONTACT_EMAIL);
-        if (statusEl) statusEl.textContent = 'Copied to clipboard';
-      } catch (_) {
-        if (statusEl) statusEl.textContent = CONTACT_EMAIL;
-      }
-      const timer = setTimeout(() => {
-        if (statusEl) statusEl.textContent = '';
-        copyTimers.delete(link);
-      }, 3000);
-      copyTimers.set(link, timer);
-    });
-  });
-
-  // 4. Active nav section indicator
+  // 3. Active nav section indicator
   const navLinks = Array.from(document.querySelectorAll('.nav a[href^="#"]'));
   const observedSections = navLinks
     .map((link) => document.querySelector(link.getAttribute('href')))
@@ -410,7 +449,7 @@
   if ('IntersectionObserver' in window && observedSections.length) {
     const setActiveNav = (id) => {
       navLinks.forEach((link) => {
-        if (link.getAttribute('href') === `#${id}`) {
+        if (id && link.getAttribute('href') === `#${id}`) {
           link.setAttribute('aria-current', 'location');
         } else {
           link.removeAttribute('aria-current');
@@ -430,6 +469,17 @@
       { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
     );
     observedSections.forEach((sec) => observer.observe(sec));
+
+    const firstWork = observedSections[0];
+    window.addEventListener('scroll', () => {
+      const sy = window.scrollY || window.pageYOffset || 0;
+      const docHeight = document.documentElement.scrollHeight;
+      if (sy + window.innerHeight >= docHeight - 24) {
+        setActiveNav('contact');
+      } else if (firstWork && sy < firstWork.offsetTop - 220) {
+        setActiveNav(null);
+      }
+    }, { passive: true });
   }
 
   // 5. Scroll Gradient Reveal WebGL Shader (zero-dependency port inspired by @cycloto/scroll-gradient-reveal)
@@ -481,17 +531,41 @@ void main() {
   float subSwell = 0.06 * sin(uv.x * 4.2 + u_time * 0.45 + drift * 2.0);
   float horizon = rise + mainHill + subSwell;
 
-  // Smooth blurred gradient reveal rising from bottom (uv.y = 0) upward (uv.y = 1)
+  // Smooth gradient reveal rising from bottom (uv.y = 0) upward (uv.y = 1)
   float fillMask = 1.0 - smoothstep(horizon - softness, horizon + softness, uv.y);
+
+  // Mezzotint / coarse stipple dissolve along the gradient edge (Image 3 feel)
+  vec2 stippleCoord = floor(gl_FragCoord.xy * 0.85) + vec2(u_look.z * 11.0, u_look.z * 19.0);
+  float gStipple = grainHash(stippleCoord);
+  float stippleMask = smoothstep(gStipple - 0.16, gStipple + 0.16, fillMask);
+  float texturedFill = mix(fillMask, stippleMask, 0.48);
+
+  // Sweeping stippled airbrush ribbon curve (Image 1 feel)
+  float ribbonCurve = 0.50 + 0.24 * sin(uv.x * 4.4 - 0.85 + drift * 0.55);
+  float ribbonDist = abs(uv.y - ribbonCurve);
+  float ribbonRaw = exp(-ribbonDist * ribbonDist * 28.0) * smoothstep(0.0, 0.18, uv.x) * smoothstep(1.0, 0.82, uv.x);
+  float gSpray = grainHash(gl_FragCoord.xy + vec2(u_look.z * 23.0, u_look.z * 7.0));
+  float ribbonSpeckle = smoothstep(gSpray - 0.22, gSpray + 0.22, ribbonRaw * 0.85);
+
+  // Rotated print halftone dot matrix across midtone transitions (Image 2 feel)
+  mat2 htRot = mat2(0.961, -0.276, 0.276, 0.961);
+  vec2 htCoord = (htRot * gl_FragCoord.xy) / 9.0;
+  vec2 htCell = fract(htCoord) - 0.5;
+  float htDist = length(htCell);
+  float htBand = smoothstep(0.08, 0.45, fillMask) * smoothstep(0.92, 0.48, fillMask);
+  float htRadius = mix(0.06, 0.26, htBand * (0.65 + 0.35 * ribbonRaw));
+  float htDots = 1.0 - smoothstep(htRadius - 0.06, htRadius + 0.06, htDist);
 
   // Delicate luminous rim diffused right across the rising crest boundary
   float crestDist = (uv.y - horizon) / (softness * 1.15);
   float crestGlow = exp(-crestDist * crestDist * 1.8) * 0.55;
 
-  vec3 col = mix(u_before, u_after, fillMask);
-  col = mix(col, u_crest, crestGlow * (0.35 + 0.65 * fillMask));
+  vec3 col = mix(u_before, u_after, texturedFill);
+  col = mix(col, u_crest, crestGlow * (0.30 + 0.70 * texturedFill));
+  col = mix(col, u_crest * 1.08, ribbonSpeckle * 0.32);
+  col += (htDots * htBand) * 0.045;
 
-  // Crisp spatial film grain (clean editorial plate texture, zero flickering noise)
+  // Fine spatial film grain (clean print-plate finish, zero flicker)
   if (grainAmt > 0.0001) {
     float g = grainHash(gl_FragCoord.xy + vec2(u_look.z * 17.0, u_look.z * 31.0));
     col += (g - 0.5) * grainAmt;
@@ -559,7 +633,7 @@ void main() {
       waveHeight: 0.42,
       waveWidth: 0.36,
       softness: 0.38,
-      grain: 0.082,
+      grain: 0.032,
       seed: 1453.0,
     };
 
@@ -678,6 +752,13 @@ void main() {
       gl.uniform4f(uni.wave, cur.rise, cur.waveHeight, cur.waveWidth, cur.wavePos);
       gl.uniform4f(uni.look, SETTINGS.softness, SETTINGS.grain, SETTINGS.seed, gentleDrift);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      const delta =
+        Math.abs(target.rise - cur.rise) +
+        Math.abs(target.wavePos - cur.wavePos) +
+        Math.abs(target.waveHeight - cur.waveHeight) +
+        Math.abs(target.waveWidth - cur.waveWidth);
+      return delta > 0.0005;
     };
 
     const requestRender = () => {
@@ -689,9 +770,11 @@ void main() {
     function render(now) {
       raf = 0;
       if (!visible) return;
-      drawFrame(now);
-      if (!prefersReducedMotion()) {
+      const moving = drawFrame(now);
+      if (moving && !prefersReducedMotion()) {
         requestRender();
+      } else {
+        lastNow = null;
       }
     }
 
@@ -754,4 +837,135 @@ void main() {
   }
 
   initMeshShader();
+
+  // 6. Reels 9:16 poster reveal + lazy desktop-hover / keyboard-focus video previews
+  function initReelsPreview() {
+    const cards = Array.from(document.querySelectorAll('.reel-link'));
+    if (!cards.length) return;
+
+    const canHover = () =>
+      Boolean(window.matchMedia && window.matchMedia('(hover: hover)').matches);
+
+    cards.forEach((card) => {
+      const media = card.querySelector('.reel-media');
+      const img = card.querySelector('.reel-media img');
+      const video = card.querySelector('.reel-media video');
+      const gifSrc = media ? media.dataset.previewGif : '';
+
+      if (img) {
+        img.addEventListener('load', () => img.classList.remove('is-error'));
+        img.addEventListener('error', () => img.classList.add('is-error'));
+        if (img.complete && img.naturalWidth === 0) {
+          img.classList.add('is-error');
+        }
+      }
+
+      if (!video && !gifSrc) return;
+
+      let activeWanted = false;
+      let failed = false;
+      let gifEl = null;
+
+      if (video) {
+        video.addEventListener('playing', () => {
+          if (activeWanted && !failed) {
+            card.classList.add('is-playing');
+          } else {
+            try {
+              video.pause();
+            } catch (_) {}
+          }
+        });
+
+        video.addEventListener('error', () => {
+          failed = true;
+          activeWanted = false;
+          card.classList.remove('is-playing');
+          video.removeAttribute('src');
+        });
+      }
+
+      const startPreview = () => {
+        if (failed || !canHover() || prefersReducedMotion()) return;
+        activeWanted = true;
+
+        if (gifSrc && media) {
+          if (!gifEl) {
+            gifEl = document.createElement('img');
+            gifEl.className = 'reel-gif';
+            gifEl.alt = '';
+            gifEl.setAttribute('aria-hidden', 'true');
+            gifEl.decoding = 'async';
+            gifEl.addEventListener('load', () => {
+              if (activeWanted && !failed) {
+                card.classList.add('is-playing');
+              }
+            });
+            gifEl.addEventListener('error', () => {
+              failed = true;
+              activeWanted = false;
+              card.classList.remove('is-playing');
+              if (gifEl) gifEl.removeAttribute('src');
+            });
+            const playBadge = media.querySelector('.reel-play');
+            media.insertBefore(gifEl, playBadge || null);
+          }
+          if (!gifEl.getAttribute('src')) {
+            gifEl.src = gifSrc;
+          } else if (gifEl.complete && gifEl.naturalWidth > 0) {
+            card.classList.add('is-playing');
+          }
+          return;
+        }
+
+        if (!video) return;
+        const src = video.dataset.src;
+        if (!src) return;
+
+        if (!video.getAttribute('src')) {
+          video.src = src;
+          try {
+            video.load();
+          } catch (_) {}
+        }
+
+        try {
+          const playPromise = video.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+              if (!activeWanted) return;
+              card.classList.remove('is-playing');
+            });
+          }
+        } catch (_) {
+          card.classList.remove('is-playing');
+        }
+      };
+
+      const stopPreview = () => {
+        activeWanted = false;
+        card.classList.remove('is-playing');
+        if (gifEl) {
+          gifEl.removeAttribute('src');
+        }
+        if (video) {
+          try {
+            if (!video.paused) video.pause();
+            if (video.readyState > 0) video.currentTime = 0;
+          } catch (_) {}
+        }
+      };
+
+      card.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'touch') return;
+        startPreview();
+      });
+      card.addEventListener('pointerleave', stopPreview);
+      card.addEventListener('focusin', startPreview);
+      card.addEventListener('focusout', stopPreview);
+      card.addEventListener('blur', stopPreview);
+    });
+  }
+
+  initReelsPreview();
 })();
