@@ -28,7 +28,7 @@ jobs:
       - name: Stage static site files
         run: |
           mkdir -p _site
-          cp index.html .nojekyll sitemap.xml robots.txt _site/
+          cp index.html .nojekyll sitemap.xml robots.txt googlebc49426141710325.html _site/
           cp -r css js fonts images Assets _site/
 
       - name: Setup Pages
