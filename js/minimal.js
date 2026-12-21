@@ -525,54 +525,44 @@ void main() {
   float grainAmt = u_look.y;
   float drift = u_look.w;
 
-  // Primary Gaussian hill + gentle subtle harmonic undulation along horizontal axis
-  float dx = (uv.x - (wavePos + drift * 0.08)) / waveWidth;
-  float mainHill = waveHeight * exp(-dx * dx);
-  float subSwell = 0.06 * sin(uv.x * 4.2 + u_time * 0.45 + drift * 2.0);
-  float horizon = rise + mainHill + subSwell;
+  // Smooth diagonal mezzotint light field (deep obsidian left -> luminous right/top-right, drifting gently with scroll)
+  vec2 fieldCenter = vec2(0.84 + drift * 0.08, 0.72 - rise * 0.30);
+  vec2 delta = (uv - fieldCenter) * vec2(1.18, 0.92);
+  float radial = exp(-dot(delta, delta) * 2.15);
+  float sweep = smoothstep(0.08, 0.96, uv.x * 0.82 + uv.y * 0.18 + drift * 0.06);
+  float tone = clamp(mix(sweep * 0.62, radial, 0.58) + 0.06 * sin(uv.x * 3.1 + u_time * 0.25), 0.0, 1.0);
 
-  // Smooth gradient reveal rising from bottom (uv.y = 0) upward (uv.y = 1)
-  float fillMask = 1.0 - smoothstep(horizon - softness, horizon + softness, uv.y);
+  // Outer darkroom vignette so edges frame the page softly into obsidian
+  float vigX = smoothstep(0.0, 0.28, uv.x) * smoothstep(1.0, 0.82, uv.x);
+  float vigY = smoothstep(0.0, 0.22, uv.y) * smoothstep(1.0, 0.84, uv.y);
+  float vig = mix(0.32, 1.0, vigX * vigY);
+  tone *= vig;
 
-  // Mezzotint / coarse stipple dissolve along the gradient edge (Image 3 feel)
-  vec2 stippleCoord = floor(gl_FragCoord.xy * 0.85) + vec2(u_look.z * 11.0, u_look.z * 19.0);
-  float gStipple = grainHash(stippleCoord);
-  float stippleMask = smoothstep(gStipple - 0.16, gStipple + 0.16, fillMask);
-  float texturedFill = mix(fillMask, stippleMask, 0.48);
+  // Dual-scale coarse mezzotint / salt-and-pepper stipple dissolve (clean print-plate grain, zero flicker)
+  vec2 cCoord = floor(gl_FragCoord.xy * 0.92) + vec2(u_look.z * 11.0, u_look.z * 19.0);
+  vec2 fCoord = floor(gl_FragCoord.xy) + vec2(u_look.z * 23.0, u_look.z * 7.0);
+  float gCoarse = grainHash(cCoord);
+  float gFine = grainHash(fCoord);
+  float stippleNoise = mix(gCoarse, gFine, 0.42);
 
-  // Sweeping stippled airbrush ribbon curve (Image 1 feel)
-  float ribbonCurve = 0.50 + 0.24 * sin(uv.x * 4.4 - 0.85 + drift * 0.55);
-  float ribbonDist = abs(uv.y - ribbonCurve);
-  float ribbonRaw = exp(-ribbonDist * ribbonDist * 28.0) * smoothstep(0.0, 0.18, uv.x) * smoothstep(1.0, 0.82, uv.x);
-  float gSpray = grainHash(gl_FragCoord.xy + vec2(u_look.z * 23.0, u_look.z * 7.0));
-  float ribbonSpeckle = smoothstep(gSpray - 0.22, gSpray + 0.22, ribbonRaw * 0.85);
+  // High-contrast monochrome stipple ramp: binary-like crisp specks across midtones
+  float stippleMask = smoothstep(stippleNoise - 0.12, stippleNoise + 0.12, tone * 1.12);
+  float texturedTone = mix(tone, stippleMask, 0.66);
 
-  // Rotated print halftone dot matrix across midtone transitions (Image 2 feel)
-  mat2 htRot = mat2(0.961, -0.276, 0.276, 0.961);
-  vec2 htCoord = (htRot * gl_FragCoord.xy) / 9.0;
-  vec2 htCell = fract(htCoord) - 0.5;
-  float htDist = length(htCell);
-  float htBand = smoothstep(0.08, 0.45, fillMask) * smoothstep(0.92, 0.48, fillMask);
-  float htRadius = mix(0.06, 0.26, htBand * (0.65 + 0.35 * ribbonRaw));
-  float htDots = 1.0 - smoothstep(htRadius - 0.06, htRadius + 0.06, htDist);
+  // Pure monochrome darkroom palette calibrated for crisp WCAG text contrast
+  vec3 col = mix(u_before, u_after * 1.15, texturedTone);
+  // Subtle bright silver chalk specks in the upper-right highlight zone
+  float highlightSpeck = smoothstep(0.55, 0.95, tone) * smoothstep(0.62, 0.98, gFine);
+  col += vec3(highlightSpeck * 0.16);
 
-  // Delicate luminous rim diffused right across the rising crest boundary
-  float crestDist = (uv.y - horizon) / (softness * 1.15);
-  float crestGlow = exp(-crestDist * crestDist * 1.8) * 0.55;
-
-  vec3 col = mix(u_before, u_after, texturedFill);
-  col = mix(col, u_crest, crestGlow * (0.30 + 0.70 * texturedFill));
-  col = mix(col, u_crest * 1.08, ribbonSpeckle * 0.32);
-  col += (htDots * htBand) * 0.045;
-
-  // Fine spatial film grain (clean print-plate finish, zero flicker)
+  // Fine static spatial grain so flat shadows never band
   if (grainAmt > 0.0001) {
     float g = grainHash(gl_FragCoord.xy + vec2(u_look.z * 17.0, u_look.z * 31.0));
-    col += (g - 0.5) * grainAmt;
+    col += (g - 0.5) * (grainAmt * 1.15);
   }
 
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-}`;
+} `;
 
     const compileShader = (type, src) => {
       const shader = gl.createShader(type);
@@ -885,8 +875,9 @@ void main() {
         });
       }
 
-      const startPreview = () => {
-        if (failed || !canHover() || prefersReducedMotion()) return;
+      const startPreview = (forcePointer) => {
+        if (failed) return;
+        if (!forcePointer && (!canHover() || prefersReducedMotion())) return;
         activeWanted = true;
 
         if (gifSrc && media) {
@@ -895,7 +886,7 @@ void main() {
             gifEl.className = 'reel-gif';
             gifEl.alt = '';
             gifEl.setAttribute('aria-hidden', 'true');
-            gifEl.decoding = 'async';
+            gifEl.decoding = 'auto';
             gifEl.addEventListener('load', () => {
               if (activeWanted && !failed) {
                 card.classList.add('is-playing');
@@ -912,7 +903,8 @@ void main() {
           }
           if (!gifEl.getAttribute('src')) {
             gifEl.src = gifSrc;
-          } else if (gifEl.complete && gifEl.naturalWidth > 0) {
+          }
+          if (gifEl.complete && gifEl.naturalWidth > 0) {
             card.classList.add('is-playing');
           }
           return;
@@ -945,9 +937,6 @@ void main() {
       const stopPreview = () => {
         activeWanted = false;
         card.classList.remove('is-playing');
-        if (gifEl) {
-          gifEl.removeAttribute('src');
-        }
         if (video) {
           try {
             if (!video.paused) video.pause();
@@ -958,10 +947,12 @@ void main() {
 
       card.addEventListener('pointerenter', (e) => {
         if (e.pointerType === 'touch') return;
-        startPreview();
+        startPreview(true);
       });
+      card.addEventListener('mouseenter', () => startPreview(true));
       card.addEventListener('pointerleave', stopPreview);
-      card.addEventListener('focusin', startPreview);
+      card.addEventListener('mouseleave', stopPreview);
+      card.addEventListener('focusin', () => startPreview(false));
       card.addEventListener('focusout', stopPreview);
       card.addEventListener('blur', stopPreview);
     });
